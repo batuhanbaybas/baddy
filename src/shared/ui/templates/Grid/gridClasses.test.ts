@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { colSpanClasses } from "./gridClasses";
+import { colSpanClasses, spanToPercent } from "./gridClasses";
 
 describe("colSpanClasses", () => {
   it("maps a fixed span to a single class", () => {
@@ -12,5 +12,18 @@ describe("colSpanClasses", () => {
 
   it("defaults the base span to the full width", () => {
     expect(colSpanClasses({ lg: 8 })).toBe("col-span-12 @lg:col-span-8");
+  });
+});
+
+describe("spanToPercent", () => {
+  it("converts whole spans to their share of 12 columns", () => {
+    expect(spanToPercent(3)).toBe("25%");
+    expect(spanToPercent(6)).toBe("50%");
+    expect(spanToPercent(12)).toBe("100%");
+  });
+
+  it("rounds fractional shares to two decimals", () => {
+    expect(spanToPercent(1)).toBe("8.33%");
+    expect(spanToPercent(2)).toBe("16.67%");
   });
 });

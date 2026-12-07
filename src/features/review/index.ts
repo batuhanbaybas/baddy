@@ -1,2 +1,3 @@
 // Public API of the review feature — the only export surface.
-export {};
+export { FileReviewPanel } from "./ui/FileReviewPanel";
+export type { FileReviewPanelProps } from "./ui/FileReviewPanel";

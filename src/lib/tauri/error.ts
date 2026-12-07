@@ -5,6 +5,8 @@ const knownKinds = [
   "invalidPath",
   "outsideWorkspace",
   "notFound",
+  "invalidInput",
+  "unsupported",
   "internal",
   "unknown",
 ] as const satisfies readonly AppErrorKind[];

@@ -1,3 +1,5 @@
 //! Tauri commands, split into modules by area (fs.rs, git.rs, review.rs...).
 //! Every command returns `AppResult<T>` and is registered in `generate_handler!` in `lib.rs`.
 //! To add a new command, see `.claude/skills/add-tauri-command`.
+
+pub mod agent;

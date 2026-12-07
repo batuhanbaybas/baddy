@@ -27,3 +27,11 @@ export function colSpanClasses(span: ResponsiveSpan): string {
   }
   return classes.join(" ");
 }
+
+/**
+ * A span's share of the full grid width as a CSS percentage, e.g. `3` → `"25%"`.
+ * Used where the grid cannot be applied directly (resizable panel sizes) so proportions still come from the 12 columns.
+ */
+export function spanToPercent(span: ColSpan): `${string}%` {
+  return `${String(Math.round((span / GRID_COLUMNS) * 10000) / 100)}%`;
+}

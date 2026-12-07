@@ -1,3 +1,4 @@
+export type { Agent, AgentMessage, AgentModel } from "./agent";
 export type { AppError, AppErrorKind } from "./error";
 export type {
   Anchor,

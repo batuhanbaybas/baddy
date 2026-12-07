@@ -1,5 +1,13 @@
 /** Exactly the same shape as the Rust `AppError` (src-tauri/src/error.rs). */
-export type AppErrorKind = "io" | "invalidPath" | "outsideWorkspace" | "notFound" | "internal" | "unknown";
+export type AppErrorKind =
+  | "io"
+  | "invalidPath"
+  | "outsideWorkspace"
+  | "notFound"
+  | "invalidInput"
+  | "unsupported"
+  | "internal"
+  | "unknown";
 
 export type AppError = {
   kind: AppErrorKind;

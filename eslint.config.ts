@@ -2,11 +2,44 @@ import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
 import reactHooks from "eslint-plugin-react-hooks";
 import { reactRefresh } from "eslint-plugin-react-refresh";
+import pluginRouter from "@tanstack/eslint-plugin-router";
 import globals from "globals";
 import tseslint from "typescript-eslint";
+import { readdirSync } from "node:fs";
+
+const featureDirectories = readdirSync("src/features", { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name);
+
+function featureImportRules(feature: string) {
+  return {
+    files: [`src/features/${feature}/**/*.{ts,tsx}`],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/features/*/*", `!@/features/${feature}/**`],
+              message: "Access another feature only through @/features/<x> (index.ts).",
+            },
+            { group: ["@/app/*"], message: "The features/ layer cannot import from app/." },
+            { group: ["@/shared/ui/*", "@/shared/ui/*/*"], message: "Access shared UI through its barrel: @/shared/ui." },
+            {
+              group: ["react-aria-components", "react-aria", "react-stately"],
+              message: "Headless UI is only used inside src/shared/ui; import the wrapped component from @/shared/ui.",
+            },
+            { group: ["../../*"], message: "Use the @/ alias instead of deep relative imports." },
+          ],
+        },
+      ],
+    },
+  };
+}
 
 export default defineConfig([
-  globalIgnores(["dist", "src-tauri", "node_modules"]),
+  globalIgnores(["dist", "src-tauri", "node_modules", "src/app/routeTree.gen.ts"]),
+  ...pluginRouter.configs["flat/recommended"],
   {
     files: ["**/*.{ts,tsx}"],
     extends: [
@@ -71,24 +104,9 @@ export default defineConfig([
       ],
     },
   },
-  {
-    // Features access each other only through their public API (index.ts), never internal files
-    files: ["src/features/**/*.{ts,tsx}"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            { group: ["@/features/*/*"], message: "Access another feature only through @/features/<x> (index.ts)." },
-            { group: ["@/app/*"], message: "The features/ layer cannot import from app/." },
-            { group: ["@/shared/ui/*", "@/shared/ui/*/*"], message: "Access shared UI through its barrel: @/shared/ui." },
-            { group: ["react-aria-components", "react-aria", "react-stately"], message: "Headless UI is only used inside src/shared/ui; import the wrapped component from @/shared/ui." },
-            { group: ["../../*"], message: "Use the @/ alias instead of deep relative imports." },
-          ],
-        },
-      ],
-    },
-  },
+  // Features access each other only through their public API (index.ts), never internal files.
+  // One block per feature folder, so a feature can still reach its OWN internals via @/features/<self>/...
+  ...featureDirectories.map((feature) => featureImportRules(feature)),
   {
     // The app shell uses shared UI only through its barrel, never the headless library directly
     files: ["src/app/**/*.{ts,tsx}"],
@@ -103,6 +121,14 @@ export default defineConfig([
           ],
         },
       ],
+    },
+  },
+  {
+    // TanStack Router file routes: the router plugin (autoCodeSplitting) handles their HMR,
+    // so React Refresh's export rule does not apply to them
+    files: ["src/app/routes/**/*.tsx"],
+    rules: {
+      "react-refresh/only-export-components": "off",
     },
   },
   {

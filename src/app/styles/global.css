@@ -4,7 +4,7 @@
  * Never hard-code values in components; use the semantic utilities (bg-primary, text-diff-added-foreground...).
  *
  * Palette: modern, minimal pastels on lavender-tinted neutrals (hue 285).
- *   lavender (brand) · mint (added/success) · rose (removed/danger) · sky (info) · butter (warning) · lilac
+ *   lavender (default accent; user-selectable, see "Accent color") · mint (added/success) · rose (removed/danger) · sky (info) · butter (warning) · lilac
  * Every "-foreground" token is checked for WCAG AA contrast (≥ 4.5:1) against its background token.
  */
 @import "tailwindcss";
@@ -139,15 +139,10 @@
   --muted-foreground: oklch(0.5 0.02 285);
   --border: oklch(0.92 0.01 285);
   --input: oklch(0.9 0.012 285);
-  --ring: oklch(0.72 0.1 285);
 
-  /* Brand: pastel lavender with deep-ink text */
-  --primary: oklch(0.8 0.09 285);
-  --primary-foreground: oklch(0.27 0.06 285);
+  /* Brand colors are accent-derived — see "Accent color" below. */
   --secondary: oklch(0.955 0.012 285);
   --secondary-foreground: oklch(0.3 0.03 285);
-  --accent: oklch(0.945 0.025 285);
-  --accent-foreground: oklch(0.3 0.05 285);
   --destructive: oklch(0.55 0.17 20);
 
   /* Status */
@@ -182,8 +177,6 @@
   --editor-gutter: oklch(0.98 0.005 285);
   --editor-gutter-foreground: oklch(0.55 0.015 285);
   --editor-line-active: oklch(0.975 0.01 285);
-  --editor-selection: oklch(0.91 0.045 285);
-  --editor-cursor: oklch(0.5 0.13 285);
 
   /* Syntax highlighting (muted pastels, darkened for legibility on light) */
   --syntax-keyword: oklch(0.5 0.15 305);
@@ -208,12 +201,7 @@
   /* Sidebar (file tree / changed files) */
   --sidebar: oklch(0.975 0.006 285);
   --sidebar-foreground: oklch(0.3 0.02 285);
-  --sidebar-primary: oklch(0.8 0.09 285);
-  --sidebar-primary-foreground: oklch(0.27 0.06 285);
-  --sidebar-accent: oklch(0.94 0.022 285);
-  --sidebar-accent-foreground: oklch(0.3 0.05 285);
   --sidebar-border: oklch(0.92 0.01 285);
-  --sidebar-ring: oklch(0.72 0.1 285);
 }
 
 /* ----------------------------------------------------------------- Dark */
@@ -230,15 +218,10 @@
     --muted-foreground: oklch(0.7 0.02 285);
     --border: oklch(1 0 0 / 9%);
     --input: oklch(1 0 0 / 14%);
-    --ring: oklch(0.7 0.09 285);
 
-    /* Brand: the same pastel lavender, with dark ink */
-    --primary: oklch(0.8 0.09 285);
-    --primary-foreground: oklch(0.22 0.04 285);
+    /* Brand colors are accent-derived — see "Accent color" below. */
     --secondary: oklch(0.27 0.016 285);
     --secondary-foreground: oklch(0.92 0.01 285);
-    --accent: oklch(0.29 0.03 285);
-    --accent-foreground: oklch(0.93 0.03 285);
     --destructive: oklch(0.76 0.12 20);
 
     /* Status */
@@ -273,8 +256,6 @@
     --editor-gutter: oklch(0.2 0.012 285);
     --editor-gutter-foreground: oklch(0.6 0.015 285);
     --editor-line-active: oklch(0.225 0.015 285);
-    --editor-selection: oklch(0.35 0.06 285);
-    --editor-cursor: oklch(0.82 0.09 285);
 
     /* Syntax highlighting (true pastels on dark) */
     --syntax-keyword: oklch(0.8 0.11 305);
@@ -299,12 +280,61 @@
     /* Sidebar */
     --sidebar: oklch(0.205 0.013 285);
     --sidebar-foreground: oklch(0.9 0.01 285);
-    --sidebar-primary: oklch(0.8 0.09 285);
-    --sidebar-primary-foreground: oklch(0.22 0.04 285);
-    --sidebar-accent: oklch(0.27 0.025 285);
-    --sidebar-accent-foreground: oklch(0.93 0.03 285);
     --sidebar-border: oklch(1 0 0 / 8%);
-    --sidebar-ring: oklch(0.7 0.09 285);
+  }
+}
+
+/* --------------------------------------------------------- Accent color */
+/*
+ * The accent ("brand") color is user-selectable, like Radix Themes' `accentColor`.
+ * `<Theme accentColor="mint">` (src/shared/ui/templates/Theme) sets `data-accent-color`; each accent only
+ * picks a hue, and every brand token below is derived from it. The derived tokens are declared on `:root`
+ * AND on every `[data-accent-color]` element, because a custom property resolves `var()` where it is
+ * declared — redeclaring them is what lets a nested Theme recolor its subtree.
+ * Lightness/chroma are fixed per token so every accent keeps the same contrast (all pairs ≥ WCAG AA)
+ * and stays inside the sRGB gamut. Keep the hue list in sync with ACCENT_COLORS in src/shared/lib/accentColor.ts.
+ */
+:root,
+[data-accent-color="lavender"] { --accent-hue: 285; }
+[data-accent-color="lilac"] { --accent-hue: 320; }
+[data-accent-color="rose"] { --accent-hue: 10; }
+[data-accent-color="peach"] { --accent-hue: 50; }
+[data-accent-color="butter"] { --accent-hue: 95; }
+[data-accent-color="sage"] { --accent-hue: 140; }
+[data-accent-color="mint"] { --accent-hue: 170; }
+[data-accent-color="sky"] { --accent-hue: 230; }
+
+:root,
+[data-accent-color] {
+  --primary: oklch(0.8 0.09 var(--accent-hue));
+  --primary-foreground: oklch(0.27 0.045 var(--accent-hue));
+  --ring: oklch(0.72 0.1 var(--accent-hue));
+  --accent: oklch(0.945 0.025 var(--accent-hue));
+  --accent-foreground: oklch(0.3 0.05 var(--accent-hue));
+  --editor-selection: oklch(0.91 0.045 var(--accent-hue));
+  --editor-cursor: oklch(0.5 0.09 var(--accent-hue));
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(0.94 0.022 var(--accent-hue));
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-ring: var(--ring);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root,
+  [data-accent-color] {
+    --primary: oklch(0.8 0.09 var(--accent-hue));
+    --primary-foreground: oklch(0.22 0.04 var(--accent-hue));
+    --ring: oklch(0.7 0.09 var(--accent-hue));
+    --accent: oklch(0.29 0.03 var(--accent-hue));
+    --accent-foreground: oklch(0.93 0.03 var(--accent-hue));
+    --editor-selection: oklch(0.35 0.06 var(--accent-hue));
+    --editor-cursor: oklch(0.82 0.09 var(--accent-hue));
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: oklch(0.27 0.025 var(--accent-hue));
+    --sidebar-accent-foreground: var(--accent-foreground);
+    --sidebar-ring: var(--ring);
   }
 }
 

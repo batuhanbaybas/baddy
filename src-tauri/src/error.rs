@@ -17,6 +17,12 @@ pub enum AppError {
     #[error("Not found: {0}")]
     NotFound(String),
 
+    #[error("Invalid input: {0}")]
+    InvalidInput(String),
+
+    #[error("Not supported yet: {0}")]
+    Unsupported(String),
+
     #[error("Internal error: {0}")]
     Internal(String),
 }
@@ -29,6 +35,8 @@ impl AppError {
             Self::InvalidPath(_) => "invalidPath",
             Self::OutsideWorkspace(_) => "outsideWorkspace",
             Self::NotFound(_) => "notFound",
+            Self::InvalidInput(_) => "invalidInput",
+            Self::Unsupported(_) => "unsupported",
             Self::Internal(_) => "internal",
         }
     }
