@@ -15,6 +15,7 @@ Every feature must serve this loop. Do not add general-purpose IDE features (ter
 
 - **Shell:** Tauri 2 (Rust, `src-tauri/`)
 - **UI:** React 19 + TypeScript (strict) + Vite (`src/`)
+- **Routing:** TanStack Router, file-based (`src/app/routes/`, generated `src/app/routeTree.gen.ts`), hash history
 - **Components & styling:** shadcn/ui with React Aria as the base library + Tailwind CSS v4 (`components.json`, tokens in `src/app/styles/global.css`), icons from `lucide-react`
 - **Editor & syntax highlighting:** CodeMirror 6 (`@codemirror/*`, `@codemirror/merge` for diffs, `@codemirror/lang-*` for languages)
 - **Package manager:** `yarn` (never npm/pnpm; `yarn.lock` is the single source of truth)
@@ -47,7 +48,7 @@ The frontend is **feature-based + Atomic Design**. Details and dependency rules:
 
 ```
 src/
-  app/                 # shell: providers, layout, global styles, shortcuts
+  app/                 # shell: router.ts, routes/ (file-based), global styles, shortcuts
   shared/
     ui/                # primitives/ (shadcn) atoms/ molecules/ organisms/ templates/ — domain-agnostic shared UI
     hooks/ lib/ types/ # shared hooks, pure helpers, domain types
@@ -55,7 +56,9 @@ src/
     workspace/         # opening folders, file tree, changed-files list
     editor/            # CodeMirror setup, extensions, theme, language loading
     review/            # comments, threads, review state
+    agent/             # agent input (composer + agent/model pickers); agents come from Rust (commands/agent.rs)
     export/            # feedback output for the agent
+    preferences/       # user preferences (appearance: accent color), persisted locally
     # every feature: ui/ model/ api/ lib/ index.ts (public API)
   lib/
     tauri/             # invoke() core and AppError normalization
@@ -70,7 +73,7 @@ src-tauri/src/
 - **No `any`.** In no form (explicit, implicit, `as any`, `Record<string, any>`). Use `unknown` + narrowing.
 - **No component duplication.** Before writing a new component, search `src/shared/ui/` and `src/features/*/ui/`; reuse it or extend it with a variant.
 - **Stay within Atomic Design + feature-based structure**; dependency direction is `app → features → shared`.
-- **12-column grid for all layouts** (`Grid`/`GridItem` from `@/shared/ui`), responsive via container queries so it works inside resizable panels. Details: section 7 of `.claude/rules/react-frontend.md`.
+- **12-column grid for all layouts** (`Grid`/`GridItem` from `@/shared/ui`), responsive via container queries so it works inside resizable panels. The workbench's resizable panes take their default sizes from grid spans (`spanToPercent`). Details: section 7 of `.claude/rules/react-frontend.md`.
 - **English only** for code comments, docs, rules, skills, commit messages, test names and all user-facing UI text.
 
 ## Research and staying current

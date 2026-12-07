@@ -29,3 +29,8 @@ paths:
 - After a change: `cargo clippy --all-targets -- -D warnings` and `cargo test`.
 - Keep pure logic (diff parsing, anchor matching) in modules separate from commands and test it with `#[cfg(test)]`.
 - All comments and doc comments are in English.
+
+## Agents
+- The UI never hard-codes agents. `commands/agent.rs` owns the catalog (`list_agents`) and sending (`send_agent_message`); the frontend only renders what they return and shows their `AppError`s.
+- Adding real agent support (detecting installed CLIs, running them, streaming output) is a Rust-side change: keep the `Agent` / `AgentModel` / `AgentMessage` shapes stable, or update `src/shared/types/agent.ts` in the same change.
+- Until an agent can actually run, its command returns `AppError::Unsupported`, never a silent success.
