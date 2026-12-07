@@ -1,86 +1,88 @@
 # baddy
 
-AI agent'ların (Claude Code, Cursor vb.) yazdığı kodu **satır satır review edip feedback verebildiğin ve düzenleyebildiğin** masaüstü kod editörü. Hedef kitle: vibe coder'lar — kodu kendisi yazmayan ama agent'ın ne yaptığını anlamak, yorumlamak ve agent'a geri bildirim döndürmek isteyen kullanıcılar.
+A desktop code editor for **reviewing AI-agent-written code line by line, leaving feedback and editing it** (code from Claude Code, Cursor, etc.). Target audience: vibe coders — users who did not write the code themselves but want to understand what the agent did, comment on it and send feedback back to the agent.
 
-## Ürünün çekirdek döngüsü
+## Core product loop
 
-1. Kullanıcı bir proje klasörü (workspace) açar.
-2. Agent'ın yaptığı değişiklikler (git diff / değişen dosyalar) listelenir.
-3. Kullanıcı diff'i okur, **satıra veya satır aralığına yorum** bırakır, gerekirse kodu elle düzenler.
-4. Yorumlar agent'a geri verilebilecek formatta dışa aktarılır (markdown prompt / `.baddy/` altında JSON).
+1. The user opens a project folder (workspace).
+2. The agent's changes (git diff / changed files) are listed.
+3. The user reads the diff, leaves **comments on a line or a line range**, and edits the code by hand when needed.
+4. Comments are exported in a format the agent can consume (markdown prompt / JSON under `.baddy/`).
 
-Her özellik bu döngüye hizmet etmeli. Genel amaçlı IDE özelliği (terminal, debugger, eklenti sistemi) ekleme; önce sor.
+Every feature must serve this loop. Do not add general-purpose IDE features (terminal, debugger, plugin system) without asking first.
 
 ## Stack
 
 - **Shell:** Tauri 2 (Rust, `src-tauri/`)
 - **UI:** React 19 + TypeScript (strict) + Vite (`src/`)
-- **Editör & syntax highlight:** CodeMirror 6 (`@codemirror/*`, diff için `@codemirror/merge`, diller için `@codemirror/lang-*`)
-- **Paket yöneticisi:** `yarn` (npm/pnpm kullanma, `yarn.lock` tek kaynak)
+- **Editor & syntax highlighting:** CodeMirror 6 (`@codemirror/*`, `@codemirror/merge` for diffs, `@codemirror/lang-*` for languages)
+- **Package manager:** `yarn` (never npm/pnpm; `yarn.lock` is the single source of truth)
 
-## Komutlar
+## Commands
 
 ```bash
-yarn tauri dev        # uygulamayı geliştirme modunda aç
-yarn build            # tsc + vite build (tip kontrolü dahil)
-yarn typecheck        # sadece tip kontrolü
-yarn lint             # ESLint (any yasağı ve katman/import kuralları burada zorlanır)
+yarn tauri dev        # run the app in development mode
+yarn build            # tsc + vite build (includes type checking)
+yarn typecheck        # type checking only
+yarn lint             # ESLint (the any ban and layer/import rules are enforced here)
 yarn test             # Vitest
 cd src-tauri && cargo clippy --all-targets -- -D warnings   # Rust lint
-cd src-tauri && cargo test                                  # Rust testleri
+cd src-tauri && cargo test                                  # Rust tests
 ```
 
-Bir değişikliği "bitti" saymadan önce: TS değiştiyse `yarn typecheck && yarn lint && yarn test`, Rust değiştiyse `cargo clippy` + `cargo test`.
+Before calling a change "done": if TS changed, run `yarn typecheck && yarn lint && yarn test`; if Rust changed, run `cargo clippy` + `cargo test`.
 
-Notlar:
-- React Compiler açık (`@rolldown/plugin-babel` + `reactCompilerPreset`). Elle `useMemo`/`useCallback` yazma.
-- `eslint.config.ts` TypeScript'tir; yüklenmesi için `jiti` dev bağımlılığı gereklidir.
-- `tsconfig` çok sıkı: `noUncheckedIndexedAccess` ve `exactOptionalPropertyTypes` açık. Bunları gevşetme; kodu uyarla.
+Notes:
+- React Compiler is enabled (`@rolldown/plugin-babel` + `reactCompilerPreset`). Do not hand-write `useMemo`/`useCallback`.
+- `eslint.config.ts` is TypeScript; the `jiti` dev dependency is required to load it.
+- `tsconfig` is very strict: `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` are on. Do not loosen them; adapt the code instead.
+- On this machine, Rust linking needs `SDKROOT` pointing at the MacOSX26.5 SDK (set in `~/.zshrc`). A `tapi error: malformed file ... unknown architecture` linker error means it is missing.
 
-## Mimari (hedef yapı)
+## Architecture (target layout)
 
-Frontend **feature-based + Atomic Design**. Detaylar ve bağımlılık kuralları: `.claude/rules/react-frontend.md`.
+The frontend is **feature-based + Atomic Design**. Details and dependency rules: `.claude/rules/react-frontend.md`.
 
 ```
 src/
-  app/                 # kabuk: providers, layout, global stiller, kısayollar
+  app/                 # shell: providers, layout, global styles, shortcuts
   shared/
-    ui/                # atoms/ molecules/ organisms/ templates/ — domain bilmeyen ortak UI
-    hooks/ lib/ types/ # ortak hook'lar, saf yardımcılar, domain tipleri
+    ui/                # atoms/ molecules/ organisms/ templates/ — domain-agnostic shared UI
+    hooks/ lib/ types/ # shared hooks, pure helpers, domain types
   features/
-    workspace/         # klasör açma, dosya ağacı, değişen dosyalar listesi
-    editor/            # CodeMirror kurulumu, extension'lar, tema, dil yükleme
-    review/            # yorumlar, thread'ler, review state
-    export/            # agent'a geri bildirim çıktısı
-    # her feature: ui/ model/ api/ lib/ index.ts (public API)
+    workspace/         # opening folders, file tree, changed-files list
+    editor/            # CodeMirror setup, extensions, theme, language loading
+    review/            # comments, threads, review state
+    export/            # feedback output for the agent
+    # every feature: ui/ model/ api/ lib/ index.ts (public API)
   lib/
-    tauri/             # invoke() çekirdeği ve AppError dönüşümü
+    tauri/             # invoke() core and AppError normalization
 src-tauri/src/
-  commands/            # #[tauri::command] fonksiyonları, alana göre dosyalar (fs.rs, git.rs, review.rs)
-  error.rs             # tek AppError tipi, serde ile frontend'e serialize edilir
-  lib.rs               # builder, plugin ve handler kaydı
+  commands/            # #[tauri::command] functions, one file per area (fs.rs, git.rs, review.rs)
+  error.rs             # single AppError type, serialized to the frontend via serde
+  lib.rs               # builder, plugin and handler registration
 ```
 
-## Pazarlıksız kurallar
+## Non-negotiable rules
 
-- **`any` yok.** Hiçbir biçimde (açık, örtük, `as any`, `Record<string, any>`). `unknown` + daraltma kullan.
-- **Component tekrarı yok.** Yeni component yazmadan önce `src/shared/ui/` ve `src/features/*/ui/` altında ara; varsa kullan ya da variant ekleyerek genişlet.
-- **Atomic Design + feature-based yapı** dışına çıkma; bağımlılık yönü `app → features → shared`.
+- **No `any`.** In no form (explicit, implicit, `as any`, `Record<string, any>`). Use `unknown` + narrowing.
+- **No component duplication.** Before writing a new component, search `src/shared/ui/` and `src/features/*/ui/`; reuse it or extend it with a variant.
+- **Stay within Atomic Design + feature-based structure**; dependency direction is `app → features → shared`.
+- **English only** for code comments, docs, rules, skills, commit messages, test names and all user-facing UI text.
 
-## Araştırma ve güncellik
+## Research and staying current
 
-Bir konuda araştırma gerektiğinde (API kullanımı, kurulum, mimari kararı, hata çözümü):
-- **Önce kullanılan teknolojinin resmi ve güncel dokümantasyonuna** bak: tauri.app (v2), react.dev, codemirror.net, typescriptlang.org, vite.dev, docs.rs, zustand docs. Blog yazıları, Stack Overflow ve eski sürüm dokümanları ikincil kaynak; çelişirse resmi doküman kazanır.
-- Projedeki **kurulu sürümü** kontrol et (`package.json`, `Cargo.toml`) ve o sürüme ait dokümanı kullan. Tauri 1, React 18 öncesi veya CodeMirror 5 örneklerini uygulama.
-- Hafızadan API yazma; emin değilsen dokümandan doğrula. Deprecated API kullanma.
-- Aynı işi yapan birden fazla yöntem varsa **güncel ve önerilen** olanı seç (ör. React 19'da `ref` prop olarak, Tauri 2 capability sistemi) ve kısaca nedenini belirt.
-- Yeni bir bağımlılık eklemeden önce: aktif bakımda mı, TS tipleri var mı, mevcut stack'te zaten aynı işi yapan bir şey var mı — kontrol et ve kullanıcıya söyle.
+When something needs research (API usage, setup, architectural decisions, debugging):
+- **Start with the official, current documentation of the technology in use**: tauri.app (v2), react.dev, codemirror.net, typescriptlang.org, vite.dev, docs.rs, the Zustand docs. Blog posts, Stack Overflow and old-version docs are secondary; when they conflict, the official docs win.
+- Check the **installed version** in the project (`package.json`, `Cargo.toml`) and use the docs for that version. Do not apply Tauri 1, pre-React-18 or CodeMirror 5 examples.
+- Do not write APIs from memory; verify against the docs when unsure. Do not use deprecated APIs.
+- When several approaches exist, pick the **current, recommended** one (e.g. `ref` as a prop in React 19, the Tauri 2 capability system) and briefly state why.
+- Before adding a new dependency, check: is it actively maintained, does it ship TS types, does the current stack already cover it? Tell the user.
 
-## Temel kurallar
+## Core rules
 
-- Dosya sistemi ve git işlemleri **Rust tarafında** yapılır; frontend sadece tipli command'leri çağırır.
-- Domain tipleri (Comment, FileChange, Hunk...) iki tarafta da aynı şekle sahip olmalı; birini değiştirirsen diğerini de güncelle.
-- Kullanıcının kodunu **asla** sessizce değiştirme veya kaydetme; her yazma işlemi kullanıcı aksiyonuyla olur.
-- Yorumlar satır numarasına değil **anchor**'a bağlanır (bkz. `.claude/rules/review-domain.md`).
+- File system and git operations happen **on the Rust side**; the frontend only calls typed commands.
+- Domain types (Comment, FileChange, Hunk...) must have the same shape on both sides; when you change one, update the other.
+- **Never** silently modify or save the user's code; every write happens through an explicit user action.
+- Comments are attached to an **anchor**, not a line number (see `.claude/rules/review-domain.md`).
 
-Alan bazlı detaylı kurallar `.claude/rules/` altında, tekrarlanan iş akışları `.claude/skills/` altında.
+Detailed per-area rules live in `.claude/rules/`, recurring workflows in `.claude/skills/`.

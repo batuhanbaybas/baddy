@@ -3,27 +3,29 @@ paths:
   - "src-tauri/**"
 ---
 
-# Tauri / Rust kuralları
+# Tauri / Rust rules
 
-## Command'ler
-- Command'ler `src-tauri/src/commands/<alan>.rs` içinde (fs.rs, git.rs, review.rs). `lib.rs` sadece kayıt yapar.
-- Her command `Result<T, AppError>` döner. `unwrap()` / `expect()` command yolunda yasak (sadece `run()` içindeki builder'da kabul).
-- Uzun süren işler (büyük diff, dosya tarama) `async` command olsun; UI thread'i bloklama.
-- Parametre ve dönüş tipleri `#[derive(Serialize, Deserialize)]` + `#[serde(rename_all = "camelCase")]` — TS tarafı camelCase bekler.
+## Commands
+- Commands live in `src-tauri/src/commands/<area>.rs` (fs.rs, git.rs, review.rs). `lib.rs` only registers them.
+- Every command returns `AppResult<T>` (`Result<T, AppError>`). `unwrap()` / `expect()` are forbidden on command paths (only acceptable in the builder inside `run()`).
+- Long-running work (large diffs, file scans) must be an `async` command; never block the UI thread.
+- Parameter and return types use `#[derive(Serialize, Deserialize)]` + `#[serde(rename_all = "camelCase")]` — the TS side expects camelCase.
 
-## Hata tipi
-- Tek bir `AppError` enum'u (`src-tauri/src/error.rs`), `thiserror` ile. `Serialize` implementasyonu `{ kind, message }` üretir.
-- `io::Error`, `git2::Error` vb. için `From` implementasyonları ekle; `?` ile yay.
+## Error type
+- A single `AppError` enum (`src-tauri/src/error.rs`) built with `thiserror`. Its `Serialize` impl produces `{ kind, message }`, matching `src/shared/types/error.ts`.
+- When adding a variant, add its `kind` string to both `AppError::kind()` and the TS `AppErrorKind` union.
+- Add `From` impls for `io::Error`, `git2::Error`, etc.; propagate with `?`.
 
-## Güvenlik ve dosya sistemi
-- Her dosya yolu **açık workspace kökü içinde** olmalı. Command'lerde yolu canonicalize edip kökün altında olduğunu doğrula (path traversal engeli).
-- Kullanıcı dosyasına yazma sadece açık "kaydet" aksiyonuyla. Yazmadan önce diskteki içerik değişmiş mi kontrol et (mtime/hash) — agent arkada dosyayı değiştirmiş olabilir.
-- Yeni plugin veya izin eklerken `src-tauri/capabilities/default.json` güncelle; en dar izni ver. `fs:default` gibi geniş izinler yerine kendi command'lerini tercih et.
-- `tauri.conf.json` içindeki `csp: null` geliştirme içindir; release öncesi gerçek CSP tanımlanmalı.
+## Security and the file system
+- Every file path must be **inside the open workspace root**. Canonicalize the path in commands and verify it sits under the root (path traversal protection).
+- Writing to user files only happens through an explicit "save" action. Before writing, check whether the on-disk content changed (mtime/hash) — the agent may have modified the file in the background.
+- When adding a new plugin or permission, update `src-tauri/capabilities/default.json` with the narrowest permission possible. Prefer your own commands over broad permissions like `fs:default`.
+- `csp: null` in `tauri.conf.json` is for development; a real CSP must be defined before release.
 
 ## Git
-- Git işlemleri için `git2` crate'i (shell'den `git` çağırma). Sadece okuma: status, diff, blob okuma. Commit/push/reset gibi yazan işlemleri ekleme; önce sor.
+- Use the `git2` crate for git operations (never shell out to `git`). Read-only: status, diff, reading blobs. Do not add writing operations such as commit/push/reset without asking first.
 
-## Kalite
-- Değişiklik sonrası `cargo check`; mümkünse `cargo clippy -- -D warnings`.
-- Saf mantık (diff parse, anchor eşleştirme) command'den ayrı modülde tut ve `#[cfg(test)]` ile test et.
+## Quality
+- After a change: `cargo clippy --all-targets -- -D warnings` and `cargo test`.
+- Keep pure logic (diff parsing, anchor matching) in modules separate from commands and test it with `#[cfg(test)]`.
+- All comments and doc comments are in English.

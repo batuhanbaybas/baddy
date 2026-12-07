@@ -4,28 +4,28 @@ paths:
   - "src/features/review/**"
 ---
 
-# Editör (CodeMirror 6) kuralları
+# Editor (CodeMirror 6) rules
 
-## Instance yönetimi
-- `EditorView` bir kez `useEffect` içinde oluşturulur, unmount'ta `view.destroy()` edilir. Her render'da yeniden oluşturma.
-- Dosya değişince view'ı yok etme; `view.setState(EditorState.create(...))` veya transaction ile içeriği değiştir.
-- Değişken ayarlar (tema, dil, readOnly) `Compartment` ile yönetilir ve `reconfigure` ile değiştirilir.
-- React state ↔ editör senkronizasyonu tek yönlü olsun: editör kendi dokümanının sahibi, React'a `updateListener` ile bildirir. Her tuş vuruşunda React state'e tüm dokümanı yazma.
+## Instance management
+- An `EditorView` is created once inside `useEffect` and destroyed with `view.destroy()` on unmount. Never recreate it on every render.
+- Do not destroy the view when the file changes; replace the content with `view.setState(EditorState.create(...))` or a transaction.
+- Configurable settings (theme, language, readOnly) are managed with a `Compartment` and changed via `reconfigure`.
+- React state ↔ editor sync is one-way: the editor owns its document and notifies React via `updateListener`. Never write the whole document into React state on every keystroke.
 
-## Extension yazma
-- Her extension `src/features/editor/lib/extensions/<isim>.ts` içinde, `Extension` döndüren bir fonksiyon olarak export edilir.
-- Yorum işaretleri için: `StateField` + `StateEffect` ile veri, `gutter()` ile gutter marker, `Decoration.widget({ block: true })` ile satır altı yorum kutusu.
-- Satır vurgusu için `Decoration.line`; aralık vurgusu için `Decoration.mark`.
-- Widget içinde React render etmek gerekiyorsa `createRoot` kullan ve `WidgetType.destroy()` içinde `root.unmount()` çağır.
+## Writing extensions
+- Every extension lives in `src/features/editor/lib/extensions/<name>.ts` and is exported as a function that returns an `Extension`.
+- For comment markers: data via `StateField` + `StateEffect`, gutter markers via `gutter()`, the inline comment box below a line via `Decoration.widget({ block: true })`.
+- Line highlighting with `Decoration.line`; range highlighting with `Decoration.mark`.
+- If a widget needs to render React, use `createRoot` and call `root.unmount()` in `WidgetType.destroy()`.
 
-## Diff görünümü
-- Agent değişiklikleri için `@codemirror/merge` (`MergeView` yan yana veya `unifiedMergeView` tek panel).
-- Yorumlar hem eski (`old`) hem yeni (`new`) tarafa bağlanabilir; hangi tarafta olduğunu her zaman sakla.
+## Diff view
+- Use `@codemirror/merge` for agent changes (`MergeView` side by side or `unifiedMergeView` in a single pane).
+- Comments can attach to either the old (`old`) or new (`new`) side; always store which side.
 
 ## Syntax highlighting
-- Diller `@codemirror/lang-*` paketlerinden, dosya uzantısına göre **lazy** yüklenir (`src/features/editor/lib/languages.ts` içindeki harita).
-- Desteklenmeyen uzantı → düz metin, hata değil.
-- Highlight renkleri `HighlightStyle` ile tanımlanır ve light/dark temanın parçasıdır; CSS değişkenlerini kullan.
+- Languages come from `@codemirror/lang-*` packages and are **lazy-loaded** by file extension (map in `src/features/editor/lib/languages.ts`).
+- Unsupported extension → plain text, not an error.
+- Highlight colors are defined with `HighlightStyle` and are part of the light/dark theme; use CSS variables.
 
-## Performans
-- 10k+ satırlık dosyalar açılabilmeli. Tüm dokümanı tarayan `ViewPlugin`'lerde sadece `view.visibleRanges` üzerinde çalış.
+## Performance
+- Files with 10k+ lines must open fine. `ViewPlugin`s that scan the document must only work on `view.visibleRanges`.

@@ -1,18 +1,18 @@
 ---
 name: add-tauri-command
-description: Yeni bir Tauri command'i uçtan uca ekler — Rust fonksiyonu, hata tipi, handler kaydı, capability, TS tipi ve tipli invoke wrapper'ı. Frontend'in Rust'tan veri istemesi veya diske/git'e erişmesi gerektiğinde kullan.
+description: Adds a new Tauri command end to end — Rust function, error handling, handler registration, capability, TS type and typed invoke wrapper. Use whenever the frontend needs data from Rust or access to the disk/git.
 ---
 
-# Tauri command ekleme
+# Adding a Tauri command
 
-Bir command'i yarım bırakma: aşağıdaki adımların hepsi tek değişiklikte yapılır.
+Never leave a command half-done: all of the steps below land in a single change.
 
-## 1. Rust fonksiyonu
-`src-tauri/src/commands/<alan>.rs` (yoksa oluştur ve `commands/mod.rs`'e `pub mod <alan>;` ekle):
+## 1. Rust function
+In `src-tauri/src/commands/<area>.rs` (create it if missing and add `pub mod <area>;` to `commands/mod.rs`):
 
 ```rust
-use crate::error::AppError;
-use serde::{Deserialize, Serialize};
+use crate::error::AppResult;
+use serde::Serialize;
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -23,46 +23,33 @@ pub struct FileContent {
 }
 
 #[tauri::command]
-pub async fn read_file(state: tauri::State<'_, crate::AppState>, path: String) -> Result<FileContent, AppError> {
-    let abs = crate::workspace::resolve_in_workspace(&state, &path)?; // path traversal kontrolü
+pub async fn read_file(state: tauri::State<'_, crate::AppState>, path: String) -> AppResult<FileContent> {
+    let abs = crate::workspace::resolve_in_workspace(&state, &path)?; // path traversal check
     // ...
 }
 ```
 
-Kontrol listesi:
-- `Result<T, AppError>` dönüyor, `unwrap` yok.
-- Dosya yolu alıyorsa workspace kökü içinde olduğu doğrulanıyor.
-- Uzun iş ise `async`.
-- Struct'larda `#[serde(rename_all = "camelCase")]`.
+Checklist:
+- Returns `AppResult<T>`, no `unwrap`.
+- If it takes a file path, the path is verified to be inside the workspace root.
+- `async` if the work is long-running.
+- Structs use `#[serde(rename_all = "camelCase")]`.
+- A new error case → new `AppError` variant + its `kind` string in `AppError::kind()` and in the TS `AppErrorKind` union.
 
-## 2. Kayıt
-`src-tauri/src/lib.rs` → `tauri::generate_handler![..., commands::<alan>::read_file]`.
+## 2. Registration
+`src-tauri/src/lib.rs` → `tauri::generate_handler![..., commands::<area>::read_file]`.
 
-Yeni bir plugin kullanıldıysa `src-tauri/capabilities/default.json`'a en dar izni ekle.
+If a new plugin is used, add the narrowest permission to `src-tauri/capabilities/default.json`.
 
-## 3. TS tipi
-Dönüş/parametre tiplerini `src/shared/types/` altına, Rust struct'ıyla birebir aynı alanlarla (camelCase) ekle.
+## 3. TS type
+Add the return/parameter types under `src/shared/types/`, with exactly the same fields as the Rust struct (camelCase), and export them from `src/shared/types/index.ts`.
 
-## 4. Tipli wrapper
-Command'i kullanan feature'ın `api/` klasörüne: `src/features/<feature>/api/<isim>.ts`. Ortak `invoke` çekirdeği `src/lib/tauri/invoke.ts` içinde — hata dönüşümünü tekrar yazma, onu kullan:
-
-```ts
-// src/lib/tauri/invoke.ts (bir kez yazılır)
-import { invoke } from "@tauri-apps/api/core";
-import { toAppError } from "./error";
-
-export async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
-  try {
-    return await invoke<T>(cmd, args);
-  } catch (e: unknown) {
-    throw toAppError(e);
-  }
-}
-```
+## 4. Typed wrapper
+Put it in the `api/` folder of the feature that uses the command: `src/features/<feature>/api/<name>.ts`. Always go through `call<T>()` from `@/lib/tauri` (`src/lib/tauri/invoke.ts`) — it already normalizes errors to `AppError`; never re-implement that.
 
 ```ts
 // src/features/workspace/api/readFile.ts
-import { call } from "@/lib/tauri/invoke";
+import { call } from "@/lib/tauri";
 import type { FileContent } from "@/shared/types";
 
 export function readFile(path: string): Promise<FileContent> {
@@ -70,13 +57,14 @@ export function readFile(path: string): Promise<FileContent> {
 }
 ```
 
-Feature dışında gerekiyorsa feature'ın `index.ts`'inden export et.
+Export it from the feature's `index.ts` if it is needed outside the feature.
 
-Not: invoke argüman anahtarları camelCase'dir (Tauri, Rust'taki snake_case parametreleri otomatik çevirir).
+Note: invoke argument keys are camelCase (Tauri converts them to the snake_case Rust parameters automatically).
 
-## 5. Doğrula
+## 5. Verify
 ```bash
-cd src-tauri && cargo check
+cd src-tauri && cargo clippy --all-targets -- -D warnings
 yarn typecheck
+yarn lint
 ```
-Saf mantık eklendiyse Rust testi yaz (`cargo test`).
+If pure logic was added, write a Rust test (`cargo test`).

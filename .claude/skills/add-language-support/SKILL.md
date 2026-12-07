@@ -1,22 +1,22 @@
 ---
 name: add-language-support
-description: Editöre yeni bir programlama dili için syntax highlighting desteği ekler (CodeMirror lang paketi veya legacy mode). Bir dosya türü düz metin olarak görünüyorsa veya kullanıcı yeni bir dil istediğinde kullan.
+description: Adds syntax highlighting support for a new programming language to the editor (CodeMirror lang package or legacy mode). Use when a file type shows up as plain text or the user asks for a new language.
 ---
 
-# Dil desteği ekleme
+# Adding language support
 
-## 1. Paketi bul
-Öncelik sırası:
-1. Resmi paket: `@codemirror/lang-<dil>` (javascript, python, rust, html, css, json, markdown, sql, java, cpp, php, go, xml, yaml...).
-2. Yoksa `@codemirror/legacy-modes` içindeki StreamLanguage modu (örn. shell, toml, ruby, swift).
-3. İkisi de yoksa kullanıcıya sor; kendi Lezer grammar'ını yazma.
+## 1. Find the package
+Order of preference:
+1. Official package: `@codemirror/lang-<language>` (javascript, python, rust, html, css, json, markdown, sql, java, cpp, php, go, xml, yaml...).
+2. Otherwise a StreamLanguage mode from `@codemirror/legacy-modes` (e.g. shell, toml, ruby, swift).
+3. If neither exists, ask the user; do not write your own Lezer grammar.
 
 ```bash
-yarn add @codemirror/lang-<dil>
+yarn add @codemirror/lang-<language>
 ```
 
-## 2. Haritaya ekle
-`src/features/editor/lib/languages.ts` içindeki haritaya **lazy** loader olarak ekle:
+## 2. Add it to the map
+Add it as a **lazy** loader to the map in `src/features/editor/lib/languages.ts`:
 
 ```ts
 const loaders: Record<string, () => Promise<LanguageSupport | StreamLanguage<unknown>>> = {
@@ -27,13 +27,13 @@ const loaders: Record<string, () => Promise<LanguageSupport | StreamLanguage<unk
 };
 ```
 
-- Bir dilin tüm uzantılarını ekle (örn. `ts`, `tsx`, `mts`, `cts`).
-- Uzantısız özel dosyaları (`Dockerfile`, `Makefile`) dosya adına göre eşle.
-- Static import yapma; bundle büyür.
+- Register every extension of the language (e.g. `ts`, `tsx`, `mts`, `cts`).
+- Map special extensionless files (`Dockerfile`, `Makefile`) by file name.
+- No static imports; they bloat the bundle.
 
-## 3. Highlight stilini kontrol et
-Yeni dilin token'ları (`tags.*`) mevcut `HighlightStyle`'da renkleniyor mu bak; light ve dark temada eksik renk varsa ekle.
+## 3. Check the highlight style
+Make sure the new language's tokens (`tags.*`) are colored by the existing `HighlightStyle`; add missing colors for both the light and dark themes.
 
-## 4. Doğrula
-- `yarn typecheck` ve `yarn lint`
-- `yarn tauri dev` ile o dilde bir örnek dosya aç; diff görünümünde de highlight'ın çalıştığını kontrol et.
+## 4. Verify
+- `yarn typecheck` and `yarn lint`
+- Open a sample file in that language with `yarn tauri dev`; check that highlighting also works in the diff view.

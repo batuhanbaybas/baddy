@@ -5,26 +5,27 @@ paths:
   - "src-tauri/src/commands/review.rs"
 ---
 
-# Review domain kuralları
+# Review domain rules
 
-Bu, ürünün kalbi. Burada yapılan hata kullanıcının feedback'ini kaybettirir.
+This is the heart of the product. A bug here loses the user's feedback.
 
 ## Model
-- **ReviewSession**: bir workspace'teki bir review turu (`id`, `workspaceRoot`, `baseRef`, `createdAt`, `comments`).
-- **Comment**: `id`, `filePath` (workspace'e göre relatif), `side` (`"old" | "new"`), `anchor`, `body` (markdown), `kind` (`"issue" | "question" | "suggestion" | "praise"`), `status` (`"open" | "resolved"`), `createdAt`.
-- **Anchor**: `startLine`, `endLine` (1 tabanlı, dahil), ayrıca `lineText` (o satırların içeriği) ve `contextBefore`/`contextAfter` (2-3 satır). Satır numarası tek başına yeterli değil.
-- **Suggestion** yorumu, `suggestedCode` alanında önerilen yeni kodu taşır.
+Source of truth for the TS shapes: `src/shared/types/review.ts`.
+- **ReviewSession**: one review round in a workspace (`id`, `workspaceRoot`, `baseRef`, `createdAt`, `comments`).
+- **Comment**: `id`, `filePath` (relative to the workspace), `side` (`"old" | "new"`), `anchor`, `body` (markdown), `kind` (`"issue" | "question" | "suggestion" | "praise"`), `status` (`"open" | "resolved" | "outdated"`), `createdAt`.
+- **Anchor**: `startLine`, `endLine` (1-based, inclusive), plus `lineText` (the content of those lines) and `contextBefore`/`contextAfter` (2-3 lines). A line number alone is never enough.
+- A **suggestion** comment carries the proposed new code in `suggestedCode` (discriminated by `kind`).
 
-## Anchor yeniden eşleştirme
-- Dosya değiştiğinde (agent yeni tur yaptı, kullanıcı düzenledi) yorumları **silme**. Önce aynı satır numarasında `lineText` eşleşiyor mu bak; yoksa `lineText` + context ile en yakın konumu ara; bulunamazsa yorumu `outdated` olarak işaretle ve kullanıcıya göster.
-- Bu mantık saf fonksiyon olarak yazılır ve test edilir.
+## Anchor re-matching
+- When a file changes (the agent ran another round, the user edited it), **never delete** comments. First check whether `lineText` still matches at the same line number; otherwise search for the closest position using `lineText` + context; if nothing is found, mark the comment `outdated` and show it to the user.
+- This logic is written as a pure function and tested.
 
-## Kalıcılık
-- Review verisi workspace içinde `.baddy/reviews/<sessionId>.json` dosyasına yazılır (agent'ın da okuyabilmesi için). Format versiyonlu: `{ "version": 1, ... }`.
-- Şema değişirse version'ı artır ve eski versiyonu okuyan migration yaz.
-- Yazma atomik: önce geçici dosyaya yaz, sonra rename.
+## Persistence
+- Review data is written inside the workspace to `.baddy/reviews/<sessionId>.json` (so the agent can read it too). The format is versioned: `{ "version": 1, ... }`.
+- When the schema changes, bump the version and write a migration that reads the old version.
+- Writes are atomic: write to a temporary file first, then rename.
 
-## Agent'a export
-- Export, agent'a doğrudan yapıştırılabilir bir markdown prompt üretir: dosya yolu, satır aralığı, ilgili kod snippet'i, yorum, (varsa) önerilen kod.
-- Sadece `open` yorumlar export edilir; `resolved` olanlar hariç.
-- Export formatını değiştirirsen örnek çıktıyı testte sabitle (snapshot).
+## Export to the agent
+- Export produces a markdown prompt that can be pasted straight into the agent: file path, line range, relevant code snippet, the comment and (if any) the suggested code.
+- Only `open` comments are exported; `resolved` ones are excluded.
+- If you change the export format, pin the sample output in a test (snapshot).

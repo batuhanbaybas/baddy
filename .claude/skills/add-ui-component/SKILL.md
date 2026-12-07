@@ -1,58 +1,59 @@
 ---
 name: add-ui-component
-description: Yeni bir React UI component'i ekler veya mevcut birini genişletir — önce tekrar kontrolü yapar, Atomic Design katmanını (atom/molecule/organism/template) veya feature'a ait olup olmadığını belirler, any'siz tipli prop'larla yazar. Arayüze buton, liste, panel, form öğesi vb. eklenecek her işte kullan.
+description: Adds a new React UI component or extends an existing one — first checks for duplicates, decides the Atomic Design layer (atom/molecule/organism/template) or whether it belongs to a feature, and writes it with typed, any-free props. Use for any work that adds a button, list, panel, form element, etc. to the UI.
 ---
 
-# UI component ekleme
+# Adding a UI component
 
-## 1. Önce ara — tekrar yasak
-Yazmadan önce mevcut component'leri tara:
+## 1. Search first — duplication is forbidden
+Before writing, scan the existing components:
 
 ```bash
 ls src/shared/ui/atoms src/shared/ui/molecules src/shared/ui/organisms src/shared/ui/templates
 ```
-Ardından Grep ile benzer isim/rol ara (`Button`, `List`, `Row`, `Panel`, `Badge`...) hem `src/shared/ui` hem `src/features/*/ui` altında.
+Then Grep for similar names/roles (`Button`, `List`, `Row`, `Panel`, `Badge`...) in both `src/shared/ui` and `src/features/*/ui`.
 
-- **Aynısı var** → kullan.
-- **Benzeri var, küçük fark** → yeni `variant`/`size`/slot prop'u ekleyerek genişlet; mevcut kullanımları bozma.
-- **Yok** → devam et.
+- **An identical one exists** → use it.
+- **A similar one exists with a small difference** → extend it with a new `variant`/`size`/slot prop; do not break existing usages.
+- **Nothing exists** → continue.
 
-## 2. Nereye ait?
+## 2. Where does it belong?
 ```
-Domain tipi (Comment, FileChange, ReviewSession...) alıyor mu?
-├─ Evet → src/features/<feature>/ui/<Name>/
-└─ Hayır → src/shared/ui/<katman>/<Name>/
-    ├─ Tek öğe, tek sorumluluk, başka atom'a ihtiyaç yok (Icon hariç) → atoms
-    ├─ Birkaç atomun tek amaçlı birleşimi                               → molecules
-    ├─ Bağımsız arayüz bölümü, iç UI state'i olabilir                    → organisms
-    └─ Sadece yerleşim, içerik slot/children ile gelir                   → templates
+Does it take a domain type (Comment, FileChange, ReviewSession...)?
+├─ Yes → src/features/<feature>/ui/<Name>/
+└─ No  → src/shared/ui/<layer>/<Name>/
+    ├─ Single element, single responsibility, needs no other atoms (except Icon) → atoms
+    ├─ A few atoms combined for one purpose                                     → molecules
+    ├─ A self-contained UI section, may hold internal UI state                  → organisms
+    └─ Layout only, content comes via slots/children                            → templates
 ```
-Emin değilsen daha alt katmanı seç ve kullanıcıya belirt.
+When unsure, pick the lower layer and tell the user.
 
-## 3. Dosya yapısı
+## 3. File structure
 ```
 <Name>/
   <Name>.tsx
   <Name>.module.css
   index.ts            # export { Name } from "./Name"; export type { NameProps } from "./Name";
 ```
-Ardından katmanın `index.ts` barrel'ına ekle.
+Then add it to the layer's `index.ts` barrel.
 
-## 4. Referans örnekler
-Kalıbı kopyalamak yerine bu mevcut dosyalara bak:
-- Atom: `src/shared/ui/atoms/Button/Button.tsx` — native prop'ları `ComponentPropsWithRef<"button">` ile genişletir, `variant`/`size` union'ları, sınıflar `cn()` ile.
-- Molecule: `src/shared/ui/molecules/EmptyState/EmptyState.tsx` — içerik ve aksiyon `ReactNode` slot'ları ile.
+## 4. Reference examples
+Look at these existing files instead of copying a template:
+- Atom: `src/shared/ui/atoms/Button/Button.tsx` — extends native props via `ComponentPropsWithRef<"button">`, `variant`/`size` unions, classes via `cn()`.
+- Molecule: `src/shared/ui/molecules/EmptyState/EmptyState.tsx` — content and action via `ReactNode` slots.
 
-Kontrol listesi:
-- `any` yok; event/handler tipleri React'ın tiplerinden (`MouseEvent<HTMLButtonElement>` vb.).
-- React 19: `ref` normal prop olarak gelir, `forwardRef` kullanma.
-- Gereksiz `useMemo`/`useCallback` yok.
-- Renk, boşluk, radius → `tokens.css` değişkenleri.
-- Erişilebilirlik: ikon-only butonlarda `aria-label` zorunlu (tipte zorunlu yap), klavyeyle odaklanabilir.
-- Shared component'te feature import'u veya domain tipi yok.
+Checklist:
+- No `any`; event/handler types come from React's types (`MouseEvent<HTMLButtonElement>`, etc.).
+- React 19: `ref` arrives as a regular prop; do not use `forwardRef`.
+- No unnecessary `useMemo`/`useCallback` (React Compiler is on).
+- Color, spacing, radius → `tokens.css` variables.
+- Accessibility: `aria-label` is mandatory on icon-only buttons (make it required in the type), keyboard focusable.
+- No feature imports or domain types in shared components.
+- Comments in English.
 
-## 5. Tekrarı temizle
-Yeni component, kodda zaten elle yazılmış benzer JSX'in yerine geçebiliyorsa o yerleri de yeni component'e geçir.
+## 5. Clean up duplication
+If the new component can replace similar hand-written JSX elsewhere in the code, migrate those places to the new component too.
 
-## 6. Doğrula
-`yarn typecheck` ve `yarn lint`, sonra `verify-change` skill'i.
+## 6. Verify
+`yarn typecheck` and `yarn lint`, then the `verify-change` skill.
