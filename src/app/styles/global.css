@@ -15,6 +15,20 @@
 /* Desktop app: dark mode follows the OS setting for now (manual theme switching comes later). */
 @custom-variant dark (@media (prefers-color-scheme: dark));
 
+/*
+ * 12-column grid system (see src/shared/ui/templates/Grid).
+ * GridItem builds its col-span classes from props, so they are generated here explicitly:
+ * the base span plus one variant per container-query breakpoint.
+ */
+@source inline("{@sm:,@md:,@lg:,@xl:,@2xl:,@3xl:,@4xl:,@5xl:,@6xl:,@7xl:,}col-span-{1,2,3,4,5,6,7,8,9,10,11,12}");
+
+/* Grid gutters — the only gap values used by the grid system. */
+@theme {
+  --spacing-gutter-sm: 0.5rem;
+  --spacing-gutter: 1rem;
+  --spacing-gutter-lg: 1.5rem;
+}
+
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: "Geist Variable", sans-serif;
