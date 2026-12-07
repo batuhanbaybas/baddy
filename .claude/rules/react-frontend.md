@@ -18,7 +18,7 @@ src/
       atoms/                # our own atoms built on primitives: IconButton, Kbd, DiffStat...
       molecules/            # SearchField, LabeledInput, EmptyState...
       organisms/            # Panel, SplitPane, Toolbar, CommandPalette...
-      templates/            # page skeletons: ReviewLayout (slot-based, data-agnostic)
+      templates/            # layout: Grid/GridItem (12-column system), page skeletons like ReviewLayout
     hooks/                  # useHotkey, useDisclosure, useResizeObserver...
     lib/                    # pure helpers (cn, format, assert)
     types/                  # shared domain types (mirror the Rust types)
@@ -92,7 +92,17 @@ These are enforced by `no-restricted-imports` in `eslint.config.ts`.
 - State shared across features → one Zustand store per feature (`features/<x>/model/store.ts`), read through selectors (never subscribe to the whole store).
 - Disk/Rust is the single source of truth; a store is a cache.
 
-## 7. Styling
+## 7. Layout: 12-column grid
+- Every page and section layout uses the 12-column grid: `Grid` + `GridItem` from `@/shared/ui` (`src/shared/ui/templates/Grid`). Never hand-roll layout grids (`grid-cols-3`, `w-1/3`, percentage widths) in components.
+- Spans are mobile-first: `<GridItem span={{ base: 12, md: 6, xl: 4 }}>`. A plain number (`span={4}`) is a fixed span; the default is the full width (12).
+- **Responsiveness is container-based.** `Grid` is a size container and its breakpoints (`sm`…`7xl` → 24rem…80rem) are measured against the grid's own width, not the window, so layouts adapt inside resizable panels. Use these, not viewport variants, inside panels and features.
+- Viewport breakpoints (`md:`, `lg:`, `xl:`) are only for window-level decisions in the app shell (`src/app/`, templates). The window is at least 900px wide (`tauri.conf.json`), so `sm:`/`md:` are always active there.
+- Gaps come from the gutter tokens only: `gap` prop `none | sm | md | lg` → `gap-gutter-sm`, `gap-gutter`, `gap-gutter-lg` (defined in `global.css`).
+- Flexbox is still right for one-dimensional alignment inside a component (toolbar items, icon + label); the grid is for page/section structure.
+- If you add a grid breakpoint, update both `gridBreakpoints` in `gridClasses.ts` and the `@source inline(...)` line in `global.css`; nothing checks this automatically, and a missing entry silently produces no CSS.
+- The editor's pane split (file tree | diff | comments) is a resizable panel layout, not grid columns; the grid lives inside each pane.
+
+## 8. Styling
 - Tailwind CSS v4 utilities only. No CSS Modules, no inline `style` except for truly dynamic values (e.g. a measured width).
 - Design tokens live in `src/app/styles/global.css` (`:root` variables + `@theme inline`). Use semantic utilities (`bg-background`, `text-muted-foreground`, `bg-diff-added`, `text-comment-issue`...); never hard-code colors or arbitrary values like `bg-[#123456]`. Need a new color? Add a token there, for both the light and the dark block, and keep every `-foreground` token at WCAG AA (≥ 4.5:1) against its background token.
 - Merge classes with `cn()` from `@/shared/lib` (resolves Tailwind conflicts); accept a `className` prop on shared components.

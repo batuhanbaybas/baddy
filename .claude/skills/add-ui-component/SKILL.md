@@ -39,7 +39,7 @@ Does it take a domain type (Comment, FileChange, ReviewSession...)?
     ├─ Small single-purpose element built on one primitive → atoms
     ├─ A few primitives/atoms combined for one purpose       → molecules
     ├─ A self-contained UI section, may hold internal UI state → organisms
-    └─ Layout only, content comes via slots/children         → templates
+    └─ Layout only, content comes via slots/children         → templates (build on Grid/GridItem)
 ```
 When unsure, pick the lower layer and tell the user.
 
@@ -51,9 +51,13 @@ File structure for our own layers:
 ```
 Then add it to the layer's `index.ts` barrel.
 
+### Layout inside the component
+Arrange page/section content with `Grid` + `GridItem` from `@/shared/ui` (12 columns, container-query spans such as `span={{ base: 12, md: 6 }}`, gutter `gap` prop). Do not write `grid-cols-*`, fractional widths or ad-hoc gaps. Flexbox is fine for one-dimensional alignment within the component. Rules: section 7 of `.claude/rules/react-frontend.md`.
+
 ## 4. Reference examples
 - Primitive: `src/shared/ui/primitives/button.tsx` — React Aria `Button` + `cva` variants + `data-slot`.
 - Molecule: `src/shared/ui/molecules/EmptyState/EmptyState.tsx` — composes the `empty` primitives behind a simple props API.
+- Template: `src/shared/ui/templates/Grid/Grid.tsx` — the 12-column grid; span → class mapping is a pure, tested function (`gridClasses.ts`).
 
 Checklist:
 - No `any`; event/handler types come from React / React Aria types.

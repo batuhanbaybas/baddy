@@ -23,7 +23,8 @@ Every feature must serve this loop. Do not add general-purpose IDE features (ter
 
 ```bash
 yarn tauri dev        # run the app in development mode
-yarn build            # tsc + vite build (includes type checking)
+yarn dev             # Vite dev server only (port 1420), for checking the UI in a browser
+yarn build            # production build — release only, not part of routine verification
 yarn typecheck        # type checking only
 yarn lint             # ESLint (the any ban and layer/import rules are enforced here)
 yarn test             # Vitest
@@ -31,7 +32,7 @@ cd src-tauri && cargo clippy --all-targets -- -D warnings   # Rust lint
 cd src-tauri && cargo test                                  # Rust tests
 ```
 
-Before calling a change "done": if TS changed, run `yarn typecheck && yarn lint && yarn test`; if Rust changed, run `cargo clippy` + `cargo test`.
+Before calling a change "done": if TS changed, run `yarn typecheck && yarn lint && yarn test`; if Rust changed, run `cargo clippy` + `cargo test`. If the UI changed, check that it runs on the dev server. Do **not** run `yarn build` as a verification step.
 
 Notes:
 - React Compiler is enabled (`@rolldown/plugin-babel` + `reactCompilerPreset`). Do not hand-write `useMemo`/`useCallback`.
@@ -69,6 +70,7 @@ src-tauri/src/
 - **No `any`.** In no form (explicit, implicit, `as any`, `Record<string, any>`). Use `unknown` + narrowing.
 - **No component duplication.** Before writing a new component, search `src/shared/ui/` and `src/features/*/ui/`; reuse it or extend it with a variant.
 - **Stay within Atomic Design + feature-based structure**; dependency direction is `app → features → shared`.
+- **12-column grid for all layouts** (`Grid`/`GridItem` from `@/shared/ui`), responsive via container queries so it works inside resizable panels. Details: section 7 of `.claude/rules/react-frontend.md`.
 - **English only** for code comments, docs, rules, skills, commit messages, test names and all user-facing UI text.
 
 ## Research and staying current
@@ -86,5 +88,6 @@ When something needs research (API usage, setup, architectural decisions, debugg
 - Domain types (Comment, FileChange, Hunk...) must have the same shape on both sides; when you change one, update the other.
 - **Never** silently modify or save the user's code; every write happens through an explicit user action.
 - Comments are attached to an **anchor**, not a line number (see `.claude/rules/review-domain.md`).
+- **Tests cover functions only.** No UI tests (component rendering, snapshots, styles); extract component logic into pure functions and test those (see `.claude/rules/testing.md`).
 
 Detailed per-area rules live in `.claude/rules/`, recurring workflows in `.claude/skills/`.

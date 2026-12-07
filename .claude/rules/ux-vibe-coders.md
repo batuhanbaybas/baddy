@@ -15,4 +15,5 @@ The user did not write the code and may not know every line of it. The UI must a
 - **State is always visible:** if a file changed on disk externally (the agent may still be running), show a banner; never overwrite silently.
 - Empty states (no workspace, no changes, no comments) include a short text saying what to do next.
 - All UI text is in English: short, plain and action-oriented ("Open folder", not "Initialize workspace").
+- **Responsive by default:** layouts are built on the 12-column `Grid` and must stay usable from the minimum window (900px) up to wide screens, and when a panel is resized narrow. Check narrow panel widths, not just the full window.
 - Accessibility: `aria-label` on all icon-only buttons, a visible focus ring, and color is never the only signal (added/removed lines also get an icon/marker).
