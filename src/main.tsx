@@ -4,7 +4,7 @@ import { App } from "@/app";
 import "@/app/styles/global.css";
 
 const rootElement = document.getElementById("root");
-if (!rootElement) throw new Error("#root öğesi bulunamadı");
+if (!rootElement) throw new Error("#root element not found");
 
 createRoot(rootElement).render(
   <StrictMode>

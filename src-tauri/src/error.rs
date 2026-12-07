@@ -1,28 +1,28 @@
-//! Uygulamanın tek hata tipi. Frontend'e `{ kind, message }` olarak serialize edilir
-//! ve `src/shared/types/error.ts` içindeki `AppError` ile birebir eşleşir.
+//! The app's single error type. Serialized to the frontend as `{ kind, message }`,
+//! matching `AppError` in `src/shared/types/error.ts` exactly.
 
 use serde::{Serialize, Serializer, ser::SerializeStruct};
 
 #[derive(Debug, thiserror::Error)]
 pub enum AppError {
-    #[error("Dosya sistemi hatası: {0}")]
+    #[error("File system error: {0}")]
     Io(#[from] std::io::Error),
 
-    #[error("Geçersiz yol: {0}")]
+    #[error("Invalid path: {0}")]
     InvalidPath(String),
 
-    #[error("Yol workspace dışında: {0}")]
+    #[error("Path is outside the workspace: {0}")]
     OutsideWorkspace(String),
 
-    #[error("Bulunamadı: {0}")]
+    #[error("Not found: {0}")]
     NotFound(String),
 
-    #[error("İç hata: {0}")]
+    #[error("Internal error: {0}")]
     Internal(String),
 }
 
 impl AppError {
-    /// TS tarafındaki `AppErrorKind` ile aynı değerler.
+    /// Same values as the TS `AppErrorKind` union.
     pub fn kind(&self) -> &'static str {
         match self {
             Self::Io(_) => "io",
@@ -54,7 +54,7 @@ mod tests {
         let err = AppError::NotFound("a.txt".into());
         let json = serde_json::to_value(&err).unwrap();
         assert_eq!(json["kind"], "notFound");
-        assert_eq!(json["message"], "Bulunamadı: a.txt");
+        assert_eq!(json["message"], "Not found: a.txt");
     }
 
     #[test]

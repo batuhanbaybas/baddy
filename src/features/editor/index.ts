@@ -1,2 +1,2 @@
-// editor feature public API — dışarıya sadece buradan export edilir.
+// Public API of the editor feature — the only export surface.
 export {};

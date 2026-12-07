@@ -1,13 +1,13 @@
 /**
- * Uygulamadaki tüm klavye kısayollarının tek kaynağı.
- * CodeMirror keymap'leri ve UI hotkey'leri buradaki tanımları kullanır.
+ * Single source of truth for every keyboard shortcut in the app.
+ * CodeMirror keymaps and UI hotkeys both read their definitions from here.
  */
 export const shortcuts = {} as const satisfies Record<string, Shortcut>;
 
 export type Shortcut = {
-  /** CodeMirror key notation, örn. "Mod-Enter" */
+  /** CodeMirror key notation, e.g. "Mod-Enter" */
   key: string;
-  /** UI'da gösterilecek açıklama */
+  /** Description shown in the UI */
   description: string;
 };
 

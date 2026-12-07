@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { cn } from "./cn";
 
 describe("cn", () => {
-  it("falsy değerleri atlayarak sınıfları birleştirir", () => {
+  it("joins classes while skipping falsy values", () => {
     expect(cn("a", false, null, undefined, "", "b")).toBe("a b");
   });
 
-  it("hiç sınıf yoksa boş string döner", () => {
+  it("returns an empty string when given no classes", () => {
     expect(cn()).toBe("");
   });
 });

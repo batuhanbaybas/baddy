@@ -19,10 +19,10 @@ export function isAppError(value: unknown): value is AppError {
   return isAppErrorKind(value.kind) && typeof value.message === "string";
 }
 
-/** Tauri'den veya başka bir yerden gelen bilinmeyen hatayı `AppError`'a normalize eder. */
+/** Normalizes an unknown error from Tauri or anywhere else into an `AppError`. */
 export function toAppError(error: unknown): AppError {
   if (isAppError(error)) return error;
   if (error instanceof Error) return { kind: "unknown", message: error.message };
   if (typeof error === "string") return { kind: "unknown", message: error };
-  return { kind: "unknown", message: "Bilinmeyen bir hata oluştu" };
+  return { kind: "unknown", message: "An unknown error occurred" };
 }

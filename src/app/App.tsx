@@ -4,8 +4,8 @@ export function App() {
   return (
     <main>
       <EmptyState
-        title="Henüz bir workspace açılmadı"
-        description="Agent'ın değişikliklerini incelemek için bir proje klasörü aç."
+        title="No workspace open yet"
+        description="Open a project folder to review the agent's changes."
       />
     </main>
   );

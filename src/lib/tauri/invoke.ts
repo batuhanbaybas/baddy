@@ -2,8 +2,8 @@ import { invoke, type InvokeArgs } from "@tauri-apps/api/core";
 import { toAppError } from "./error";
 
 /**
- * Tüm Tauri command çağrılarının geçtiği tek nokta.
- * Hataları `AppError`'a normalize eder; feature'ların `api/` klasörleri bunu kullanır.
+ * The single entry point for every Tauri command call.
+ * Normalizes errors to `AppError`; features' `api/` folders build on it.
  */
 export async function call<T>(command: string, args?: InvokeArgs): Promise<T> {
   try {

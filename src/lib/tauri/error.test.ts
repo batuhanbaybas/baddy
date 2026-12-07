@@ -2,20 +2,20 @@ import { describe, expect, it } from "vitest";
 import { isAppError, toAppError } from "./error";
 
 describe("toAppError", () => {
-  it("geçerli AppError'ı olduğu gibi döner", () => {
-    const err = { kind: "notFound", message: "yok" };
+  it("returns a valid AppError unchanged", () => {
+    const err = { kind: "notFound", message: "missing" };
     expect(toAppError(err)).toEqual(err);
   });
 
-  it("Error nesnesini unknown türüne çevirir", () => {
-    expect(toAppError(new Error("patladı"))).toEqual({ kind: "unknown", message: "patladı" });
+  it("converts an Error object to the unknown kind", () => {
+    expect(toAppError(new Error("boom"))).toEqual({ kind: "unknown", message: "boom" });
   });
 
-  it("string hatayı sarar", () => {
-    expect(toAppError("metin")).toEqual({ kind: "unknown", message: "metin" });
+  it("wraps a string error", () => {
+    expect(toAppError("text")).toEqual({ kind: "unknown", message: "text" });
   });
 
-  it("tanımsız kind'ı AppError saymaz", () => {
-    expect(isAppError({ kind: "uydurma", message: "x" })).toBe(false);
+  it("does not treat an unknown kind as an AppError", () => {
+    expect(isAppError({ kind: "madeUp", message: "x" })).toBe(false);
   });
 });

@@ -1,2 +1,2 @@
-// export feature public API — dışarıya sadece buradan export edilir.
+// Public API of the export feature — the only export surface.
 export {};

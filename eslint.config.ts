@@ -24,7 +24,7 @@ export default defineConfig([
       },
     },
     rules: {
-      // any kesinlikle yasak (bkz. .claude/rules/react-frontend.md)
+      // `any` is strictly forbidden (see .claude/rules/react-frontend.md)
       "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/no-unsafe-argument": "error",
       "@typescript-eslint/no-unsafe-assignment": "error",
@@ -38,51 +38,51 @@ export default defineConfig([
         { "ts-ignore": true, "ts-expect-error": "allow-with-description" },
       ],
       "@typescript-eslint/consistent-type-imports": "error",
-      // Tauri hataları Error değil, tipli AppError nesnesi olarak fırlatılır
+      // Tauri errors are thrown as typed AppError objects, not Error instances
       "@typescript-eslint/only-throw-error": [
         "error",
         { allow: [{ from: "file", name: "AppError", path: "src/shared/types/error.ts" }] },
       ],
       "@typescript-eslint/consistent-type-definitions": ["error", "type"],
 
-      // Mimari: derin relatif import yerine @/ alias
+      // Architecture: use the @/ alias instead of deep relative imports
       "no-restricted-imports": [
         "error",
         {
           patterns: [
-            { group: ["../../*"], message: "Derin relatif import yerine @/ alias'ını kullan." },
+            { group: ["../../*"], message: "Use the @/ alias instead of deep relative imports." },
           ],
         },
       ],
     },
   },
   {
-    // shared/ katmanı feature veya app import edemez
+    // The shared/ layer cannot import features or app
     files: ["src/shared/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
         "error",
         {
           patterns: [
-            { group: ["@/features/*", "@/app/*"], message: "shared/ katmanı features/ veya app/ import edemez." },
-            { group: ["../../*"], message: "Derin relatif import yerine @/ alias'ını kullan." },
+            { group: ["@/features/*", "@/app/*"], message: "The shared/ layer cannot import from features/ or app/." },
+            { group: ["../../*"], message: "Use the @/ alias instead of deep relative imports." },
           ],
         },
       ],
     },
   },
   {
-    // feature'lar birbirinin iç dosyalarına değil, sadece public API'sine (index.ts) erişir
+    // Features access each other only through their public API (index.ts), never internal files
     files: ["src/features/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
         "error",
         {
           patterns: [
-            { group: ["@/features/*/*"], message: "Başka bir feature'a sadece @/features/<x> (index.ts) üzerinden eriş." },
-            { group: ["@/app/*"], message: "features/ katmanı app/ import edemez." },
-            { group: ["@/shared/ui/*/*"], message: "Shared UI'ya katman barrel'ı üzerinden eriş: @/shared/ui." },
-            { group: ["../../*"], message: "Derin relatif import yerine @/ alias'ını kullan." },
+            { group: ["@/features/*/*"], message: "Access another feature only through @/features/<x> (index.ts)." },
+            { group: ["@/app/*"], message: "The features/ layer cannot import from app/." },
+            { group: ["@/shared/ui/*/*"], message: "Access shared UI through its barrel: @/shared/ui." },
+            { group: ["../../*"], message: "Use the @/ alias instead of deep relative imports." },
           ],
         },
       ],

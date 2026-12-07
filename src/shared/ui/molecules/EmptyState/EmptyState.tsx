@@ -5,7 +5,7 @@ export type EmptyStateProps = {
   title: string;
   description?: string;
   icon?: ReactNode;
-  /** Kullanıcıyı bir sonraki adıma yönlendiren aksiyon (genelde Button). */
+  /** Action that guides the user to the next step (usually a Button). */
   action?: ReactNode;
 };
 

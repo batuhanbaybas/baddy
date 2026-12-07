@@ -1,3 +1,3 @@
-//! Tauri command'leri alana göre modüllere ayrılır (fs.rs, git.rs, review.rs...).
-//! Her command `AppResult<T>` döner ve `lib.rs` içinde `generate_handler!`'a kaydedilir.
-//! Yeni command eklemek için: `.claude/skills/add-tauri-command`.
+//! Tauri commands, split into modules by area (fs.rs, git.rs, review.rs...).
+//! Every command returns `AppResult<T>` and is registered in `generate_handler!` in `lib.rs`.
+//! To add a new command, see `.claude/skills/add-tauri-command`.

@@ -1,4 +1,4 @@
-/** Review domain tipleri — kurallar: .claude/rules/review-domain.md */
+/** Review domain types — rules: .claude/rules/review-domain.md */
 
 export type DiffSide = "old" | "new";
 
@@ -6,11 +6,11 @@ export type CommentKind = "issue" | "question" | "suggestion" | "praise";
 
 export type CommentStatus = "open" | "resolved" | "outdated";
 
-/** Yorumu satır numarası yerine içerik ve bağlamla konumlayan anchor. */
+/** Anchor that locates a comment by content and context rather than by line number. */
 export type Anchor = {
-  /** 1 tabanlı, dahil */
+  /** 1-based, inclusive */
   startLine: number;
-  /** 1 tabanlı, dahil */
+  /** 1-based, inclusive */
   endLine: number;
   lineText: string;
   contextBefore: string[];
@@ -19,7 +19,7 @@ export type Anchor = {
 
 type CommentBase = {
   id: string;
-  /** workspace köküne göre relatif yol */
+  /** path relative to the workspace root */
   filePath: string;
   side: DiffSide;
   anchor: Anchor;
@@ -41,7 +41,7 @@ export type ReviewSession = {
   comments: Comment[];
 };
 
-/** `.baddy/reviews/<id>.json` dosya formatı */
+/** File format of `.baddy/reviews/<id>.json` */
 export type ReviewFileV1 = {
   version: 1;
   session: ReviewSession;

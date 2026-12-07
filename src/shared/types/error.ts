@@ -1,4 +1,4 @@
-/** Rust tarafındaki `AppError` ile birebir aynı şekil (src-tauri/src/error.rs). */
+/** Exactly the same shape as the Rust `AppError` (src-tauri/src/error.rs). */
 export type AppErrorKind = "io" | "invalidPath" | "outsideWorkspace" | "notFound" | "internal" | "unknown";
 
 export type AppError = {

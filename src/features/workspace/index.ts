@@ -1,2 +1,2 @@
-// workspace feature public API — dışarıya sadece buradan export edilir.
+// Public API of the workspace feature — the only export surface.
 export {};

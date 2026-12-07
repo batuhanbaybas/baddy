@@ -1,4 +1,4 @@
-/* Design token'ları — renk, boşluk, radius ve font için TEK kaynak. Component'lerde sabit değer yazma. */
+/* Design tokens — the SINGLE source for color, spacing, radius and font. Never hard-code values in components. */
 :root {
   color-scheme: light dark;
 
@@ -15,7 +15,7 @@
   --font-weight-semibold: 600;
   --line-height: 1.5;
 
-  /* Boşluk (4px ölçek) */
+  /* Spacing (4px scale) */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -28,7 +28,7 @@
   --radius-md: 6px;
   --radius-lg: 10px;
 
-  /* Renkler — light */
+  /* Colors — light */
   --color-bg: #ffffff;
   --color-bg-subtle: #f6f7f9;
   --color-bg-hover: #eceef2;
@@ -48,7 +48,7 @@
   --color-diff-removed-bg: #fdecec;
   --color-diff-removed-text: #c92a2a;
 
-  /* Yorum türleri */
+  /* Comment kinds */
   --color-comment-issue: #e03131;
   --color-comment-question: #1971c2;
   --color-comment-suggestion: #9c36b5;
