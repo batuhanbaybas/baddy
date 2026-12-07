@@ -9,4 +9,8 @@ describe("cn", () => {
   it("returns an empty string when given no classes", () => {
     expect(cn()).toBe("");
   });
+
+  it("lets later Tailwind classes override conflicting earlier ones", () => {
+    expect(cn("px-2 py-1", "px-4")).toBe("py-1 px-4");
+  });
 });

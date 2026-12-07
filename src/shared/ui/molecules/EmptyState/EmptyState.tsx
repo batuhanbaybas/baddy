@@ -1,5 +1,12 @@
 import type { ReactNode } from "react";
-import styles from "./EmptyState.module.css";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/shared/ui/primitives";
 
 export type EmptyStateProps = {
   title: string;
@@ -9,13 +16,16 @@ export type EmptyStateProps = {
   action?: ReactNode;
 };
 
+/** Standard empty state: one title, an optional hint and an optional next-step action. */
 export function EmptyState({ title, description, icon, action }: EmptyStateProps) {
   return (
-    <section className={styles.root}>
-      {icon}
-      <h2 className={styles.title}>{title}</h2>
-      {description && <p className={styles.description}>{description}</p>}
-      {action}
-    </section>
+    <Empty className="h-full">
+      <EmptyHeader>
+        {icon && <EmptyMedia variant="icon">{icon}</EmptyMedia>}
+        <EmptyTitle>{title}</EmptyTitle>
+        {description && <EmptyDescription>{description}</EmptyDescription>}
+      </EmptyHeader>
+      {action && <EmptyContent>{action}</EmptyContent>}
+    </Empty>
   );
 }

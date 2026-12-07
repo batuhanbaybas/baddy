@@ -1,4 +1,5 @@
-/** Joins conditional CSS class names, skipping falsy values. */
-export function cn(...classes: (string | false | null | undefined)[]): string {
-  return classes.filter(Boolean).join(" ");
-}
+/**
+ * Joins conditional class names and resolves Tailwind class conflicts
+ * (drop-in replacement for clsx + tailwind-merge, maintained by shadcn).
+ */
+export { cn } from "cn";
