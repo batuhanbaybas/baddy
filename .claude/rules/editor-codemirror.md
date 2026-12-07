@@ -25,7 +25,7 @@ paths:
 ## Syntax highlighting
 - Languages come from `@codemirror/lang-*` packages and are **lazy-loaded** by file extension (map in `src/features/editor/lib/languages.ts`).
 - Unsupported extension → plain text, not an error.
-- Highlight colors are defined with `HighlightStyle` and are part of the light/dark theme; use CSS variables.
+- Highlight colors are defined with `HighlightStyle` using the `--syntax-*` tokens (keyword, string, number, comment, function, type, constant, operator, punctuation, tag, attribute) from `src/app/styles/global.css`, e.g. `color: "var(--syntax-keyword)"`. Editor chrome uses the `--editor-*` tokens (background, gutter, active line, selection, cursor) and diffs use `--diff-*`. Never hard-code colors in an editor theme.
 
 ## Performance
 - Files with 10k+ lines must open fine. `ViewPlugin`s that scan the document must only work on `view.visibleRanges`.

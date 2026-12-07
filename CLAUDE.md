@@ -15,6 +15,7 @@ Every feature must serve this loop. Do not add general-purpose IDE features (ter
 
 - **Shell:** Tauri 2 (Rust, `src-tauri/`)
 - **UI:** React 19 + TypeScript (strict) + Vite (`src/`)
+- **Components & styling:** shadcn/ui with React Aria as the base library + Tailwind CSS v4 (`components.json`, tokens in `src/app/styles/global.css`), icons from `lucide-react`
 - **Editor & syntax highlighting:** CodeMirror 6 (`@codemirror/*`, `@codemirror/merge` for diffs, `@codemirror/lang-*` for languages)
 - **Package manager:** `yarn` (never npm/pnpm; `yarn.lock` is the single source of truth)
 
@@ -35,6 +36,7 @@ Before calling a change "done": if TS changed, run `yarn typecheck && yarn lint 
 Notes:
 - React Compiler is enabled (`@rolldown/plugin-babel` + `reactCompilerPreset`). Do not hand-write `useMemo`/`useCallback`.
 - `eslint.config.ts` is TypeScript; the `jiti` dev dependency is required to load it.
+- shadcn primitives are added with `npx shadcn@latest add <name>` into `src/shared/ui/primitives/` (see the `add-ui-component` skill).
 - `tsconfig` is very strict: `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` are on. Do not loosen them; adapt the code instead.
 - On this machine, Rust linking needs `SDKROOT` pointing at the MacOSX26.5 SDK (set in `~/.zshrc`). A `tapi error: malformed file ... unknown architecture` linker error means it is missing.
 
@@ -46,7 +48,7 @@ The frontend is **feature-based + Atomic Design**. Details and dependency rules:
 src/
   app/                 # shell: providers, layout, global styles, shortcuts
   shared/
-    ui/                # atoms/ molecules/ organisms/ templates/ — domain-agnostic shared UI
+    ui/                # primitives/ (shadcn) atoms/ molecules/ organisms/ templates/ — domain-agnostic shared UI
     hooks/ lib/ types/ # shared hooks, pure helpers, domain types
   features/
     workspace/         # opening folders, file tree, changed-files list
