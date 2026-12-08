@@ -154,6 +154,7 @@ function SelectPopover({
   )
 }
 
+// baddy: the list has p-1 and items have px-2.5/py-1.5, so options never touch the popover edges.
 function SelectList<T extends object>({
   className,
   ...props
@@ -162,7 +163,7 @@ function SelectList<T extends object>({
     <ListBoxPrimitive
       data-slot="select-list"
       className={cn(
-        "group/select-list max-h-[inherit] overflow-x-hidden overflow-y-auto p-0 outline-hidden",
+        "group/select-list max-h-[inherit] overflow-x-hidden overflow-y-auto p-1 outline-hidden",
         className
       )}
       {...props}
@@ -214,7 +215,7 @@ function SelectItem({
       data-slot="select-item"
       {...(typeof children === "string" ? { textValue: children } : {})}
       className={cn(
-        "relative flex w-full cursor-default items-center gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-focused:bg-accent data-focused:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        "relative flex w-full cursor-default items-center gap-1.5 rounded-md py-1.5 pr-9 pl-2.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-focused:bg-accent data-focused:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
         className
       )}
       {...props}
@@ -224,7 +225,7 @@ function SelectItem({
           <span className="flex flex-1 shrink-0 gap-2 whitespace-nowrap">
             {children}
           </span>
-          <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
+          <span className="pointer-events-none absolute right-2.5 flex size-4 items-center justify-center">
             {isSelected ? (
               <CheckIcon className="pointer-events-none" />
             ) : null}
