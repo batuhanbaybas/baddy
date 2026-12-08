@@ -23,6 +23,11 @@ export type FileEditorProps = {
   onReload: () => void;
   saveKey: string;
   commentKey: string;
+  /** The last committed text to show the changes against (`null`: no diff), and why it is missing. */
+  original: string | null;
+  diffNotice: string | null;
+  nextChangeKey: string;
+  previousChangeKey: string;
 };
 
 type SaveState =
@@ -41,6 +46,10 @@ export function FileEditor({
   onReload,
   saveKey,
   commentKey,
+  original,
+  diffNotice,
+  nextChangeKey,
+  previousChangeKey,
 }: FileEditorProps) {
   const editorRef = useRef<CodeEditorHandle>(null);
   const versionRef = useRef(initialVersion);
@@ -201,6 +210,11 @@ export function FileEditor({
             Could not save: {saveState.message}
           </InlineNotice>
         )}
+        {diffNotice !== null && (
+          <InlineNotice tone="info" icon={<CircleAlert aria-hidden />}>
+            {diffNotice}
+          </InlineNotice>
+        )}
         {outdated.length > 0 && (
           <section aria-label="Comments that no longer match the code" className="border-b">
             <InlineNotice tone="info" icon={<CircleAlert aria-hidden />} className="border-b-0">
@@ -230,6 +244,9 @@ export function FileEditor({
             onDirtyChange={setIsDirty}
             saveKey={saveKey}
             onSave={() => void save(false)}
+            original={original}
+            nextChangeKey={nextChangeKey}
+            previousChangeKey={previousChangeKey}
             annotations={annotations}
             renderAnnotation={renderAnnotation}
             annotateKey={commentKey}

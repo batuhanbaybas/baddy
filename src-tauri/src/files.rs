@@ -30,18 +30,30 @@ pub struct DirectoryEntry {
 /// Resolves `relative` (empty for the root) against `root` and checks the result stays inside it,
 /// symlinks included. `root` must already be canonical.
 pub fn resolve_inside(root: &Path, relative: &str) -> AppResult<PathBuf> {
-    let relative_path = Path::new(relative);
-    let is_plain = relative_path
-        .components()
-        .all(|component| matches!(component, Component::Normal(_) | Component::CurDir));
-    if !is_plain {
-        return Err(AppError::OutsideWorkspace(relative.to_owned()));
-    }
-    let resolved = root.join(relative_path).canonicalize()?;
+    ensure_plain_relative(relative)?;
+    let resolved = root.join(relative).canonicalize().map_err(|error| {
+        if error.kind() == std::io::ErrorKind::NotFound {
+            AppError::NotFound(relative.to_owned())
+        } else {
+            error.into()
+        }
+    })?;
     if !resolved.starts_with(root) {
         return Err(AppError::OutsideWorkspace(relative.to_owned()));
     }
     Ok(resolved)
+}
+
+/// Accepts only a relative path made of plain names (`.` allowed): no `..`, no root, no drive prefix.
+pub fn ensure_plain_relative(relative: &str) -> AppResult<()> {
+    let is_plain = Path::new(relative)
+        .components()
+        .all(|component| matches!(component, Component::Normal(_) | Component::CurDir));
+    if is_plain {
+        Ok(())
+    } else {
+        Err(AppError::OutsideWorkspace(relative.to_owned()))
+    }
 }
 
 /// The direct children of `relative_dir` inside the project at `root` (canonical): folders first, then
@@ -140,11 +152,15 @@ pub fn read_file(root: &Path, relative_path: &str) -> AppResult<FileContent> {
     Ok(classify_bytes(path, std::fs::read(&file)?))
 }
 
+/// A NUL byte near the start means binary, like git's own check.
+pub fn is_probably_binary(bytes: &[u8]) -> bool {
+    bytes[..bytes.len().min(BINARY_SNIFF_BYTES)].contains(&0)
+}
+
 /// Text when the bytes are UTF-8 without NUL bytes near the start, otherwise binary.
 fn classify_bytes(path: String, bytes: Vec<u8>) -> FileContent {
     let size = bytes.len() as u64;
-    let sniff = &bytes[..bytes.len().min(BINARY_SNIFF_BYTES)];
-    if sniff.contains(&0) {
+    if is_probably_binary(&bytes) {
         return FileContent::Binary { path, size };
     }
     let version = content_version(&bytes);
@@ -225,7 +241,8 @@ fn compare_entries(a: &DirectoryEntry, b: &DirectoryEntry) -> Ordering {
         .then_with(|| a.name.cmp(&b.name))
 }
 
-fn to_slash_path(path: &Path) -> String {
+/// A path as `/`-separated text, the form the frontend uses for project-relative paths.
+pub fn to_slash_path(path: &Path) -> String {
     path.components()
         .map(|component| component.as_os_str().to_string_lossy())
         .collect::<Vec<_>>()
@@ -401,7 +418,7 @@ mod tests {
             write_text_file(&root, "new.txt", "", None)
                 .unwrap_err()
                 .kind(),
-            "io"
+            "notFound"
         );
         assert!(!root.join("new.txt").exists());
     }
@@ -443,7 +460,10 @@ mod tests {
             "outsideWorkspace"
         );
         assert_eq!(read_file(&root, "src").unwrap_err().kind(), "invalidPath");
-        assert_eq!(read_file(&root, "missing.txt").unwrap_err().kind(), "io");
+        assert_eq!(
+            read_file(&root, "missing.txt").unwrap_err().kind(),
+            "notFound"
+        );
     }
 
     #[test]

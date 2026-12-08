@@ -20,6 +20,9 @@ pub enum AppError {
     #[error("Invalid input: {0}")]
     InvalidInput(String),
 
+    #[error("Git error: {0}")]
+    Git(String),
+
     /// The file changed on disk since it was read (e.g. the agent wrote it); nothing was written.
     #[error("Changed on disk since it was opened: {0}")]
     Conflict(String),
@@ -40,6 +43,7 @@ impl AppError {
             Self::OutsideWorkspace(_) => "outsideWorkspace",
             Self::NotFound(_) => "notFound",
             Self::InvalidInput(_) => "invalidInput",
+            Self::Git(_) => "git",
             Self::Conflict(_) => "conflict",
             Self::Unsupported(_) => "unsupported",
             Self::Internal(_) => "internal",
@@ -53,6 +57,12 @@ impl Serialize for AppError {
         state.serialize_field("kind", self.kind())?;
         state.serialize_field("message", &self.to_string())?;
         state.end()
+    }
+}
+
+impl From<git2::Error> for AppError {
+    fn from(error: git2::Error) -> Self {
+        Self::Git(error.message().to_owned())
     }
 }
 

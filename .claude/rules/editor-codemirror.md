@@ -29,7 +29,9 @@ paths:
 
 ## Diff view
 - Use `@codemirror/merge` for agent changes (`MergeView` side by side or `unifiedMergeView` in a single pane).
-- Comments can attach to either the old (`old`) or new (`new`) side; always store which side.
+- Current: `lib/extensions/diffView.ts` puts a `unifiedMergeView` (no accept/reject controls) into the editable document through `diffCompartment`, when `CodeEditor` gets `original` (the last committed text; `null` = no diff). The diff follows edits. It is themed with the `--diff-*` tokens and marks lines with "+" / "−" in the change gutter, so color is not the only signal. `shortcuts.nextChange` / `previousChange` (Alt-F5 / Shift-Alt-F5, as in VS Code; `]` `[` would block typing in an editable file) jump between changes.
+- The base comes from `read_base_file` (review `api/files.ts`); `lib/diffBase.ts` (`diffBaseFor`) decides the original text or the notice shown instead (binary, too large, failed). A new file is compared with the empty text, so every line shows as added.
+- Comments can attach to either the old (`old`) or new (`new`) side; always store which side. Today comments are only on the new side (deleted lines are read-only blocks).
 
 ## Syntax highlighting
 - Languages come from `@codemirror/lang-*` packages and are **lazy-loaded** by file extension (map in `src/features/editor/lib/languages.ts`).

@@ -6,6 +6,8 @@ export const shortcuts = {
   newWorkspace: { key: "Mod-Shift-n", description: "New workspace" },
   saveFile: { key: "Mod-s", description: "Save the open file" },
   addComment: { key: "Mod-Enter", description: "Comment on the selected lines" },
+  nextChange: { key: "Alt-F5", description: "Go to the next change" },
+  previousChange: { key: "Shift-Alt-F5", description: "Go to the previous change" },
 } as const satisfies Record<string, Shortcut>;
 
 export type Shortcut = {

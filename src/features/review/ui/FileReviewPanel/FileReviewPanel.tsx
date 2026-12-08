@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { FileQuestion, FileWarning, LoaderCircle } from "lucide-react";
+import { FileMinus, FileQuestion, FileWarning, LoaderCircle } from "lucide-react";
+import { diffBaseFor } from "@/features/review/lib/diffBase";
 import { formatBytes } from "@/features/review/lib/formatBytes";
 import { useFileContent } from "@/features/review/model/useFileContent";
 import { FileEditor } from "@/features/review/ui/FileEditor";
@@ -11,14 +12,16 @@ export type FileReviewPanelProps = {
   projectPath: string;
   /** Path of the file, relative to the project root. */
   filePath: string;
-  /** Keys (CodeMirror notation) for saving and for commenting on the selected lines. */
+  /** Keys (CodeMirror notation) for saving, commenting on the selected lines and moving between changes. */
   saveKey: string;
   commentKey: string;
+  nextChangeKey: string;
+  previousChangeKey: string;
 };
 
 /**
  * Center pane when a file is open: the file to read, edit (saved only on request) and comment on for
- * the agent. The agent's changes (diff) will be layered on top of this view.
+ * the agent, with the changes since the last commit highlighted in place.
  */
 export function FileReviewPanel(props: FileReviewPanelProps) {
   // Bumped to read the file from disk again (e.g. after it changed underneath an edit).
@@ -40,12 +43,15 @@ function FileBody({
   filePath,
   saveKey,
   commentKey,
+  nextChangeKey,
+  previousChangeKey,
   onReload,
 }: FileReviewPanelProps & { onReload: () => void }) {
   const state = useFileContent(projectPath, filePath);
 
   if (state.status === "loaded" && state.content.kind === "text") {
     const { content } = state;
+    const { original, notice } = diffBaseFor(state.base);
     return (
       <FileEditor
         workspaceId={workspaceId}
@@ -56,6 +62,10 @@ function FileBody({
         onReload={onReload}
         saveKey={saveKey}
         commentKey={commentKey}
+        original={original}
+        diffNotice={notice}
+        nextChangeKey={nextChangeKey}
+        previousChangeKey={previousChangeKey}
       />
     );
   }
@@ -65,11 +75,18 @@ function FileBody({
       {state.status === "loading" && (
         <EmptyState icon={<LoaderCircle className="animate-spin" aria-hidden />} title="Opening file…" />
       )}
-      {state.status === "error" && (
+      {state.status === "error" && state.error.kind === "notFound" && (
+        <EmptyState
+          icon={<FileMinus aria-hidden />}
+          title="This file was deleted"
+          description="It is no longer in the project folder (the agent may have removed it)."
+        />
+      )}
+      {state.status === "error" && state.error.kind !== "notFound" && (
         <EmptyState
           icon={<FileWarning aria-hidden />}
           title="This file could not be opened"
-          description={state.message}
+          description={state.error.message}
         />
       )}
       {state.status === "loaded" && state.content.kind === "binary" && (

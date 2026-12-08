@@ -7,6 +7,7 @@ const knownKinds = [
   "notFound",
   "invalidInput",
   "conflict",
+  "git",
   "unsupported",
   "internal",
   "unknown",

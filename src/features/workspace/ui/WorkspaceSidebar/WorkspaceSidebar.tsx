@@ -10,7 +10,7 @@ export function WorkspaceSidebar(props: WorkspaceSidebarProps) {
     <TabbedPanel
       label="Workspace views"
       tabs={[
-        { id: "changes", label: "Changes", content: <ChangedFilesView /> },
+        { id: "changes", label: "Changes", content: <ChangedFilesView {...props} /> },
         {
           id: "files",
           label: "Files",

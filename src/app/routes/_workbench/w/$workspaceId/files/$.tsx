@@ -35,6 +35,8 @@ function WorkspaceFileRoute() {
       filePath={filePath}
       saveKey={shortcuts.saveFile.key}
       commentKey={shortcuts.addComment.key}
+      nextChangeKey={shortcuts.nextChange.key}
+      previousChangeKey={shortcuts.previousChange.key}
     />
   );
 }

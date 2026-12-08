@@ -6,6 +6,7 @@ use tauri_plugin_dialog::DialogExt;
 
 use std::path::{Path, PathBuf};
 
+use crate::changes::{BaseFile, ProjectChanges, base_file, changed_files};
 use crate::error::{AppError, AppResult};
 use crate::files::{DirectoryEntry, FileContent, list_directory, read_file, write_text_file};
 use crate::projects::{LocalProject, ProjectRegistry, inspect_folder};
@@ -75,6 +76,27 @@ pub async fn write_project_file(
 ) -> AppResult<String> {
     let root = registered_root(&registry, &project_path)?;
     write_text_file(&root, &relative_path, &text, expected_version.as_deref())
+}
+
+/// The files that differ from the last commit (the agent's uncommitted work), with line counts.
+#[tauri::command]
+pub async fn list_project_changes(
+    project_path: String,
+    registry: State<'_, ProjectRegistry>,
+) -> AppResult<ProjectChanges> {
+    let root = registered_root(&registry, &project_path)?;
+    changed_files(&root)
+}
+
+/// The last-commit version of a file (the "before" side of its diff).
+#[tauri::command]
+pub async fn read_base_file(
+    project_path: String,
+    relative_path: String,
+    registry: State<'_, ProjectRegistry>,
+) -> AppResult<BaseFile> {
+    let root = registered_root(&registry, &project_path)?;
+    base_file(&root, &relative_path)
 }
 
 /// The canonical root of a registered project; any other path is refused.

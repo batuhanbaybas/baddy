@@ -1,5 +1,5 @@
 import { call } from "@/lib/tauri";
-import type { DirectoryEntry, LocalProject } from "@/shared/types";
+import type { DirectoryEntry, LocalProject, ProjectChanges } from "@/shared/types";
 
 /**
  * Opens the OS folder picker (in Rust) and returns the inspected project folder, or `null` if the user
@@ -20,4 +20,9 @@ export function listProjectDirectory(projectPath: string, relativeDir: string): 
 /** Tells Rust the project was removed, so its folder can no longer be read. Nothing on disk changes. */
 export async function forgetProject(projectPath: string): Promise<void> {
   await call<null>("forget_project", { projectPath });
+}
+
+/** Files that differ from the project's last commit (the agent's uncommitted work), with line counts. */
+export function listProjectChanges(projectPath: string): Promise<ProjectChanges> {
+  return call<ProjectChanges>("list_project_changes", { projectPath });
 }

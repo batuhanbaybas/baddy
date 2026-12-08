@@ -1,3 +1,4 @@
+pub mod changes;
 pub mod commands;
 pub mod error;
 pub mod files;
@@ -18,6 +19,8 @@ pub fn run() {
             commands::project::list_project_directory,
             commands::project::read_project_file,
             commands::project::write_project_file,
+            commands::project::list_project_changes,
+            commands::project::read_base_file,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

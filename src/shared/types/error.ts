@@ -6,6 +6,7 @@ export type AppErrorKind =
   | "notFound"
   | "invalidInput"
   | "conflict"
+  | "git"
   | "unsupported"
   | "internal"
   | "unknown";

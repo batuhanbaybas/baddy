@@ -10,6 +10,7 @@ import {
   type AnnotationLines,
   type EditorAnnotation,
 } from "@/features/editor/lib/extensions/annotations";
+import { diffCompartment, diffView } from "@/features/editor/lib/extensions/diffView";
 import { lineActions, type LineRequest } from "@/features/editor/lib/extensions/lineActions";
 import { languageIdForPath, loadLanguage } from "@/features/editor/lib/languages";
 
@@ -46,6 +47,14 @@ export type CodeEditorProps = {
   /** Key (e.g. `Mod-Enter`) that asks to annotate the selected lines; clicking a line number does too. */
   annotateKey: string;
   onRequestAnnotation: LineRequest;
+  /**
+   * The file's previous version (e.g. the last commit). When given, the changes against it are shown in
+   * the document and the change keys move between them. `null`: no diff.
+   */
+  original?: string | null;
+  /** Keys (CodeMirror notation) that jump to the next / previous change. */
+  nextChangeKey?: string;
+  previousChangeKey?: string;
 };
 
 /** A CodeMirror editor for one file. The view is created once; its document is swapped per file. */
@@ -61,6 +70,9 @@ export function CodeEditor({
   renderAnnotation,
   annotateKey,
   onRequestAnnotation,
+  original = null,
+  nextChangeKey = "Alt-F5",
+  previousChangeKey = "Shift-Alt-F5",
 }: CodeEditorProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
@@ -125,7 +137,14 @@ export function CodeEditor({
   useEffect(() => {
     const view = viewRef.current;
     if (!view) return;
-    view.setState(createEditorState(text, extensionsRef.current ?? []));
+    view.setState(
+      createEditorState(text, [
+        extensionsRef.current ?? [],
+        diffCompartment.of(
+          original === null ? [] : diffView(original, { next: nextChangeKey, previous: previousChangeKey }),
+        ),
+      ]),
+    );
     savedDocRef.current = view.state.doc;
     handlersRef.current.onDirtyChange(false);
     view.contentDOM.setAttribute("aria-label", label);
@@ -144,7 +163,7 @@ export function CodeEditor({
     return () => {
       isCurrent = false;
     };
-  }, [path, text, label]);
+  }, [path, text, label, original, nextChangeKey, previousChangeKey]);
 
   useEffect(() => {
     viewRef.current?.dispatch({ effects: setAnnotations.of(annotations) });

@@ -1,4 +1,5 @@
 export type { Agent, AgentMessage, AgentModel } from "./agent";
+export type { BaseFile, ChangeStatus, FileChange, ProjectChanges } from "./changes";
 export type { AppError, AppErrorKind } from "./error";
 export type { DirectoryEntry, FileContent } from "./files";
 export type { LocalProject } from "./project";
