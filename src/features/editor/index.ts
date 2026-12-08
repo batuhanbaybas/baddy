@@ -1,3 +1,4 @@
 // Public API of the editor feature — the only export surface.
-export { CodeViewer } from "./ui/CodeViewer";
-export type { CodeViewerProps } from "./ui/CodeViewer";
+export { CodeEditor } from "./ui/CodeEditor";
+export type { CodeEditorHandle, CodeEditorProps } from "./ui/CodeEditor";
+export type { AnnotationLines, EditorAnnotation } from "./lib/extensions/annotations";

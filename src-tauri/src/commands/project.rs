@@ -7,7 +7,7 @@ use tauri_plugin_dialog::DialogExt;
 use std::path::{Path, PathBuf};
 
 use crate::error::{AppError, AppResult};
-use crate::files::{DirectoryEntry, FileContent, list_directory, read_file};
+use crate::files::{DirectoryEntry, FileContent, list_directory, read_file, write_text_file};
 use crate::projects::{LocalProject, ProjectRegistry, inspect_folder};
 
 /// Shows the OS folder picker; returns `None` when the user cancels. The picked folder (its git root,
@@ -60,6 +60,21 @@ pub async fn read_project_file(
 ) -> AppResult<FileContent> {
     let root = registered_root(&registry, &project_path)?;
     read_file(&root, &relative_path)
+}
+
+/// Saves an edited text file (explicit user action only). Pass the `version` the file was read with to
+/// refuse with `conflict` if it changed on disk since; omit it only when the user chose to overwrite.
+/// Returns the new version.
+#[tauri::command]
+pub async fn write_project_file(
+    project_path: String,
+    relative_path: String,
+    text: String,
+    expected_version: Option<String>,
+    registry: State<'_, ProjectRegistry>,
+) -> AppResult<String> {
+    let root = registered_root(&registry, &project_path)?;
+    write_text_file(&root, &relative_path, &text, expected_version.as_deref())
 }
 
 /// The canonical root of a registered project; any other path is refused.

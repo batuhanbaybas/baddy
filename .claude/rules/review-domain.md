@@ -18,9 +18,11 @@ Source of truth for the TS shapes: `src/shared/types/review.ts`.
 
 ## Anchor re-matching
 - When a file changes (the agent ran another round, the user edited it), **never delete** comments. First check whether `lineText` still matches at the same line number; otherwise search for the closest position using `lineText` + context; if nothing is found, mark the comment `outdated` and show it to the user.
-- This logic is written as a pure function and tested.
+- This logic is written as a pure function and tested: `features/review/lib/anchor.ts` (`createAnchor`, `resolveAnchor`) and `lib/placeComments.ts` (which comments of a file are placed and which are outdated).
+- Comments are re-anchored when the user saves a file (their current, edit-tracked lines become the new anchor). Outdated comments are listed above the file with the code they were about, and can only be removed by the user.
 
 ## Persistence
+- **Current state:** comments live in an in-memory store per workspace (`features/review/model/comments.ts`), like workspaces; writing them to disk comes with the persistence decision. The rules below describe the target.
 - Review data is written inside the workspace to `.baddy/reviews/<sessionId>.json` (so the agent can read it too). The format is versioned: `{ "version": 1, ... }`.
 - When the schema changes, bump the version and write a migration that reads the old version.
 - Writes are atomic: write to a temporary file first, then rename.

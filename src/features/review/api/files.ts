@@ -5,3 +5,17 @@ import type { FileContent } from "@/shared/types";
 export function readProjectFile(projectPath: string, relativePath: string): Promise<FileContent> {
   return call<FileContent>("read_project_file", { projectPath, relativePath });
 }
+
+/**
+ * Saves an edited text file (explicit user action only) and returns its new version. Rejects with a
+ * `conflict` AppError if the file changed on disk since `expectedVersion`; pass `null` only when the
+ * user chose to overwrite those changes.
+ */
+export function writeProjectFile(
+  projectPath: string,
+  relativePath: string,
+  text: string,
+  expectedVersion: string | null,
+): Promise<string> {
+  return call<string>("write_project_file", { projectPath, relativePath, text, expectedVersion });
+}

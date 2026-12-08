@@ -5,6 +5,7 @@ export type AppErrorKind =
   | "outsideWorkspace"
   | "notFound"
   | "invalidInput"
+  | "conflict"
   | "unsupported"
   | "internal"
   | "unknown";

@@ -20,6 +20,10 @@ pub enum AppError {
     #[error("Invalid input: {0}")]
     InvalidInput(String),
 
+    /// The file changed on disk since it was read (e.g. the agent wrote it); nothing was written.
+    #[error("Changed on disk since it was opened: {0}")]
+    Conflict(String),
+
     #[error("Not supported yet: {0}")]
     Unsupported(String),
 
@@ -36,6 +40,7 @@ impl AppError {
             Self::OutsideWorkspace(_) => "outsideWorkspace",
             Self::NotFound(_) => "notFound",
             Self::InvalidInput(_) => "invalidInput",
+            Self::Conflict(_) => "conflict",
             Self::Unsupported(_) => "unsupported",
             Self::Internal(_) => "internal",
         }

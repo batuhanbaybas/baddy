@@ -6,6 +6,7 @@ const knownKinds = [
   "outsideWorkspace",
   "notFound",
   "invalidInput",
+  "conflict",
   "unsupported",
   "internal",
   "unknown",

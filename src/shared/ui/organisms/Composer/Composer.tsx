@@ -26,6 +26,10 @@ export type ComposerProps = {
   toolbar?: ReactNode;
   /** Message shown under the composer (e.g. why the last send failed). */
   error?: string | null;
+  /** Focus the text field when it appears (e.g. an inline comment box opened by the user). */
+  autoFocus?: boolean;
+  /** Called on Escape; leave out when Escape should do nothing. */
+  onCancel?: () => void;
 };
 
 /** A chat-style message box: auto-growing text field with a bottom toolbar and a send button. */
@@ -40,10 +44,17 @@ export function Composer({
   placeholder,
   toolbar,
   error,
+  autoFocus = false,
+  onCancel,
 }: ComposerProps) {
   const isSubmittable = canSubmit && !isPending;
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Escape" && onCancel) {
+      event.preventDefault();
+      onCancel();
+      return;
+    }
     if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
       event.preventDefault();
       if (isSubmittable) onSubmit();
@@ -68,6 +79,7 @@ export function Composer({
             onChange(event.currentTarget.value);
           }}
           onKeyDown={handleKeyDown}
+          autoFocus={autoFocus}
           className="max-h-48 min-h-14 px-3 pt-3"
         />
         <InputGroupAddon align="block-end" className="gap-1 px-2">

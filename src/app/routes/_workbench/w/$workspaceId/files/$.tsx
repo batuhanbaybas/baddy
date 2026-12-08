@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { FolderX } from "lucide-react";
 import { FileReviewPanel } from "@/features/review";
 import { useWorkspaceProject } from "@/features/workspace";
+import { shortcuts } from "@/app/shortcuts";
 import { EmptyState, Panel } from "@/shared/ui";
 
 /**
@@ -27,5 +28,13 @@ function WorkspaceFileRoute() {
       </Panel>
     );
   }
-  return <FileReviewPanel projectPath={folder.path} filePath={filePath} />;
+  return (
+    <FileReviewPanel
+      workspaceId={workspaceId}
+      projectPath={folder.path}
+      filePath={filePath}
+      saveKey={shortcuts.saveFile.key}
+      commentKey={shortcuts.addComment.key}
+    />
+  );
 }
