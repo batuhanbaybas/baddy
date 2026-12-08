@@ -14,7 +14,7 @@ Routes live in `src/app/routes/`. The file name is the path:
 |---|---|
 | `_workbench/route.tsx` | pathless layout (no URL segment) — renders `WorkbenchLayout` with `<Outlet />` |
 | `_workbench/index.tsx` | `/` |
-| `_workbench/files/$.tsx` | `/files/<any/nested/path>` (splat, param `_splat`) |
+| `_workbench/w/$workspaceId/files/$.tsx` | `/w/:workspaceId/files/<any/nested/path>` (splat, param `_splat`) |
 | `_workbench/review/$fileId.tsx` | `/review/:fileId` |
 | `-helpers.ts` | ignored (prefix `-`) |
 

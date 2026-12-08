@@ -7,7 +7,7 @@ use tauri_plugin_dialog::DialogExt;
 use std::path::{Path, PathBuf};
 
 use crate::error::{AppError, AppResult};
-use crate::files::{DirectoryEntry, list_directory};
+use crate::files::{DirectoryEntry, FileContent, list_directory, read_file};
 use crate::projects::{LocalProject, ProjectRegistry, inspect_folder};
 
 /// Shows the OS folder picker; returns `None` when the user cancels. The picked folder (its git root,
@@ -49,6 +49,17 @@ pub async fn list_project_directory(
 ) -> AppResult<Vec<DirectoryEntry>> {
     let root = registered_root(&registry, &project_path)?;
     list_directory(&root, &relative_dir)
+}
+
+/// A file's contents for the read-only viewer; binary and very large files come back as a notice.
+#[tauri::command]
+pub async fn read_project_file(
+    project_path: String,
+    relative_path: String,
+    registry: State<'_, ProjectRegistry>,
+) -> AppResult<FileContent> {
+    let root = registered_root(&registry, &project_path)?;
+    read_file(&root, &relative_path)
 }
 
 /// The canonical root of a registered project; any other path is refused.

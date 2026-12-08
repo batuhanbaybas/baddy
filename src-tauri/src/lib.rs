@@ -16,6 +16,7 @@ pub fn run() {
             commands::project::pick_project_folder,
             commands::project::forget_project,
             commands::project::list_project_directory,
+            commands::project::read_project_file,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

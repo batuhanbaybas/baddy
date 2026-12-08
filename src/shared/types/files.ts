@@ -5,3 +5,10 @@ export type DirectoryEntry = {
   path: string;
   kind: "file" | "directory";
 };
+
+/** A file's contents for the viewer. Same shape as `FileContent` in src-tauri/src/files.rs. */
+export type FileContent =
+  | { kind: "text"; path: string; text: string }
+  /** Not UTF-8 text (an image, an archive, ...); the bytes are not sent. */
+  | { kind: "binary"; path: string; size: number }
+  | { kind: "tooLarge"; path: string; size: number; limit: number };

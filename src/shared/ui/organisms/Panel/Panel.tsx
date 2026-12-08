@@ -20,10 +20,12 @@ export type PanelProps = Omit<ComponentProps<"section">, "title"> &
     title: string;
     /** Optional controls rendered at the right side of the header (icon buttons, menus). */
     actions?: ReactNode;
+    /** `section`: small caps label (default). `path`: a file path, kept as typed in monospace. */
+    titleStyle?: "section" | "path";
   };
 
 /** A full-height pane with a fixed header and a scrollable body, like a VS Code side bar view. */
-export function Panel({ title, actions, surface, className, children, ...props }: PanelProps) {
+export function Panel({ title, actions, titleStyle = "section", surface, className, children, ...props }: PanelProps) {
   const headingId = useId();
 
   return (
@@ -36,7 +38,11 @@ export function Panel({ title, actions, surface, className, children, ...props }
       <header className="flex h-10 shrink-0 items-center justify-between gap-2 border-b px-3">
         <h2
           id={headingId}
-          className="truncate text-xs font-medium tracking-wide text-muted-foreground uppercase"
+          className={cn(
+            "truncate text-xs font-medium text-muted-foreground",
+            titleStyle === "section" ? "tracking-wide uppercase" : "font-mono",
+          )}
+          title={titleStyle === "path" ? title : undefined}
         >
           {title}
         </h2>

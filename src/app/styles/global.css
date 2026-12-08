@@ -347,6 +347,8 @@
   }
   html {
     @apply font-sans;
+    /* Native controls and scrollbars follow the OS light/dark mode, like the tokens above. */
+    color-scheme: light dark;
   }
   html,
   body,

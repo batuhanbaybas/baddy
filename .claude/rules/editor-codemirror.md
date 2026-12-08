@@ -12,6 +12,11 @@ paths:
 - Configurable settings (theme, language, readOnly) are managed with a `Compartment` and changed via `reconfigure`.
 - React state ↔ editor sync is one-way: the editor owns its document and notifies React via `updateListener`. Never write the whole document into React state on every keystroke.
 
+## Current building blocks
+- `CodeViewer` (`ui/CodeViewer`, exported from the feature) is the read-only viewer: one `EditorView` per mount, its document replaced with `view.setState(createReadOnlyState(...))` when the file changes. Read-only means `EditorState.readOnly` (text cannot change) while selection and keyboard navigation still work, so lines can be commented.
+- `lib/theme.ts` (`editorTheme()`) holds the chrome and `HighlightStyle`; `lib/languages.ts` maps extensions to lazily loaded languages through `languageCompartment`.
+- File contents come from the Rust command `read_project_file` (review feature `api/files.ts`); binary and over-2 MB files arrive as a notice (`FileContent.kind`), never as text.
+
 ## Writing extensions
 - Every extension lives in `src/features/editor/lib/extensions/<name>.ts` and is exported as a function that returns an `Extension`.
 - For comment markers: data via `StateField` + `StateEffect`, gutter markers via `gutter()`, the inline comment box below a line via `Decoration.widget({ block: true })`.

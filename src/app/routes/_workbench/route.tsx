@@ -1,7 +1,8 @@
+import { useEffect } from "react";
 import { createFileRoute, Outlet, useNavigate, useParams } from "@tanstack/react-router";
 import { AgentInput, loadAgentCatalog } from "@/features/agent";
 import { AppearanceMenu } from "@/features/preferences";
-import { useOpenNewWorkspace, WorkspaceSidebar, WorkspacesPanel } from "@/features/workspace";
+import { useActiveWorkspaceId, useOpenNewWorkspace, WorkspaceSidebar, WorkspacesPanel } from "@/features/workspace";
 import { shortcuts } from "@/app/shortcuts";
 import { useHotkey } from "@/shared/hooks";
 import { NavMenu, SidebarLayout, WorkbenchLayout } from "@/shared/ui";
@@ -24,8 +25,14 @@ function WorkbenchRoute() {
   const openNewWorkspace = useOpenNewWorkspace();
   useHotkey(shortcuts.newWorkspace.key, openNewWorkspace);
   const navigate = useNavigate();
-  // Set only while a file route (`/files/$`) is open.
-  const { _splat: currentFilePath = null } = useParams({ strict: false });
+  const activeWorkspaceId = useActiveWorkspaceId();
+  // Set only while a file route (`/w/$workspaceId/files/$`) is open.
+  const { workspaceId: fileWorkspaceId, _splat: currentFilePath = null } = useParams({ strict: false });
+
+  // An open file belongs to one workspace: switching or deleting that workspace closes it.
+  useEffect(() => {
+    if (fileWorkspaceId !== undefined && fileWorkspaceId !== activeWorkspaceId) void navigate({ to: "/" });
+  }, [fileWorkspaceId, activeWorkspaceId, navigate]);
 
   return (
     <WorkbenchLayout
@@ -45,8 +52,11 @@ function WorkbenchRoute() {
       mainFooter={<AgentInput catalog={agentCatalog} />}
       secondarySidebar={
         <WorkspaceSidebar
-          currentFilePath={currentFilePath}
-          onOpenFile={(path) => void navigate({ to: "/files/$", params: { _splat: path } })}
+          currentFilePath={fileWorkspaceId === activeWorkspaceId ? currentFilePath : null}
+          onOpenFile={(path) => {
+            if (activeWorkspaceId === null) return;
+            void navigate({ to: "/w/$workspaceId/files/$", params: { workspaceId: activeWorkspaceId, _splat: path } });
+          }}
         />
       }
     />

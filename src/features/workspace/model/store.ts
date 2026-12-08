@@ -155,3 +155,11 @@ export function useActiveProject(): Project | null {
     return state.projects.find((project) => project.id === workspace?.projectId) ?? null;
   });
 }
+
+/** The project of a workspace, or `null` when the workspace does not exist (e.g. it was deleted). */
+export function useWorkspaceProject(workspaceId: string): Project | null {
+  return useWorkspacesStore((state) => {
+    const workspace = state.workspaces.find((candidate) => candidate.id === workspaceId);
+    return state.projects.find((project) => project.id === workspace?.projectId) ?? null;
+  });
+}

@@ -11,7 +11,7 @@
 import { Route as rootRouteImport } from "./routes/__root";
 import { Route as WorkbenchRouteRouteImport } from "./routes/_workbench/route";
 import { Route as WorkbenchIndexRouteImport } from "./routes/_workbench/index";
-import { Route as WorkbenchFilesSplatRouteImport } from "./routes/_workbench/files/$";
+import { Route as WorkbenchWWorkspaceIdFilesSplatRouteImport } from "./routes/_workbench/w/$workspaceId/files/$";
 
 const WorkbenchRouteRoute = WorkbenchRouteRouteImport.update({
   id: "/_workbench",
@@ -22,32 +22,37 @@ const WorkbenchIndexRoute = WorkbenchIndexRouteImport.update({
   path: "/",
   getParentRoute: () => WorkbenchRouteRoute,
 } as any);
-const WorkbenchFilesSplatRoute = WorkbenchFilesSplatRouteImport.update({
-  id: "/files/$",
-  path: "/files/$",
-  getParentRoute: () => WorkbenchRouteRoute,
-} as any);
+const WorkbenchWWorkspaceIdFilesSplatRoute =
+  WorkbenchWWorkspaceIdFilesSplatRouteImport.update({
+    id: "/w/$workspaceId/files/$",
+    path: "/w/$workspaceId/files/$",
+    getParentRoute: () => WorkbenchRouteRoute,
+  } as any);
 
 export interface FileRoutesByFullPath {
   "/": typeof WorkbenchIndexRoute;
-  "/files/$": typeof WorkbenchFilesSplatRoute;
+  "/w/$workspaceId/files/$": typeof WorkbenchWWorkspaceIdFilesSplatRoute;
 }
 export interface FileRoutesByTo {
   "/": typeof WorkbenchIndexRoute;
-  "/files/$": typeof WorkbenchFilesSplatRoute;
+  "/w/$workspaceId/files/$": typeof WorkbenchWWorkspaceIdFilesSplatRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   "/_workbench": typeof WorkbenchRouteRouteWithChildren;
   "/_workbench/": typeof WorkbenchIndexRoute;
-  "/_workbench/files/$": typeof WorkbenchFilesSplatRoute;
+  "/_workbench/w/$workspaceId/files/$": typeof WorkbenchWWorkspaceIdFilesSplatRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: "/" | "/files/$";
+  fullPaths: "/" | "/w/$workspaceId/files/$";
   fileRoutesByTo: FileRoutesByTo;
-  to: "/" | "/files/$";
-  id: "__root__" | "/_workbench" | "/_workbench/" | "/_workbench/files/$";
+  to: "/" | "/w/$workspaceId/files/$";
+  id:
+    | "__root__"
+    | "/_workbench"
+    | "/_workbench/"
+    | "/_workbench/w/$workspaceId/files/$";
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
@@ -70,11 +75,11 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof WorkbenchIndexRouteImport;
       parentRoute: typeof WorkbenchRouteRoute;
     };
-    "/_workbench/files/$": {
-      id: "/_workbench/files/$";
-      path: "/files/$";
-      fullPath: "/files/$";
-      preLoaderRoute: typeof WorkbenchFilesSplatRouteImport;
+    "/_workbench/w/$workspaceId/files/$": {
+      id: "/_workbench/w/$workspaceId/files/$";
+      path: "/w/$workspaceId/files/$";
+      fullPath: "/w/$workspaceId/files/$";
+      preLoaderRoute: typeof WorkbenchWWorkspaceIdFilesSplatRouteImport;
       parentRoute: typeof WorkbenchRouteRoute;
     };
   }
@@ -82,12 +87,12 @@ declare module "@tanstack/react-router" {
 
 interface WorkbenchRouteRouteChildren {
   WorkbenchIndexRoute: typeof WorkbenchIndexRoute;
-  WorkbenchFilesSplatRoute: typeof WorkbenchFilesSplatRoute;
+  WorkbenchWWorkspaceIdFilesSplatRoute: typeof WorkbenchWWorkspaceIdFilesSplatRoute;
 }
 
 const WorkbenchRouteRouteChildren: WorkbenchRouteRouteChildren = {
   WorkbenchIndexRoute: WorkbenchIndexRoute,
-  WorkbenchFilesSplatRoute: WorkbenchFilesSplatRoute,
+  WorkbenchWWorkspaceIdFilesSplatRoute: WorkbenchWWorkspaceIdFilesSplatRoute,
 };
 
 const WorkbenchRouteRouteWithChildren = WorkbenchRouteRoute._addFileChildren(
