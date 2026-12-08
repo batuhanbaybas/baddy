@@ -1,13 +1,21 @@
 pub mod commands;
 pub mod error;
+pub mod files;
+pub mod projects;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        // Used from Rust only (commands::project); the webview gets no dialog permission.
+        .plugin(tauri_plugin_dialog::init())
+        .manage(projects::ProjectRegistry::default())
         .invoke_handler(tauri::generate_handler![
             commands::agent::list_agents,
             commands::agent::send_agent_message,
+            commands::project::pick_project_folder,
+            commands::project::forget_project,
+            commands::project::list_project_directory,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

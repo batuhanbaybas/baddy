@@ -1,11 +1,13 @@
 /**
  * Single source of truth for every keyboard shortcut in the app.
- * CodeMirror keymaps and UI hotkeys both read their definitions from here.
+ * CodeMirror keymaps and UI hotkeys (`useHotkey` from @/shared/hooks) both read their definitions from here.
  */
-export const shortcuts = {} as const satisfies Record<string, Shortcut>;
+export const shortcuts = {
+  newWorkspace: { key: "Mod-Shift-n", description: "New workspace" },
+} as const satisfies Record<string, Shortcut>;
 
 export type Shortcut = {
-  /** CodeMirror key notation, e.g. "Mod-Enter" */
+  /** CodeMirror key notation, e.g. "Mod-Enter" (Mod = ⌘ on macOS, Ctrl elsewhere) */
   key: string;
   /** Description shown in the UI */
   description: string;

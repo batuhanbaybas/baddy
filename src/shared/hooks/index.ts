@@ -1,1 +1,1 @@
-export {};
+export { useHotkey } from "./useHotkey";

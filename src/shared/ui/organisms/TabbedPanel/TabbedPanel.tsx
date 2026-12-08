@@ -1,0 +1,44 @@
+import type { ReactNode } from "react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/primitives";
+
+export type TabbedPanelTab = {
+  id: string;
+  label: string;
+  content: ReactNode;
+};
+
+export type TabbedPanelProps = {
+  /** Accessible name of the tab list, e.g. "Sidebar views". */
+  label: string;
+  tabs: readonly TabbedPanelTab[];
+  /** Initially selected tab (uncontrolled); defaults to the first. */
+  defaultTabId?: string;
+};
+
+/**
+ * A full-height side pane like `Panel`, but its header switches between views (e.g. "Changes" | "Files").
+ * Each view keeps its own scroll area; hidden views are unmounted.
+ */
+export function TabbedPanel({ label, tabs, defaultTabId }: TabbedPanelProps) {
+  return (
+    <Tabs
+      {...(defaultTabId === undefined ? {} : { defaultSelectedKey: defaultTabId })}
+      className="flex h-full min-h-0 flex-col gap-0 bg-sidebar text-sidebar-foreground"
+    >
+      <div className="flex h-10 shrink-0 items-center border-b px-2">
+        <TabsList aria-label={label} variant="line" className="h-8">
+          {tabs.map((tab) => (
+            <TabsTrigger key={tab.id} id={tab.id} className="px-2 text-xs">
+              {tab.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </div>
+      {tabs.map((tab) => (
+        <TabsContent key={tab.id} id={tab.id} className="min-h-0 overflow-auto">
+          {tab.content}
+        </TabsContent>
+      ))}
+    </Tabs>
+  );
+}

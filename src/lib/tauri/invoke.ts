@@ -1,4 +1,4 @@
-import { invoke, type InvokeArgs } from "@tauri-apps/api/core";
+import { invoke, isTauri, type InvokeArgs } from "@tauri-apps/api/core";
 import { toAppError } from "./error";
 
 /**
@@ -11,4 +11,9 @@ export async function call<T>(command: string, args?: InvokeArgs): Promise<T> {
   } catch (error: unknown) {
     throw toAppError(error);
   }
+}
+
+/** Whether the UI runs inside the Tauri desktop app (false in a plain browser via `yarn dev`). */
+export function isDesktopApp(): boolean {
+  return isTauri();
 }

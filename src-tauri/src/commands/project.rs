@@ -1,0 +1,63 @@
+//! Opening local project folders. The native folder picker runs here (not in the webview), so the
+//! frontend needs no dialog permission and only ever receives an inspected, registered path.
+
+use tauri::{AppHandle, State};
+use tauri_plugin_dialog::DialogExt;
+
+use std::path::{Path, PathBuf};
+
+use crate::error::{AppError, AppResult};
+use crate::files::{DirectoryEntry, list_directory};
+use crate::projects::{LocalProject, ProjectRegistry, inspect_folder};
+
+/// Shows the OS folder picker; returns `None` when the user cancels. The picked folder (its git root,
+/// if inside a repository) is registered as a project, which allows later commands to read inside it.
+#[tauri::command]
+pub async fn pick_project_folder(
+    app: AppHandle,
+    registry: State<'_, ProjectRegistry>,
+) -> AppResult<Option<LocalProject>> {
+    // An async command does not run on the main thread, so the blocking picker is safe here.
+    let Some(picked) = app
+        .dialog()
+        .file()
+        .set_title("Open project")
+        .blocking_pick_folder()
+    else {
+        return Ok(None);
+    };
+    let folder = picked
+        .into_path()
+        .map_err(|error| AppError::InvalidPath(error.to_string()))?;
+    let project = inspect_folder(&folder)?;
+    registry.register(project.path.clone().into())?;
+    Ok(Some(project))
+}
+
+/// Stops access to a project's folder after the user removed the project. Nothing on disk changes.
+#[tauri::command]
+pub fn forget_project(project_path: String, registry: State<'_, ProjectRegistry>) -> AppResult<()> {
+    registry.unregister(Path::new(&project_path))
+}
+
+/// The direct children of `relative_dir` (empty for the root) in a registered project, for the file tree.
+#[tauri::command]
+pub async fn list_project_directory(
+    project_path: String,
+    relative_dir: String,
+    registry: State<'_, ProjectRegistry>,
+) -> AppResult<Vec<DirectoryEntry>> {
+    let root = registered_root(&registry, &project_path)?;
+    list_directory(&root, &relative_dir)
+}
+
+/// The canonical root of a registered project; any other path is refused.
+fn registered_root(registry: &ProjectRegistry, project_path: &str) -> AppResult<PathBuf> {
+    let root = Path::new(project_path)
+        .canonicalize()
+        .map_err(|_| AppError::NotFound(project_path.to_owned()))?;
+    if !registry.is_root(&root)? {
+        return Err(AppError::OutsideWorkspace(project_path.to_owned()));
+    }
+    Ok(root)
+}

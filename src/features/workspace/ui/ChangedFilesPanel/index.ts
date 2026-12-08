@@ -1,1 +1,0 @@
-export { ChangedFilesPanel } from "./ChangedFilesPanel";

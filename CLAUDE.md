@@ -53,7 +53,7 @@ src/
     ui/                # primitives/ (shadcn) atoms/ molecules/ organisms/ templates/ — domain-agnostic shared UI
     hooks/ lib/ types/ # shared hooks, pure helpers, domain types
   features/
-    workspace/         # opening folders, file tree, changed-files list
+    workspace/         # projects (one codebase) and their workspaces (one task each; Conductor-style), file tree, changed files
     editor/            # CodeMirror setup, extensions, theme, language loading
     review/            # comments, threads, review state
     agent/             # agent input (composer + agent/model pickers); agents come from Rust (commands/agent.rs)

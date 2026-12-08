@@ -1,0 +1,157 @@
+import { create } from "zustand";
+import { forgetProject } from "@/features/workspace/api/projects";
+import { isDesktopApp } from "@/lib/tauri";
+import type { LocalProject } from "@/shared/types";
+import {
+  normalizeName,
+  removeWorkspaces,
+  resolveNewWorkspaceProjectId,
+  type Project,
+  type ProjectSource,
+  type Workspace,
+} from "@/features/workspace/model/workspaces";
+
+/** Which workspace dialog is open (kept here so a keyboard shortcut can open it from anywhere). */
+export type WorkspaceDialog =
+  | { kind: "addProject" }
+  | { kind: "newWorkspace"; projectId: string }
+  | { kind: "deleteWorkspace"; workspaceId: string }
+  | { kind: "removeProject"; projectId: string }
+  | null;
+
+type WorkspacesState = {
+  projects: Project[];
+  workspaces: Workspace[];
+  activeWorkspaceId: string | null;
+  dialog: WorkspaceDialog;
+  /** Adds a project and returns its id. */
+  addProject: (name: string, source: ProjectSource, folder: LocalProject | null) => string;
+  addWorkspace: (projectId: string, name: string) => void;
+  selectWorkspace: (id: string) => void;
+  openAddProject: () => void;
+  /** Opens "New workspace" for a project; without one, for the current project (or "Add project" if none). */
+  openNewWorkspace: (projectId?: string) => void;
+  /** Asks for confirmation before `deleteWorkspace` / `removeProject`. */
+  confirmDeleteWorkspace: (workspaceId: string) => void;
+  confirmRemoveProject: (projectId: string) => void;
+  /** Removes the workspace from the list; files on disk are not touched. */
+  deleteWorkspace: (workspaceId: string) => void;
+  /** Removes the project and its workspaces from the list; files on disk are not touched. */
+  removeProject: (projectId: string) => void;
+  closeDialog: () => void;
+};
+
+/**
+ * Front-end only and in memory for now (no Rust/DB, no persistence): everything resets on restart.
+ * Validate names with `validateName` before adding.
+ */
+const useWorkspacesStore = create<WorkspacesState>()((set, get) => ({
+  projects: [],
+  workspaces: [],
+  activeWorkspaceId: null,
+  dialog: null,
+  addProject: (name, source, folder) => {
+    const project: Project = {
+      id: crypto.randomUUID(),
+      name: normalizeName(name),
+      source,
+      folder,
+    };
+    set((state) => ({ projects: [...state.projects, project] }));
+    return project.id;
+  },
+  addWorkspace: (projectId, name) => {
+    const workspace: Workspace = {
+      id: crypto.randomUUID(),
+      projectId,
+      name: normalizeName(name),
+    };
+    set((state) => ({
+      workspaces: [...state.workspaces, workspace],
+      activeWorkspaceId: workspace.id,
+    }));
+  },
+  selectWorkspace: (id) => {
+    set({ activeWorkspaceId: id });
+  },
+  openAddProject: () => {
+    set({ dialog: { kind: "addProject" } });
+  },
+  openNewWorkspace: (projectId) => {
+    const { projects, workspaces, activeWorkspaceId } = get();
+    const target = projectId ?? resolveNewWorkspaceProjectId(projects, workspaces, activeWorkspaceId);
+    set({
+      dialog: target === null ? { kind: "addProject" } : { kind: "newWorkspace", projectId: target },
+    });
+  },
+  confirmDeleteWorkspace: (workspaceId) => {
+    set({ dialog: { kind: "deleteWorkspace", workspaceId } });
+  },
+  confirmRemoveProject: (projectId) => {
+    set({ dialog: { kind: "removeProject", projectId } });
+  },
+  deleteWorkspace: (workspaceId) => {
+    set((state) => removeWorkspaces(state.workspaces, state.activeWorkspaceId, ({ id }) => id === workspaceId));
+  },
+  removeProject: (projectId) => {
+    const folder = get().projects.find((project) => project.id === projectId)?.folder;
+    // Revoke Rust's read access to the folder; failing to do so only leaves it readable until restart.
+    if (folder && isDesktopApp()) forgetProject(folder.path).catch(() => undefined);
+    set((state) => ({
+      projects: state.projects.filter((project) => project.id !== projectId),
+      ...removeWorkspaces(state.workspaces, state.activeWorkspaceId, (workspace) => workspace.projectId === projectId),
+    }));
+  },
+  closeDialog: () => {
+    set({ dialog: null });
+  },
+}));
+
+export function useProjects(): Project[] {
+  return useWorkspacesStore((state) => state.projects);
+}
+
+export function useWorkspaces(): Workspace[] {
+  return useWorkspacesStore((state) => state.workspaces);
+}
+
+export function useActiveWorkspaceId(): string | null {
+  return useWorkspacesStore((state) => state.activeWorkspaceId);
+}
+
+export function useWorkspaceDialog(): WorkspaceDialog {
+  return useWorkspacesStore((state) => state.dialog);
+}
+
+export function useWorkspaceActions() {
+  const addProject = useWorkspacesStore((state) => state.addProject);
+  const addWorkspace = useWorkspacesStore((state) => state.addWorkspace);
+  const selectWorkspace = useWorkspacesStore((state) => state.selectWorkspace);
+  const openAddProject = useWorkspacesStore((state) => state.openAddProject);
+  const openNewWorkspace = useWorkspacesStore((state) => state.openNewWorkspace);
+  const confirmDeleteWorkspace = useWorkspacesStore((state) => state.confirmDeleteWorkspace);
+  const confirmRemoveProject = useWorkspacesStore((state) => state.confirmRemoveProject);
+  const deleteWorkspace = useWorkspacesStore((state) => state.deleteWorkspace);
+  const removeProject = useWorkspacesStore((state) => state.removeProject);
+  const closeDialog = useWorkspacesStore((state) => state.closeDialog);
+  return {
+    addProject,
+    addWorkspace,
+    selectWorkspace,
+    openAddProject,
+    openNewWorkspace,
+    confirmDeleteWorkspace,
+    confirmRemoveProject,
+    deleteWorkspace,
+    removeProject,
+    closeDialog,
+  };
+}
+
+/** The project of the active workspace, or `null` when no workspace is selected. */
+export function useActiveProject(): Project | null {
+  return useWorkspacesStore((state) => {
+    const workspace = state.workspaces.find((candidate) => candidate.id === state.activeWorkspaceId);
+    return state.projects.find((project) => project.id === workspace?.projectId) ?? null;
+  });
+}

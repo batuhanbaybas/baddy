@@ -34,3 +34,10 @@ paths:
 - The UI never hard-codes agents. `commands/agent.rs` owns the catalog (`list_agents`) and sending (`send_agent_message`); the frontend only renders what they return and shows their `AppError`s.
 - Adding real agent support (detecting installed CLIs, running them, streaming output) is a Rust-side change: keep the `Agent` / `AgentModel` / `AgentMessage` shapes stable, or update `src/shared/types/agent.ts` in the same change.
 - Until an agent can actually run, its command returns `AppError::Unsupported`, never a silent success.
+
+## Projects and native dialogs
+- Local project folders are picked by the Rust command `pick_project_folder` (`commands/project.rs`) with `tauri-plugin-dialog`'s `blocking_pick_folder()` — inside an `async` command, never on the main thread. The webview gets **no** `dialog:*` permission: plugins used only from Rust need no capability entry.
+- `projects::inspect_folder` resolves the pick to the git repository root (`git rev-parse --show-toplevel`) and reads the `origin` remote and current branch through the `git` CLI; a missing git or a non-repo folder yields `isGitRepo: false`, not an error.
+- Every picked root is registered in `ProjectRegistry` (managed state). It is the security boundary: any future command that takes a path must canonicalize it and check `registry.contains(path)` first. The registry is in memory until project persistence is decided.
+- Filesystem tests use `tempfile` (dev-dependency) and real `git` where git behavior is under test.
+- `forget_project` removes a root from the registry when the user removes the project. `list_project_directory(projectPath, relativeDir)` first requires `projectPath` to be exactly a registered root, then `files::resolve_inside` rejects `..`, absolute paths and symlinks that resolve outside the root (`outsideWorkspace`). Listings use the `ignore` crate so `.gitignore`d entries and `.git` are hidden; symlinks are never followed as folders.

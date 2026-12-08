@@ -1,0 +1,68 @@
+import type { ReactNode } from "react";
+import { GridList, GridListItem } from "react-aria-components";
+import { cn } from "@/shared/lib";
+
+export type SelectableListItem = { id: string; label: string };
+
+export type SelectableListProps<T extends SelectableListItem> = {
+  /** Accessible name of the list. */
+  label: string;
+  items: readonly T[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  /** Leading icon for every row. */
+  icon?: ReactNode;
+  /**
+   * Controls at the end of a row (e.g. an `ActionMenu`). They show on hover / keyboard focus and stay
+   * reachable with the arrow keys, because the list is a grid.
+   */
+  renderActions?: (item: T) => ReactNode;
+  className?: string;
+};
+
+/**
+ * A single-selection list of rows for sidebars (workspaces, later changed files):
+ * arrow keys move, Enter/click selects, the selected row is highlighted.
+ */
+export function SelectableList<T extends SelectableListItem>({
+  label,
+  items,
+  selectedId,
+  onSelect,
+  icon,
+  renderActions,
+  className,
+}: SelectableListProps<T>) {
+  return (
+    <GridList
+      aria-label={label}
+      items={items}
+      selectionMode="single"
+      selectionBehavior="replace"
+      disallowEmptySelection
+      selectedKeys={selectedId === null ? [] : [selectedId]}
+      onSelectionChange={(keys) => {
+        if (keys === "all") return;
+        const [first] = keys;
+        if (typeof first === "string") onSelect(first);
+      }}
+      className={cn("flex flex-col gap-0.5 p-2 outline-none", className)}
+    >
+      {(item) => (
+        <GridListItem
+          id={item.id}
+          textValue={item.label}
+          className="group/row flex h-8 cursor-default items-center gap-2 rounded-md pr-1 pl-2 text-sm text-sidebar-foreground outline-none select-none data-focus-visible:ring-2 data-focus-visible:ring-sidebar-ring data-hovered:bg-sidebar-accent/60 data-selected:bg-sidebar-accent data-selected:font-medium data-selected:text-sidebar-accent-foreground [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
+        >
+          {icon}
+          <span className="min-w-0 flex-1 truncate">{item.label}</span>
+          {renderActions && (
+            <span className="flex shrink-0 items-center opacity-0 group-data-hovered/row:opacity-100 group-data-focus-visible-within/row:opacity-100 group-data-focus-visible/row:opacity-100 has-aria-expanded:opacity-100">
+              {renderActions(item)}
+            </span>
+          )}
+        </GridListItem>
+      )}
+    </GridList>
+  );
+}

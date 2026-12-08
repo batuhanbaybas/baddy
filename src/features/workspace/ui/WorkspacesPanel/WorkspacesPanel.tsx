@@ -1,15 +1,121 @@
-import { FolderOpen } from "lucide-react";
-import { EmptyState, Panel } from "@/shared/ui";
+import type { ReactNode } from "react";
+import { CloudDownload, FolderGit2, FolderOpen, FolderMinus, GitBranch, Plus, Rocket, Trash2 } from "lucide-react";
+import {
+  useActiveWorkspaceId,
+  useProjects,
+  useWorkspaceActions,
+  useWorkspaces,
+} from "@/features/workspace/model/store";
+import type { ProjectSource } from "@/features/workspace/model/workspaces";
+import { WorkspaceDialog } from "@/features/workspace/ui/WorkspaceDialog";
+import { ActionMenu, Button, EmptyState, NavMenuItem, Panel, SelectableList, SidebarGroup } from "@/shared/ui";
 
-/** Left pane: the list of opened workspaces (project folders). Placeholder until workspaces exist. */
+const sourceIcons: Record<ProjectSource, ReactNode> = {
+  local: <FolderGit2 aria-hidden />,
+  github: <CloudDownload aria-hidden />,
+  quickStart: <Rocket aria-hidden />,
+};
+
+/** Left pane: projects, each with its workspaces (one per task), plus the add-project / new-workspace dialogs. */
 export function WorkspacesPanel() {
+  const projects = useProjects();
+  const workspaces = useWorkspaces();
+  const activeWorkspaceId = useActiveWorkspaceId();
+  const { selectWorkspace, openAddProject, openNewWorkspace, confirmDeleteWorkspace, confirmRemoveProject } =
+    useWorkspaceActions();
+
   return (
-    <Panel title="Workspaces" surface="sidebar">
-      <EmptyState
-        icon={<FolderOpen aria-hidden />}
-        title="No workspace open yet"
-        description="Open a project folder to review the agent's changes."
-      />
+    <Panel
+      title="Workspaces"
+      surface="sidebar"
+      actions={
+        <Button variant="ghost" size="icon-xs" aria-label="Add project" onPress={openAddProject}>
+          <Plus aria-hidden />
+        </Button>
+      }
+    >
+      {projects.length === 0 ? (
+        <EmptyState
+          icon={<FolderOpen aria-hidden />}
+          title="No projects yet"
+          description="Add a project, then create a workspace for each task you give the agent."
+          action={
+            <Button variant="outline" size="sm" onPress={openAddProject}>
+              <Plus aria-hidden />
+              Add project
+            </Button>
+          }
+        />
+      ) : (
+        <div className="flex flex-col gap-3 p-2">
+          {projects.map((project) => {
+            const projectWorkspaces = workspaces.filter((workspace) => workspace.projectId === project.id);
+            return (
+              <SidebarGroup
+                key={project.id}
+                title={project.name}
+                icon={sourceIcons[project.source]}
+                actions={
+                  <ActionMenu
+                    label={`Project actions for ${project.name}`}
+                    actions={[
+                      {
+                        id: "remove",
+                        label: "Remove project",
+                        icon: <FolderMinus aria-hidden />,
+                        variant: "destructive",
+                        onAction: () => {
+                          confirmRemoveProject(project.id);
+                        },
+                      },
+                    ]}
+                  />
+                }
+              >
+                {projectWorkspaces.length > 0 && (
+                  <SelectableList
+                    label={`Workspaces in ${project.name}`}
+                    icon={<GitBranch aria-hidden />}
+                    items={projectWorkspaces.map((workspace) => ({
+                      id: workspace.id,
+                      label: workspace.name,
+                    }))}
+                    selectedId={activeWorkspaceId}
+                    onSelect={selectWorkspace}
+                    renderActions={(item) => (
+                      <ActionMenu
+                        label={`Workspace actions for ${item.label}`}
+                        actions={[
+                          {
+                            id: "delete",
+                            label: "Delete workspace",
+                            icon: <Trash2 aria-hidden />,
+                            variant: "destructive",
+                            onAction: () => {
+                              confirmDeleteWorkspace(item.id);
+                            },
+                          },
+                        ]}
+                      />
+                    )}
+                    className="p-0"
+                  />
+                )}
+                <NavMenuItem
+                  icon={<Plus aria-hidden />}
+                  label="New workspace"
+                  aria-keyshortcuts="Meta+Shift+N Control+Shift+N"
+                  onPress={() => {
+                    openNewWorkspace(project.id);
+                  }}
+                  className="text-muted-foreground"
+                />
+              </SidebarGroup>
+            );
+          })}
+        </div>
+      )}
+      <WorkspaceDialog />
     </Panel>
   );
 }

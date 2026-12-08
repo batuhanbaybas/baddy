@@ -1,7 +1,9 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate, useParams } from "@tanstack/react-router";
 import { AgentInput, loadAgentCatalog } from "@/features/agent";
 import { AppearanceMenu } from "@/features/preferences";
-import { ChangedFilesPanel, WorkspacesPanel } from "@/features/workspace";
+import { useOpenNewWorkspace, WorkspaceSidebar, WorkspacesPanel } from "@/features/workspace";
+import { shortcuts } from "@/app/shortcuts";
+import { useHotkey } from "@/shared/hooks";
 import { NavMenu, SidebarLayout, WorkbenchLayout } from "@/shared/ui";
 
 /**
@@ -19,6 +21,11 @@ export const Route = createFileRoute("/_workbench")({
 
 function WorkbenchRoute() {
   const agentCatalog = Route.useLoaderData();
+  const openNewWorkspace = useOpenNewWorkspace();
+  useHotkey(shortcuts.newWorkspace.key, openNewWorkspace);
+  const navigate = useNavigate();
+  // Set only while a file route (`/files/$`) is open.
+  const { _splat: currentFilePath = null } = useParams({ strict: false });
 
   return (
     <WorkbenchLayout
@@ -36,7 +43,12 @@ function WorkbenchRoute() {
       }
       main={<Outlet />}
       mainFooter={<AgentInput catalog={agentCatalog} />}
-      secondarySidebar={<ChangedFilesPanel />}
+      secondarySidebar={
+        <WorkspaceSidebar
+          currentFilePath={currentFilePath}
+          onOpenFile={(path) => void navigate({ to: "/files/$", params: { _splat: path } })}
+        />
+      }
     />
   );
 }
