@@ -1,7 +1,13 @@
 import { useState, useTransition } from "react";
 import { Bot, Cpu } from "lucide-react";
 import { sendAgentMessage } from "@/features/agent/api/agents";
-import { buildAgentMessage, resolveSelection, type AgentCatalog, type AgentSelectionInput } from "@/features/agent/model/selection";
+import { useAgentDraft } from "@/features/agent/model/draft";
+import {
+  buildAgentMessage,
+  resolveSelection,
+  type AgentCatalog,
+  type AgentSelectionInput,
+} from "@/features/agent/model/selection";
 import { toAppError } from "@/lib/tauri";
 import { Composer, ToolbarSelect } from "@/shared/ui";
 
@@ -15,7 +21,7 @@ export type AgentInputProps = {
  * Everything agent-specific (which agents exist, actually sending) lives in the Rust commands.
  */
 export function AgentInput({ catalog }: AgentInputProps) {
-  const [draft, setDraft] = useState("");
+  const { draft, setDraft } = useAgentDraft();
   const [picked, setPicked] = useState<AgentSelectionInput>({});
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();

@@ -3,4 +3,5 @@
 //! To add a new command, see `.claude/skills/add-tauri-command`.
 
 pub mod agent;
+pub mod clipboard;
 pub mod project;

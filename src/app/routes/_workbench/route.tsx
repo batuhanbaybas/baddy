@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { createFileRoute, Outlet, useNavigate, useParams } from "@tanstack/react-router";
-import { AgentInput, loadAgentCatalog } from "@/features/agent";
+import { AgentInput, loadAgentCatalog, useAppendToAgentDraft } from "@/features/agent";
+import { FeedbackBar, useFeedbackPrompt } from "@/features/export";
 import { AppearanceMenu } from "@/features/preferences";
 import { useActiveWorkspaceId, useOpenNewWorkspace, WorkspaceSidebar, WorkspacesPanel } from "@/features/workspace";
 import { shortcuts } from "@/app/shortcuts";
@@ -27,6 +28,11 @@ function WorkbenchRoute() {
   const navigate = useNavigate();
   const activeWorkspaceId = useActiveWorkspaceId();
   // Set only while a file route (`/w/$workspaceId/files/$`) is open.
+  const appendToAgentDraft = useAppendToAgentDraft();
+  const feedback = useFeedbackPrompt(activeWorkspaceId);
+  useHotkey(shortcuts.addFeedbackToMessage.key, () => {
+    if (feedback.prompt !== "") appendToAgentDraft(feedback.prompt);
+  });
   const { workspaceId: fileWorkspaceId, _splat: currentFilePath = null } = useParams({ strict: false });
 
   // An open file belongs to one workspace: switching or deleting that workspace closes it.
@@ -49,7 +55,16 @@ function WorkbenchRoute() {
         </SidebarLayout>
       }
       main={<Outlet />}
-      mainFooter={<AgentInput catalog={agentCatalog} />}
+      mainFooter={
+        <div className="flex flex-col gap-2">
+          <FeedbackBar
+            workspaceId={activeWorkspaceId}
+            onAddToMessage={appendToAgentDraft}
+            addKeyShortcuts="Meta+Shift+E Control+Shift+E"
+          />
+          <AgentInput catalog={agentCatalog} />
+        </div>
+      }
       secondarySidebar={
         <WorkspaceSidebar
           currentFilePath={fileWorkspaceId === activeWorkspaceId ? currentFilePath : null}

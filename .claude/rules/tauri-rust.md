@@ -44,6 +44,9 @@ paths:
 - `read_project_file(projectPath, relativePath)` uses the same root check and `resolve_inside`, never writes, and returns a tagged `FileContent`: `text` (UTF-8, BOM stripped), `binary` (a NUL byte in the first 8000 bytes or not UTF-8; bytes not sent) or `tooLarge` (over `MAX_VIEWABLE_FILE_BYTES`, 2 MB).
 - `write_project_file(projectPath, relativePath, text, expectedVersion)` is the only command that writes user files, and only from an explicit save. It overwrites an existing file only (no creating), refuses with `conflict` when the bytes on disk no longer match `expectedVersion` (`content_version`, also returned by `read_project_file`), writes atomically (temp file + rename) and keeps the file's permissions and BOM. `expectedVersion: null` overwrites and is sent only after the user chose "Overwrite".
 
+## Clipboard
+- `copy_to_clipboard(text)` (`commands/clipboard.rs`) writes through `tauri-plugin-clipboard-manager` from Rust; like the dialog plugin, the webview gets no `clipboard-manager:*` permission. The webview's own Clipboard API is not used (it is permission-gated and differs between webviews).
+
 ## Changes (git diff)
 - `changes.rs` (git2, read-only) compares `HEAD` with the working tree including the index and untracked, non-ignored files (`diff_tree_to_workdir_with_index`, renames detected). `list_project_changes(projectPath)` returns `ProjectChanges { isGitRepo, files: FileChange[] }` with per-file `status` (added / modified / deleted / renamed + `oldPath`) and line counts; a non-repo folder is `isGitRepo: false`, a repo without commits treats every file as added.
 - `read_base_file(projectPath, relativePath)` returns the `HEAD` version as `BaseFile` (`none` outside git, `text` — empty when the file is not in `HEAD` —, `binary`, `tooLarge`).

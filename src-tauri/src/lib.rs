@@ -10,10 +10,13 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         // Used from Rust only (commands::project); the webview gets no dialog permission.
         .plugin(tauri_plugin_dialog::init())
+        // Used from Rust only (commands::clipboard); the webview gets no clipboard permission.
+        .plugin(tauri_plugin_clipboard_manager::init())
         .manage(projects::ProjectRegistry::default())
         .invoke_handler(tauri::generate_handler![
             commands::agent::list_agents,
             commands::agent::send_agent_message,
+            commands::clipboard::copy_to_clipboard,
             commands::project::pick_project_folder,
             commands::project::forget_project,
             commands::project::list_project_directory,
