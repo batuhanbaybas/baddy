@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useDefaultLayout } from "react-resizable-panels";
+import { CompactNavProvider } from "@/shared/ui/organisms/NavMenu";
 import { TitleBar } from "@/shared/ui/organisms/TitleBar";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/shared/ui/primitives";
 import { spanToPercent } from "../Grid";
@@ -34,15 +35,17 @@ export type WorkbenchLayoutProps = {
 const SIDEBAR_SIZE = spanToPercent(3);
 const SIDEBAR_MAX_SIZE = spanToPercent(5);
 const SIDEBAR_MIN_SIZE = "180px";
-// A collapsed side pane is gone entirely; the title bar's buttons and shortcuts bring it back.
-const SIDEBAR_COLLAPSED_SIZE = "0px";
+// The left pane collapses to a rail of menu icons, wide enough for the macOS window buttons above it; the right
+// pane disappears entirely. The toggle buttons and shortcuts bring them back.
+const PRIMARY_COLLAPSED_SIZE = "76px";
+const SECONDARY_COLLAPSED_SIZE = "0px";
 const MAIN_SIZE = spanToPercent(6);
 const MAIN_MIN_SIZE = spanToPercent(4);
 
 /**
  * VS Code–style three-pane workbench: 3 | 6 | 3 columns by default; both sidebars can be resized
  * by dragging (or focusing and using the arrow keys on) the separators, and collapsed by dragging
- * them past their minimum or through `panes.toggle`; a collapsed pane is hidden completely. Layout only — every pane's content comes in through the slots.
+ * them past their minimum or through `panes.toggle`; the left pane collapses to a rail of menu icons, the right one is hidden completely. Layout only — every pane's content comes in through the slots.
  */
 export function WorkbenchLayout({
   primarySidebar,
@@ -73,26 +76,23 @@ export function WorkbenchLayout({
         minSize={SIDEBAR_MIN_SIZE}
         maxSize={SIDEBAR_MAX_SIZE}
         collapsible
-        collapsedSize={SIDEBAR_COLLAPSED_SIZE}
+        collapsedSize={PRIMARY_COLLAPSED_SIZE}
         onResize={() => {
           panes.sync("primary");
         }}
       >
-        <div className="flex h-full min-h-0 flex-col bg-sidebar">
-          <TitleBar bordered leadingInset start={primaryToggle} />
-          <div className="min-h-0 flex-1">{primarySidebar}</div>
-        </div>
+        <CompactNavProvider compact={panes.collapsed.primary}>
+          <div className="flex h-full min-h-0 flex-col bg-sidebar">
+            <TitleBar bordered leadingInset start={panes.collapsed.primary ? undefined : primaryToggle} />
+            <div className="min-h-0 flex-1">{primarySidebar}</div>
+          </div>
+        </CompactNavProvider>
       </ResizablePanel>
       <ResizableHandle aria-label={`Resize ${primarySidebarName} pane`} />
       <ResizablePanel id="main" defaultSize={MAIN_SIZE} minSize={MAIN_MIN_SIZE}>
         <div className="flex h-full flex-col">
-          {/* While the left pane is hidden its button moves here, right after the window buttons. */}
-          <TitleBar
-            bordered
-            leadingInset={panes.collapsed.primary}
-            start={panes.collapsed.primary ? primaryToggle : undefined}
-            end={secondaryToggle}
-          >
+          {/* While the left pane is a rail its button moves here (the rail covers the window buttons). */}
+          <TitleBar bordered start={panes.collapsed.primary ? primaryToggle : undefined} end={secondaryToggle}>
             {mainTitle}
           </TitleBar>
           <div className="min-h-0 flex-1">{main}</div>
@@ -107,7 +107,7 @@ export function WorkbenchLayout({
         minSize={SIDEBAR_MIN_SIZE}
         maxSize={SIDEBAR_MAX_SIZE}
         collapsible
-        collapsedSize={SIDEBAR_COLLAPSED_SIZE}
+        collapsedSize={SECONDARY_COLLAPSED_SIZE}
         onResize={() => {
           panes.sync("secondary");
         }}
