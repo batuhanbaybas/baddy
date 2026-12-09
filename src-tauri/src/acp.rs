@@ -6,6 +6,7 @@
 //! and prompts (`session/new`, `session/prompt`, streamed `session/update`s).
 
 use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use agent_client_protocol::schema::ProtocolVersion;
@@ -136,6 +137,10 @@ pub async fn probe_models(
     cwd: PathBuf,
     limit: Duration,
 ) -> AppResult<Vec<ListedModel>> {
+    // The answer is kept here as soon as it arrives: the real adapter can die with an error while baddy stops it
+    // ("write EPIPE"), and the connection then reports that failure even though the models were already read.
+    let answer: Arc<Mutex<Option<Vec<ListedModel>>>> = Arc::default();
+    let keep = Arc::clone(&answer);
     let handshake = Client.v1().connect_with(
         agent_for(launch),
         |connection: ConnectionTo<Agent>| async move {
@@ -147,7 +152,7 @@ pub async fn probe_models(
                 .send_request(NewSessionRequest::new(cwd))
                 .block_task()
                 .await?;
-            let models = session
+            let models: Vec<ListedModel> = session
                 .config_options
                 .as_deref()
                 .and_then(model_options)
@@ -165,13 +170,20 @@ pub async fn probe_models(
                         .collect()
                 })
                 .unwrap_or_default();
+            if let Ok(mut slot) = keep.lock() {
+                *slot = Some(models.clone());
+            }
             Ok(models)
         },
     );
     match tokio::time::timeout(limit, handshake).await {
-        Ok(result) => result.map_err(|error| {
-            AppError::Internal(format!("the agent did not list its models: {error}"))
-        }),
+        Ok(Ok(models)) => Ok(models),
+        Ok(Err(error)) => {
+            let kept = answer.lock().ok().and_then(|mut slot| slot.take());
+            kept.ok_or_else(|| {
+                AppError::Internal(format!("the agent did not list its models: {error}"))
+            })
+        }
         Err(_) => Err(AppError::Internal(format!(
             "the agent did not answer within {} seconds",
             limit.as_secs()
@@ -222,6 +234,36 @@ for line in sys.stdin:
                 },
             ]
         );
+    }
+
+    /// Like `MODEL_AGENT`, but the process dies with an error right after it answered `session/new` (the real
+    /// adapter does this when baddy stops listening: "write EPIPE").
+    const CRASHING_AGENT: &str = r#"
+import json, sys
+options = [{"id": "model", "name": "Model", "category": "model", "type": "select", "currentValue": "default",
+            "options": [{"value": "opus", "name": "Opus 5.5", "description": ""}]}]
+for line in sys.stdin:
+    request = json.loads(line)
+    method, rid = request.get("method"), request.get("id")
+    if method == "initialize":
+        print(json.dumps({"jsonrpc": "2.0", "id": rid, "result": {"protocolVersion": 1, "agentCapabilities": {}}}), flush=True)
+    elif method == "session/new":
+        print(json.dumps({"jsonrpc": "2.0", "id": rid, "result": {"sessionId": "s1", "configOptions": options}}), flush=True)
+        sys.stderr.write("Unhandled 'error' event: write EPIPE\n")
+        sys.exit(1)
+"#;
+
+    #[tokio::test]
+    async fn the_models_survive_an_agent_that_crashes_after_answering() {
+        let models = probe_models(
+            &python(CRASHING_AGENT),
+            std::env::temp_dir(),
+            Duration::from_secs(20),
+        )
+        .await
+        .unwrap();
+        assert_eq!(models.len(), 1);
+        assert_eq!(models[0].value, "opus");
     }
 
     #[tokio::test]
