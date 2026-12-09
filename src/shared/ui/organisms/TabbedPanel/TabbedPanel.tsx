@@ -27,7 +27,7 @@ export function TabbedPanel({ label, tabs, defaultTabId, actions }: TabbedPanelP
       {...(defaultTabId === undefined ? {} : { defaultSelectedKey: defaultTabId })}
       className="flex h-full min-h-0 flex-col gap-0 bg-sidebar text-sidebar-foreground"
     >
-      <div data-tauri-drag-region className="flex h-11 shrink-0 items-center justify-between gap-2 border-b px-2">
+      <div data-tauri-drag-region className="flex h-12 shrink-0 items-center justify-between gap-2 border-b px-2">
         <TabsList aria-label={label} variant="line" className="h-8">
           {tabs.map((tab) => (
             <TabsTrigger key={tab.id} id={tab.id} className="px-2 text-xs">

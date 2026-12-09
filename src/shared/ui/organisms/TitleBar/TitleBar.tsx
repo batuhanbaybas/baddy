@@ -25,7 +25,7 @@ export function TitleBar({ start, children, end, leadingInset = false, bordered 
   return (
     <header
       data-tauri-drag-region
-      className={cn("flex h-11 shrink-0 items-center gap-1 px-2", bordered && "border-b", className)}
+      className={cn("flex h-12 shrink-0 items-center gap-1 px-2", bordered && "border-b", className)}
     >
       {leadingInset && hasWindowButtonsInset() && (
         <div aria-hidden className="w-[72px] shrink-0" data-tauri-drag-region />
