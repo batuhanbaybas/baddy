@@ -67,3 +67,12 @@ export function shortcutKeys(shortcut: string, isApple: boolean): string[] {
   const keyLabel = key === "Enter" ? "↵" : key.length === 1 ? key.toUpperCase() : key;
   return [...parts.map((part) => modifiers[part.toLowerCase()] ?? part), keyLabel];
 }
+
+/**
+ * Whether the app draws its own title bar over the window's top edge, so the macOS window buttons
+ * (close, minimize, zoom) sit on top of it and the bar must leave room for them. Only in the macOS desktop
+ * app (`titleBarStyle: "Overlay"` in `tauri.conf.json`); never in a plain browser.
+ */
+export function hasWindowButtonsInset(): boolean {
+  return "isTauri" in window && isApplePlatform(navigator.userAgent);
+}

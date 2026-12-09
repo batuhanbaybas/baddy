@@ -295,14 +295,30 @@
  * and stays inside the sRGB gamut. Keep the hue list in sync with ACCENT_COLORS in src/shared/lib/accentColor.ts.
  */
 :root,
-[data-accent-color="lavender"] { --accent-hue: 285; }
-[data-accent-color="lilac"] { --accent-hue: 320; }
-[data-accent-color="rose"] { --accent-hue: 10; }
-[data-accent-color="peach"] { --accent-hue: 50; }
-[data-accent-color="butter"] { --accent-hue: 95; }
-[data-accent-color="sage"] { --accent-hue: 140; }
-[data-accent-color="mint"] { --accent-hue: 170; }
-[data-accent-color="sky"] { --accent-hue: 230; }
+[data-accent-color="lavender"] {
+  --accent-hue: 285;
+}
+[data-accent-color="lilac"] {
+  --accent-hue: 320;
+}
+[data-accent-color="rose"] {
+  --accent-hue: 10;
+}
+[data-accent-color="peach"] {
+  --accent-hue: 50;
+}
+[data-accent-color="butter"] {
+  --accent-hue: 95;
+}
+[data-accent-color="sage"] {
+  --accent-hue: 140;
+}
+[data-accent-color="mint"] {
+  --accent-hue: 170;
+}
+[data-accent-color="sky"] {
+  --accent-hue: 230;
+}
 
 :root,
 [data-accent-color] {

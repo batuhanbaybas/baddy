@@ -5,7 +5,7 @@ import { usePanelRef } from "react-resizable-panels";
 export type WorkbenchSide = "primary" | "secondary";
 
 export type WorkbenchPanes = {
-  /** Which side panes are collapsed to their rail right now (dragging can collapse them too). */
+  /** Which side panes are hidden right now (dragging can collapse them too). */
   collapsed: Readonly<Record<WorkbenchSide, boolean>>;
   /** Collapses an open pane, or opens a collapsed one at its last size. */
   toggle: (side: WorkbenchSide) => void;
