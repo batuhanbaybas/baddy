@@ -60,7 +60,7 @@ src/
     review/            # comments, threads, review state
     agent/             # agent input (composer + agent/model pickers); the Agents page (`/agents`, opened from the left menu) signs the user into their own Claude account (commands/claude.rs, claude_account.rs); the agent runs over ACP (acp.rs)
     export/            # feedback output for the agent
-    preferences/       # user preferences (appearance: accent color), persisted locally
+    preferences/       # user preferences, persisted locally; the Settings page (`/settings`, theme color today)
     # every feature: ui/ model/ api/ lib/ index.ts (public API)
   lib/
     tauri/             # invoke() core and AppError normalization

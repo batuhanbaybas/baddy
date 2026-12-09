@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Bot, Keyboard, TriangleAlert } from "lucide-react";
+import { Bot, Keyboard, Settings, TriangleAlert } from "lucide-react";
 import { createFileRoute, Outlet, useNavigate, useParams, useRouter } from "@tanstack/react-router";
 import {
   AgentActivity,
@@ -10,7 +10,6 @@ import {
   useToggleConversationDrawer,
 } from "@/features/agent";
 import { FeedbackBar, useFeedbackPrompt } from "@/features/export";
-import { AppearanceMenu } from "@/features/preferences";
 import { useReviewPersistence } from "@/features/review";
 import {
   closeFile,
@@ -164,7 +163,13 @@ function WorkbenchRoute() {
           menu={
             // App menu: the items are still to be decided; add them here as NavMenuItem rows.
             <NavMenu label="App menu">
-              <AppearanceMenu />
+              <NavMenuItem
+                icon={<Settings aria-hidden />}
+                label="Settings"
+                onPress={() => {
+                  void navigate({ to: "/settings" });
+                }}
+              />
               <NavMenuItem
                 icon={<Bot aria-hidden />}
                 label="Agents"

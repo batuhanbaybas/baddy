@@ -30,7 +30,7 @@ export function AccentColorPicker({ value, onChange, label = "Accent color", cla
           <RadioField key={color} value={color} aria-label={accentColorLabel(color)}>
             <RadioButton
               data-accent-color={color}
-              className="group/swatch flex size-7 cursor-default items-center justify-center rounded-full bg-primary text-primary-foreground ring-offset-2 ring-offset-popover outline-none data-focus-visible:ring-2 data-focus-visible:ring-ring data-hovered:brightness-95 data-selected:ring-2 data-selected:ring-foreground/40"
+              className="group/swatch flex size-7 cursor-default items-center justify-center rounded-full bg-primary text-primary-foreground ring-offset-2 ring-offset-card outline-none data-focus-visible:ring-2 data-focus-visible:ring-ring data-hovered:brightness-95 data-selected:ring-2 data-selected:ring-foreground/40"
             >
               <Check aria-hidden className="size-4 opacity-0 group-data-selected/swatch:opacity-100" />
             </RadioButton>
