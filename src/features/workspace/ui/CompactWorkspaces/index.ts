@@ -1,0 +1,1 @@
+export { CompactWorkspaces } from "./CompactWorkspaces";

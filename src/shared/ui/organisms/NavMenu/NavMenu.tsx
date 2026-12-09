@@ -36,15 +36,17 @@ export function NavMenuItem({ icon, label, className, ...props }: NavMenuItemPro
   if (compact) {
     // Collapsed sidebar: the icon alone, named for screen readers and by a tooltip.
     return (
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={label}
-        className={cn("text-sidebar-foreground", className)}
-        {...props}
-      >
-        {icon}
-      </Button>
+      <span title={label}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={label}
+          className={cn("text-sidebar-foreground", className)}
+          {...props}
+        >
+          {icon}
+        </Button>
+      </span>
     );
   }
   return (

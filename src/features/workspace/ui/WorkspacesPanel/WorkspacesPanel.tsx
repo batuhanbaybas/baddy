@@ -7,8 +7,18 @@ import {
   useWorkspaces,
 } from "@/features/workspace/model/store";
 import type { ProjectSource } from "@/features/workspace/model/workspaces";
+import { CompactWorkspaces } from "@/features/workspace/ui/CompactWorkspaces";
 import { WorkspaceDialog } from "@/features/workspace/ui/WorkspaceDialog";
-import { ActionMenu, Button, EmptyState, NavMenuItem, Panel, SelectableList, SidebarGroup } from "@/shared/ui";
+import {
+  ActionMenu,
+  Button,
+  EmptyState,
+  NavMenuItem,
+  Panel,
+  SelectableList,
+  SidebarGroup,
+  useCompactNav,
+} from "@/shared/ui";
 
 const sourceIcons: Record<ProjectSource, ReactNode> = {
   local: <FolderGit2 aria-hidden />,
@@ -18,11 +28,22 @@ const sourceIcons: Record<ProjectSource, ReactNode> = {
 
 /** Left pane: projects, each with its workspaces (one per task), plus the add-project / new-workspace dialogs. */
 export function WorkspacesPanel() {
+  const compact = useCompactNav();
   const projects = useProjects();
   const workspaces = useWorkspaces();
   const activeWorkspaceId = useActiveWorkspaceId();
   const { selectWorkspace, openAddProject, openNewWorkspace, confirmDeleteWorkspace, confirmRemoveProject } =
     useWorkspaceActions();
+
+  // Collapsed to a rail: just badges (the dialogs stay available).
+  if (compact) {
+    return (
+      <>
+        <CompactWorkspaces />
+        <WorkspaceDialog />
+      </>
+    );
+  }
 
   return (
     <Panel
