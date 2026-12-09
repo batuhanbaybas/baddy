@@ -4,9 +4,17 @@
 
 use std::sync::{Arc, Mutex};
 
+use std::path::PathBuf;
+
 use serde::{Deserialize, Serialize};
 use tauri::State;
+use tauri::ipc::Channel;
 use tokio::sync::Notify;
+
+use crate::acp::LaunchSpec;
+use crate::agent_session::{AgentEvent, AgentSessions, EventSink, Turn, TurnResult};
+use crate::executables::{find_executable, search_dirs};
+use crate::projects::ProjectRegistry;
 
 use crate::claude_account::{self, AccountState, ClaudeAccount, SIGN_IN_LIMIT, SignInMethod};
 use crate::error::{AppError, AppResult};
@@ -46,6 +54,10 @@ pub struct Agent {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AgentMessage {
+    /// The workspace whose conversation this message belongs to.
+    pub workspace_id: String,
+    /// The project folder the agent works in; must be a registered project root.
+    pub project_path: String,
     pub agent_id: String,
     pub model_id: String,
     pub mode_id: String,
@@ -206,21 +218,90 @@ pub async fn claude_sign_out() -> AppResult<ClaudeAccount> {
     Ok(claude_account::status(Some(&program)).await)
 }
 
+/// The Claude agent through its ACP adapter, pinned to the version this was written against. `npx` runs it
+/// (downloading it the first time); the adapter needs Node 22 or newer and uses the user's own Claude login.
+pub fn claude_launch() -> LaunchSpec {
+    let dirs = search_dirs();
+    let npx = find_executable("npx", &dirs)
+        .map_or_else(|| "npx".to_owned(), |path| path.display().to_string());
+    // The adapter starts `node` and the Claude CLI: give it the same search path as baddy's own lookups.
+    let env = std::env::join_paths(&dirs)
+        .ok()
+        .and_then(|path| path.into_string().ok())
+        .map(|path| [("PATH".to_owned(), path)].into())
+        .unwrap_or_default();
+    LaunchSpec {
+        command: npx,
+        args: vec![
+            "-y".into(),
+            "@agentclientprotocol/claude-agent-acp@0.115.1".into(),
+        ],
+        env,
+    }
+}
+
+/// Sends a message to the agent in the workspace's conversation and waits until the turn ends. What the agent
+/// does meanwhile (text, tool calls, permission requests) arrives on `on_event`.
 #[tauri::command]
-pub async fn send_agent_message(request: AgentMessage) -> AppResult<()> {
-    let catalog = agent_catalog();
-    validate_message(&catalog, &request)?;
+pub async fn send_agent_message(
+    registry: State<'_, ProjectRegistry>,
+    sessions: State<'_, AgentSessions>,
+    request: AgentMessage,
+    on_event: Channel<AgentEvent>,
+) -> AppResult<TurnResult> {
+    validate_message(&agent_catalog(), &request)?;
+    let project_path = PathBuf::from(&request.project_path);
+    if !registry.is_root(&project_path)? {
+        return Err(AppError::OutsideWorkspace(request.project_path));
+    }
     let account = claude_account::status(claude_account::claude_program().as_deref()).await;
     if account.state != AccountState::SignedIn {
         return Err(AppError::InvalidInput(
-            "sign in to Claude first (Agents in the left menu)".into(),
+            "sign in to Claude first (Agents page)".into(),
         ));
     }
-    let name = catalog
-        .iter()
-        .find(|agent| agent.id == request.agent_id)
-        .map_or("this agent", |agent| agent.name.as_str());
-    Err(AppError::Unsupported(format!("sending messages to {name}")))
+    let sink: EventSink = Arc::new(move |event| {
+        // A closed channel means the window went away; the turn still finishes on its own.
+        let _ = on_event.send(event);
+    });
+    let turn = Turn {
+        text: request.message.trim().to_owned(),
+        mode_id: request.mode_id,
+        model_id: request.model_id,
+    };
+    sessions
+        .send(&request.workspace_id, project_path, turn, sink)
+        .await
+}
+
+/// The user's answer to a permission request the agent is waiting on: an option the agent offered, or `None`
+/// to refuse.
+#[tauri::command]
+pub fn answer_agent_permission(
+    sessions: State<'_, AgentSessions>,
+    workspace_id: String,
+    request_id: String,
+    option_id: Option<String>,
+) -> AppResult<()> {
+    sessions.answer_permission(&workspace_id, &request_id, option_id)
+}
+
+/// Asks the agent to stop what it is doing in this workspace.
+#[tauri::command]
+pub fn cancel_agent_turn(
+    sessions: State<'_, AgentSessions>,
+    workspace_id: String,
+) -> AppResult<()> {
+    sessions.cancel(&workspace_id)
+}
+
+/// Ends the workspace's conversation; the next message starts a new one.
+#[tauri::command]
+pub fn reset_agent_conversation(
+    sessions: State<'_, AgentSessions>,
+    workspace_id: String,
+) -> AppResult<()> {
+    sessions.reset(&workspace_id)
 }
 
 #[cfg(test)]
@@ -229,6 +310,8 @@ mod tests {
 
     fn request(agent_id: &str, model_id: &str, message: &str) -> AgentMessage {
         AgentMessage {
+            workspace_id: "w1".into(),
+            project_path: "/tmp/project".into(),
             agent_id: agent_id.into(),
             model_id: model_id.into(),
             mode_id: "default".into(),
@@ -261,7 +344,7 @@ mod tests {
 
     #[test]
     fn message_deserializes_from_camel_case() {
-        let json = serde_json::json!({ "agentId": "claude-code", "modelId": "default", "modeId": "plan", "message": "hi" });
+        let json = serde_json::json!({ "workspaceId": "w1", "projectPath": "/p", "agentId": "claude-code", "modelId": "default", "modeId": "plan", "message": "hi" });
         let message: AgentMessage = serde_json::from_value(json).unwrap();
         assert_eq!(message.agent_id, "claude-code");
         assert_eq!(message.model_id, "default");
@@ -298,5 +381,25 @@ mod tests {
             "notFound"
         );
         assert!(validate_message(&catalog, &request("claude-code", "opus", "Fix it")).is_ok());
+    }
+}
+
+#[cfg(test)]
+mod launch_tests {
+    use super::*;
+
+    #[test]
+    fn claude_runs_through_a_pinned_adapter_package() {
+        let launch = claude_launch();
+        assert!(launch.command.ends_with("npx"));
+        let package = launch
+            .args
+            .iter()
+            .find(|arg| !arg.starts_with('-'))
+            .unwrap();
+        assert!(
+            package.starts_with("@agentclientprotocol/claude-agent-acp@"),
+            "{package}"
+        );
     }
 }

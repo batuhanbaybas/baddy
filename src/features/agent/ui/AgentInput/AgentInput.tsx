@@ -1,13 +1,21 @@
 import { useState } from "react";
 import { Bot, Cpu, ListChecks, Plug } from "lucide-react";
+import { useConversation } from "@/features/agent/model/conversations";
 import { useAgentDraft } from "@/features/agent/model/draft";
-import { buildAgentMessage, resolveSelection, type AgentSelectionInput } from "@/features/agent/model/selection";
+import {
+  buildAgentMessage,
+  resolveSelection,
+  type AgentSelectionInput,
+  type AgentTarget,
+} from "@/features/agent/model/selection";
 import { useAgentCatalog } from "@/features/agent/model/useAgentCatalog";
 import { useClaudeAccount } from "@/features/agent/model/useClaudeAccount";
 import { useSendAgentMessage } from "@/features/agent/model/useSendAgentMessage";
 import { Button, Composer, ToolbarSelect } from "@/shared/ui";
 
 export type AgentInputProps = {
+  /** The workspace the message belongs to, or `null` when none is open (nothing can be sent). */
+  target: AgentTarget | null;
   /** Opens where the user connects an agent (the Agents page). */
   onConnectAgent: () => void;
 };
@@ -18,44 +26,54 @@ export type AgentInputProps = {
  * "Connect an agent" button, so no agent name is shown for an agent that cannot be used.
  * Everything agent-specific (which agents exist, actually sending) lives in the Rust commands.
  */
-export function AgentInput({ onConnectAgent }: AgentInputProps) {
+export function AgentInput({ target, onConnectAgent }: AgentInputProps) {
   const catalog = useAgentCatalog();
   const account = useClaudeAccount();
   const { draft, setDraft } = useAgentDraft();
   const [picked, setPicked] = useState<AgentSelectionInput>({});
   const sendMessage = useSendAgentMessage();
+  const conversation = useConversation(target?.workspaceId ?? null);
+  const isRunning = conversation.status === "running";
 
   const isConnected = account.data?.state === "signedIn";
   const isChecking = account.isPending;
   const agents = catalog.status === "ready" ? catalog.agents : [];
   const selection = resolveSelection(agents, picked);
-  const request = isConnected ? buildAgentMessage(selection, draft) : null;
+  const request = isConnected ? buildAgentMessage(selection, draft, target) : null;
   const models = selection?.agent.models ?? [];
   const modes = selection?.agent.modes ?? [];
 
   function send() {
     if (!request) return;
+    // The turn can take minutes: the message leaves the box now, and comes back if it could not be sent.
+    setDraft("");
     sendMessage.mutate(request, {
-      onSuccess: () => {
-        setDraft("");
+      onError: () => {
+        setDraft(request.message);
       },
     });
   }
+
+  const placeholder = !isConnected
+    ? "Connect an agent to send messages"
+    : target === null
+      ? "Open a workspace to write to the agent"
+      : "Ask the agent to change something…";
 
   return (
     <Composer
       label="Message to the agent"
       submitLabel="Send to agent"
-      placeholder={isConnected ? "Ask the agent to change something…" : "Connect an agent to send messages"}
+      placeholder={placeholder}
       value={draft}
       onChange={(value) => {
         setDraft(value);
         sendMessage.reset();
       }}
       onSubmit={send}
-      canSubmit={request !== null}
-      isPending={sendMessage.isPending}
-      error={sendMessage.error?.message ?? null}
+      canSubmit={request !== null && !isRunning}
+      isPending={isRunning}
+      error={null}
       toolbar={
         isConnected ? (
           <>

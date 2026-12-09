@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Bot, TriangleAlert } from "lucide-react";
 import { createFileRoute, Outlet, useNavigate, useParams, useRouter } from "@tanstack/react-router";
-import { AgentInput, agentsQueryOptions, useAppendToAgentDraft } from "@/features/agent";
+import { AgentActivity, AgentInput, agentsQueryOptions, useAppendToAgentDraft } from "@/features/agent";
 import { FeedbackBar, useFeedbackPrompt } from "@/features/export";
 import { AppearanceMenu } from "@/features/preferences";
 import { useReviewPersistence } from "@/features/review";
@@ -144,7 +144,13 @@ function WorkbenchRoute() {
             onAddToMessage={appendToAgentDraft}
             addKeyShortcuts="Meta+Shift+E Control+Shift+E"
           />
+          <AgentActivity workspaceId={activeWorkspaceId} />
           <AgentInput
+            target={
+              activeWorkspaceId !== null && projectPath !== null
+                ? { workspaceId: activeWorkspaceId, projectPath }
+                : null
+            }
             onConnectAgent={() => {
               void navigate({ to: "/agents" });
             }}

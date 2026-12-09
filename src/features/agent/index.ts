@@ -5,3 +5,5 @@ export type { AgentCatalog } from "./model/selection";
 export { AgentInput } from "./ui/AgentInput";
 export { AgentPanel } from "./ui/AgentPanel";
 export { AgentsPage } from "./ui/AgentsPage";
+export { AgentActivity } from "./ui/AgentActivity";
+export type { AgentTarget } from "./model/selection";

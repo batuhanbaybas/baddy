@@ -61,8 +61,12 @@ describe("resolveSelection", () => {
 describe("buildAgentMessage", () => {
   const selection = { agent: codex, modelId: "default", modeId: "plan" };
 
+  const target = { workspaceId: "w1", projectPath: "/p" };
+
   it("trims the draft into a request", () => {
-    expect(buildAgentMessage(selection, "  Fix the test \n")).toEqual({
+    expect(buildAgentMessage(selection, "  Fix the test \n", target)).toEqual({
+      workspaceId: "w1",
+      projectPath: "/p",
       agentId: "codex",
       modelId: "default",
       modeId: "plan",
@@ -70,9 +74,10 @@ describe("buildAgentMessage", () => {
     });
   });
 
-  it("returns null for a blank draft or a missing selection", () => {
-    expect(buildAgentMessage(selection, "   ")).toBeNull();
-    expect(buildAgentMessage(null, "Fix it")).toBeNull();
+  it("returns null for a blank draft, a missing selection or no workspace", () => {
+    expect(buildAgentMessage(selection, "   ", target)).toBeNull();
+    expect(buildAgentMessage(null, "Fix it", target)).toBeNull();
+    expect(buildAgentMessage(selection, "Fix it", null)).toBeNull();
   });
 });
 

@@ -37,7 +37,7 @@ pub struct AgentProbe {
     pub can_load_session: bool,
 }
 
-fn agent_for(launch: &LaunchSpec) -> AcpAgent {
+pub fn agent_for(launch: &LaunchSpec) -> AcpAgent {
     AcpAgent::new(
         AcpAgentConfig::new(&launch.command)
             .args(launch.args.iter().cloned())

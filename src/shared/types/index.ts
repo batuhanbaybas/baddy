@@ -1,4 +1,18 @@
-export type { Agent, AgentMessage, AgentMode, AgentModel, ClaudeAccount, ClaudeSignInMethod } from "./agent";
+export type {
+  AgentEvent,
+  PermissionChoice,
+  PlanItem,
+  ToolKind,
+  ToolOutput,
+  ToolStatus,
+  TurnResult,
+  Agent,
+  AgentMessage,
+  AgentMode,
+  AgentModel,
+  ClaudeAccount,
+  ClaudeSignInMethod,
+} from "./agent";
 export type { BaseFile, ChangeStatus, FileChange, ProjectChanges } from "./changes";
 export type { AppError, AppErrorKind } from "./error";
 export type { DirectoryEntry, FileContent } from "./files";

@@ -1,4 +1,5 @@
 pub mod acp;
+pub mod agent_session;
 pub mod changes;
 pub mod claude_account;
 pub mod commands;
@@ -18,12 +19,18 @@ pub fn run() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .manage(projects::ProjectRegistry::default())
         .manage(commands::agent::SignInControl::default())
+        .manage(agent_session::AgentSessions::new(
+            commands::agent::claude_launch(),
+        ))
         .invoke_handler(tauri::generate_handler![
             commands::agent::list_agents,
             commands::agent::claude_account,
             commands::agent::claude_sign_in,
             commands::agent::cancel_claude_sign_in,
             commands::agent::claude_sign_out,
+            commands::agent::answer_agent_permission,
+            commands::agent::cancel_agent_turn,
+            commands::agent::reset_agent_conversation,
             commands::agent::send_agent_message,
             commands::clipboard::copy_to_clipboard,
             commands::persistence::load_app_state,
