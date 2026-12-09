@@ -19,6 +19,7 @@ Every feature must serve this loop. Do not add general-purpose IDE features (ter
 - **Rust calls (server state):** TanStack Query v5 — every read from Rust is a query, every action a mutation (`src/lib/tauri/`, rules in `.claude/rules/react-frontend.md` §5)
 - **Components & styling:** shadcn/ui with React Aria as the base library + Tailwind CSS v4 (`components.json`, tokens in `src/app/styles/global.css`), icons from `lucide-react`
 - **Editor & syntax highlighting:** CodeMirror 6 (`@codemirror/*`, `@codemirror/merge` for diffs, `@codemirror/lang-*` for languages)
+- **Agents:** Agent Client Protocol (ACP) over stdio, Rust crate `agent-client-protocol` (`process` feature)
 - **Package manager:** `yarn` (never npm/pnpm; `yarn.lock` is the single source of truth)
 
 ## Commands
@@ -57,7 +58,7 @@ src/
     workspace/         # projects (one codebase) and their workspaces (one task each; Conductor-style), file tree, changed files
     editor/            # CodeMirror setup, extensions, theme, language loading
     review/            # comments, threads, review state
-    agent/             # agent input (composer + agent/model pickers); agents come from Rust (commands/agent.rs)
+    agent/             # agent input (composer + agent/model pickers); the Agents page (`/agents`, opened from the left menu) signs the user into their own Claude account (commands/agent.rs, claude_account.rs); the agent runs over ACP (acp.rs)
     export/            # feedback output for the agent
     preferences/       # user preferences (appearance: accent color), persisted locally
     # every feature: ui/ model/ api/ lib/ index.ts (public API)

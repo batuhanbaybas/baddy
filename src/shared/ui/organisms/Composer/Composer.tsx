@@ -83,8 +83,9 @@ export function Composer({
           className="max-h-48 min-h-14 px-3 pt-3"
         />
         <InputGroupAddon align="block-end" className="gap-1 px-2">
-          {toolbar}
-          <div className="ml-auto flex items-center gap-2">
+          {/* The pickers wrap onto more lines in a narrow pane instead of pushing the send button out. */}
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">{toolbar}</div>
+          <div className="ml-auto flex shrink-0 items-center gap-2 self-end">
             <KbdGroup aria-hidden className="hidden @md:inline-flex">
               <Kbd>{primaryModifierLabel(navigator.userAgent)}</Kbd>
               <Kbd>↵</Kbd>

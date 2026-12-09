@@ -4,3 +4,4 @@ export { useAppendToAgentDraft } from "./model/draft";
 export type { AgentCatalog } from "./model/selection";
 export { AgentInput } from "./ui/AgentInput";
 export { AgentPanel } from "./ui/AgentPanel";
+export { AgentsPage } from "./ui/AgentsPage";

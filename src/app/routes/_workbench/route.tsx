@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { TriangleAlert } from "lucide-react";
+import { Bot, TriangleAlert } from "lucide-react";
 import { createFileRoute, Outlet, useNavigate, useParams, useRouter } from "@tanstack/react-router";
 import { AgentInput, agentsQueryOptions, useAppendToAgentDraft } from "@/features/agent";
 import { FeedbackBar, useFeedbackPrompt } from "@/features/export";
@@ -20,7 +20,7 @@ import {
 } from "@/features/workspace";
 import { shortcuts } from "@/app/shortcuts";
 import { useHotkey } from "@/shared/hooks";
-import { InlineNotice, NavMenu, ShortcutsMenu, SidebarLayout, WorkbenchLayout } from "@/shared/ui";
+import { InlineNotice, NavMenu, NavMenuItem, ShortcutsMenu, SidebarLayout, WorkbenchLayout } from "@/shared/ui";
 
 /**
  * Pathless layout route (no URL segment): the workbench stays mounted for every child route.
@@ -96,6 +96,13 @@ function WorkbenchRoute() {
             // App menu: the items are still to be decided; add them here as NavMenuItem rows.
             <NavMenu label="App menu">
               <AppearanceMenu />
+              <NavMenuItem
+                icon={<Bot aria-hidden />}
+                label="Agents"
+                onPress={() => {
+                  void navigate({ to: "/agents" });
+                }}
+              />
               <ShortcutsMenu shortcuts={Object.values(shortcuts)} />
             </NavMenu>
           }
@@ -137,7 +144,11 @@ function WorkbenchRoute() {
             onAddToMessage={appendToAgentDraft}
             addKeyShortcuts="Meta+Shift+E Control+Shift+E"
           />
-          <AgentInput />
+          <AgentInput
+            onConnectAgent={() => {
+              void navigate({ to: "/agents" });
+            }}
+          />
         </div>
       }
       secondarySidebar={

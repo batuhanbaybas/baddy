@@ -1,6 +1,9 @@
+pub mod acp;
 pub mod changes;
+pub mod claude_account;
 pub mod commands;
 pub mod error;
+pub mod executables;
 pub mod files;
 pub mod persistence;
 pub mod projects;
@@ -14,8 +17,13 @@ pub fn run() {
         // Used from Rust only (commands::clipboard); the webview gets no clipboard permission.
         .plugin(tauri_plugin_clipboard_manager::init())
         .manage(projects::ProjectRegistry::default())
+        .manage(commands::agent::SignInControl::default())
         .invoke_handler(tauri::generate_handler![
             commands::agent::list_agents,
+            commands::agent::claude_account,
+            commands::agent::claude_sign_in,
+            commands::agent::cancel_claude_sign_in,
+            commands::agent::claude_sign_out,
             commands::agent::send_agent_message,
             commands::clipboard::copy_to_clipboard,
             commands::persistence::load_app_state,

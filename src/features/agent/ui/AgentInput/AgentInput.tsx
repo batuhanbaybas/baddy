@@ -1,25 +1,37 @@
 import { useState } from "react";
-import { Bot, Cpu } from "lucide-react";
+import { Bot, Cpu, ListChecks, Plug } from "lucide-react";
 import { useAgentDraft } from "@/features/agent/model/draft";
 import { buildAgentMessage, resolveSelection, type AgentSelectionInput } from "@/features/agent/model/selection";
 import { useAgentCatalog } from "@/features/agent/model/useAgentCatalog";
+import { useClaudeAccount } from "@/features/agent/model/useClaudeAccount";
 import { useSendAgentMessage } from "@/features/agent/model/useSendAgentMessage";
-import { Composer, ToolbarSelect } from "@/shared/ui";
+import { Button, Composer, ToolbarSelect } from "@/shared/ui";
+
+export type AgentInputProps = {
+  /** Opens where the user connects an agent (the Agents page). */
+  onConnectAgent: () => void;
+};
 
 /**
- * The message box for instructions and feedback to the agent, with agent/model pickers.
+ * The message box for instructions and feedback to the agent, with agent / model / mode pickers.
+ * Until an agent is connected (the user signed in with their own account) the pickers are replaced by a
+ * "Connect an agent" button, so no agent name is shown for an agent that cannot be used.
  * Everything agent-specific (which agents exist, actually sending) lives in the Rust commands.
  */
-export function AgentInput() {
+export function AgentInput({ onConnectAgent }: AgentInputProps) {
   const catalog = useAgentCatalog();
+  const account = useClaudeAccount();
   const { draft, setDraft } = useAgentDraft();
   const [picked, setPicked] = useState<AgentSelectionInput>({});
   const sendMessage = useSendAgentMessage();
 
+  const isConnected = account.data?.state === "signedIn";
+  const isChecking = account.isPending;
   const agents = catalog.status === "ready" ? catalog.agents : [];
   const selection = resolveSelection(agents, picked);
-  const request = buildAgentMessage(selection, draft);
+  const request = isConnected ? buildAgentMessage(selection, draft) : null;
   const models = selection?.agent.models ?? [];
+  const modes = selection?.agent.modes ?? [];
 
   function send() {
     if (!request) return;
@@ -34,7 +46,7 @@ export function AgentInput() {
     <Composer
       label="Message to the agent"
       submitLabel="Send to agent"
-      placeholder="Ask the agent to change something…"
+      placeholder={isConnected ? "Ask the agent to change something…" : "Connect an agent to send messages"}
       value={draft}
       onChange={(value) => {
         setDraft(value);
@@ -45,36 +57,56 @@ export function AgentInput() {
       isPending={sendMessage.isPending}
       error={sendMessage.error?.message ?? null}
       toolbar={
-        <>
-          <ToolbarSelect
-            label="Agent"
-            icon={<Bot aria-hidden />}
-            options={agents.map((agent) => ({ id: agent.id, label: agent.name }))}
-            value={selection?.agent.id ?? null}
-            onChange={(agentId) => {
-              setPicked({ agentId });
-            }}
-            placeholder={
-              catalog.status === "error"
-                ? "Agents unavailable"
-                : catalog.status === "loading"
-                  ? "Loading agents…"
-                  : "No agents"
-            }
-            isDisabled={agents.length === 0}
-          />
-          {selection && models.length > 1 && (
+        isConnected ? (
+          <>
             <ToolbarSelect
-              label="Model"
-              icon={<Cpu aria-hidden />}
-              options={models.map((model) => ({ id: model.id, label: model.name }))}
-              value={selection.modelId}
-              onChange={(modelId) => {
-                setPicked({ agentId: selection.agent.id, modelId });
+              label="Agent"
+              icon={<Bot aria-hidden />}
+              options={agents.map((agent) => ({ id: agent.id, label: agent.name }))}
+              value={selection?.agent.id ?? null}
+              onChange={(agentId) => {
+                setPicked({ agentId });
               }}
+              placeholder={
+                catalog.status === "error"
+                  ? "Agents unavailable"
+                  : catalog.status === "loading"
+                    ? "Loading agents…"
+                    : "No agents"
+              }
+              isDisabled={agents.length === 0}
             />
-          )}
-        </>
+            {selection && models.length > 1 && (
+              <ToolbarSelect
+                label="Model"
+                icon={<Cpu aria-hidden />}
+                options={models.map((model) => ({ id: model.id, label: model.name }))}
+                value={selection.modelId}
+                onChange={(modelId) => {
+                  setPicked({ ...picked, agentId: selection.agent.id, modelId });
+                }}
+              />
+            )}
+            {selection && modes.length > 1 && (
+              <ToolbarSelect
+                label="Mode"
+                icon={<ListChecks aria-hidden />}
+                options={modes.map((mode) => ({ id: mode.id, label: mode.name }))}
+                value={selection.modeId}
+                onChange={(modeId) => {
+                  setPicked({ ...picked, agentId: selection.agent.id, modeId });
+                }}
+              />
+            )}
+          </>
+        ) : (
+          !isChecking && (
+            <Button variant="ghost" size="sm" onPress={onConnectAgent}>
+              <Plug aria-hidden />
+              Connect an agent
+            </Button>
+          )
+        )
       }
     />
   );

@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import type { Agent } from "@/shared/types";
 import { buildAgentMessage, catalogFromQuery, resolveSelection } from "./selection";
 
+const modes = [
+  { id: "default", name: "Ask before edits", description: "Asks first." },
+  { id: "plan", name: "Plan only", description: "Plans only." },
+];
 const claudeCode: Agent = {
+  modes,
   id: "claude-code",
   name: "Claude Code",
   models: [
@@ -10,12 +15,12 @@ const claudeCode: Agent = {
     { id: "opus", name: "Opus" },
   ],
 };
-const codex: Agent = { id: "codex", name: "Codex", models: [{ id: "default", name: "Default" }] };
+const codex: Agent = { modes, id: "codex", name: "Codex", models: [{ id: "default", name: "Default" }] };
 const agents = [claudeCode, codex];
 
 describe("resolveSelection", () => {
   it("defaults to the first agent and its first model", () => {
-    expect(resolveSelection(agents, {})).toEqual({ agent: claudeCode, modelId: "default" });
+    expect(resolveSelection(agents, {})).toEqual({ agent: claudeCode, modelId: "default", modeId: "default" });
   });
 
   it("keeps a valid agent and model", () => {
@@ -26,7 +31,13 @@ describe("resolveSelection", () => {
     expect(resolveSelection(agents, { agentId: "codex", modelId: "opus" })).toEqual({
       agent: codex,
       modelId: "default",
+      modeId: "default",
     });
+  });
+
+  it("keeps a valid mode and falls back to the default for an unknown one", () => {
+    expect(resolveSelection(agents, { modeId: "plan" })?.modeId).toBe("plan");
+    expect(resolveSelection(agents, { modeId: "bypass" })?.modeId).toBe("default");
   });
 
   it("falls back to the first agent when the agent is unknown", () => {
@@ -35,17 +46,26 @@ describe("resolveSelection", () => {
 
   it("returns null when there are no agents or the agent has no models", () => {
     expect(resolveSelection([], {})).toBeNull();
-    expect(resolveSelection([{ id: "x", name: "X", models: [] }], {})).toBeNull();
+    expect(
+      resolveSelection(
+        [
+          { id: "x", name: "X", models: [], modes },
+          { id: "y", name: "Y", models: [{ id: "default", name: "Default" }], modes: [] },
+        ],
+        {},
+      ),
+    ).toBeNull();
   });
 });
 
 describe("buildAgentMessage", () => {
-  const selection = { agent: codex, modelId: "default" };
+  const selection = { agent: codex, modelId: "default", modeId: "plan" };
 
   it("trims the draft into a request", () => {
     expect(buildAgentMessage(selection, "  Fix the test \n")).toEqual({
       agentId: "codex",
       modelId: "default",
+      modeId: "plan",
       message: "Fix the test",
     });
   });

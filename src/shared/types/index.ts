@@ -1,14 +1,6 @@
-export type { Agent, AgentMessage, AgentModel } from "./agent";
+export type { Agent, AgentMessage, AgentMode, AgentModel, ClaudeAccount, ClaudeSignInMethod } from "./agent";
 export type { BaseFile, ChangeStatus, FileChange, ProjectChanges } from "./changes";
 export type { AppError, AppErrorKind } from "./error";
 export type { DirectoryEntry, FileContent } from "./files";
 export type { LocalProject } from "./project";
-export type {
-  Anchor,
-  Comment,
-  CommentKind,
-  CommentStatus,
-  DiffSide,
-  ReviewFileV1,
-  ReviewSession,
-} from "./review";
+export type { Anchor, Comment, CommentKind, CommentStatus, DiffSide, ReviewFileV1, ReviewSession } from "./review";
