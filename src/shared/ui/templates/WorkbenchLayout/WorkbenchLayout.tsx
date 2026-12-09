@@ -35,9 +35,9 @@ export type WorkbenchLayoutProps = {
 const SIDEBAR_SIZE = spanToPercent(3);
 const SIDEBAR_MAX_SIZE = spanToPercent(5);
 const SIDEBAR_MIN_SIZE = "180px";
-// The left pane collapses to a rail of menu icons, wide enough for the macOS window buttons above it; the right
+// The left pane collapses to a rail of menu icons, wide enough for the three macOS window buttons (18px in, about 53px wide) with the same room on the right; the right
 // pane disappears entirely. The toggle buttons and shortcuts bring them back.
-const PRIMARY_COLLAPSED_SIZE = "76px";
+const PRIMARY_COLLAPSED_SIZE = "88px";
 const SECONDARY_COLLAPSED_SIZE = "0px";
 const MAIN_SIZE = spanToPercent(6);
 const MAIN_MIN_SIZE = spanToPercent(4);
@@ -58,7 +58,7 @@ export function WorkbenchLayout({
   mainTitle,
   primaryToggle,
   secondaryToggle,
-  layoutId = "workbench",
+  layoutId = "workbench-2",
 }: WorkbenchLayoutProps) {
   const { defaultLayout, onLayoutChanged } = useDefaultLayout({ id: layoutId });
 
