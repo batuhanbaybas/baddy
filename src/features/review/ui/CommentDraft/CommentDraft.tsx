@@ -8,7 +8,7 @@ export type CommentDraftProps = {
   onCancel: () => void;
 };
 
-/** The inline box for a new comment: type what the agent should change, then ⌘/Ctrl + Enter. */
+/** The inline box for a new comment: type what the agent should change, then Enter (Shift + Enter for a new line). */
 export function CommentDraft({ linesLabel, onSubmit, onCancel }: CommentDraftProps) {
   const [body, setBody] = useState("");
 

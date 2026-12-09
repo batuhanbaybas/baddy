@@ -10,6 +10,23 @@ export function primaryModifierLabel(userAgent: string): string {
 
 export type KeyEventLike = Pick<KeyboardEvent, "key" | "metaKey" | "ctrlKey" | "shiftKey" | "altKey">;
 
+export type MessageBoxKeyAction = "submit" | "cancel" | "none";
+
+/**
+ * What a key press in a chat-style message box does: Enter sends, Shift + Enter inserts a new line
+ * (left to the text field), Escape cancels when the box can be cancelled. Enter while an input method
+ * is composing (e.g. confirming a Japanese or Chinese candidate) belongs to the input method, not to us.
+ */
+export function messageBoxKeyAction(
+  event: KeyEventLike & { isComposing: boolean },
+  canCancel: boolean,
+): MessageBoxKeyAction {
+  if (event.isComposing) return "none";
+  if (event.key === "Escape") return canCancel ? "cancel" : "none";
+  if (event.key === "Enter" && !event.shiftKey) return "submit";
+  return "none";
+}
+
 /**
  * Whether a key event matches a shortcut in CodeMirror key notation (as used in src/app/shortcuts.ts),
  * e.g. `"Mod-Shift-n"`. `Mod` is ⌘ on Apple platforms and Ctrl elsewhere; modifiers must match exactly.

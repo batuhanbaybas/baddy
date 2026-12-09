@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { matchesShortcut, primaryModifierLabel, shortcutKeys } from "./keyboard";
+import {
+  matchesShortcut,
+  messageBoxKeyAction,
+  primaryModifierLabel,
+  shortcutKeys,
+  type KeyEventLike,
+} from "./keyboard";
 
 describe("primaryModifierLabel", () => {
   it("uses ⌘ on macOS", () => {
@@ -56,5 +62,43 @@ describe("shortcutKeys", () => {
 
   it("shows Enter as an arrow", () => {
     expect(shortcutKeys("Mod-Enter", true)).toEqual(["⌘", "↵"]);
+  });
+});
+
+describe("messageBoxKeyAction", () => {
+  const key = (k: string, extra: Partial<KeyEventLike & { isComposing: boolean }> = {}) => ({
+    key: k,
+    metaKey: false,
+    ctrlKey: false,
+    shiftKey: false,
+    altKey: false,
+    isComposing: false,
+    ...extra,
+  });
+
+  it("sends on Enter", () => {
+    expect(messageBoxKeyAction(key("Enter"), false)).toBe("submit");
+  });
+
+  it("still sends on ⌘/Ctrl + Enter", () => {
+    expect(messageBoxKeyAction(key("Enter", { metaKey: true }), false)).toBe("submit");
+    expect(messageBoxKeyAction(key("Enter", { ctrlKey: true }), false)).toBe("submit");
+  });
+
+  it("leaves Shift + Enter to the text field for a new line", () => {
+    expect(messageBoxKeyAction(key("Enter", { shiftKey: true }), false)).toBe("none");
+  });
+
+  it("ignores Enter while an input method is composing", () => {
+    expect(messageBoxKeyAction(key("Enter", { isComposing: true }), true)).toBe("none");
+  });
+
+  it("cancels on Escape only when the box can be cancelled", () => {
+    expect(messageBoxKeyAction(key("Escape"), true)).toBe("cancel");
+    expect(messageBoxKeyAction(key("Escape"), false)).toBe("none");
+  });
+
+  it("does nothing for other keys", () => {
+    expect(messageBoxKeyAction(key("a"), true)).toBe("none");
   });
 });

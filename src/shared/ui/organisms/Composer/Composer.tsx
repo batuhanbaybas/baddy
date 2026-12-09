@@ -1,6 +1,6 @@
 import type { KeyboardEvent, ReactNode } from "react";
 import { ArrowUp, LoaderCircle } from "lucide-react";
-import { primaryModifierLabel } from "@/shared/lib";
+import { messageBoxKeyAction } from "@/shared/lib";
 import {
   InputGroup,
   InputGroupAddon,
@@ -13,7 +13,7 @@ import {
 export type ComposerProps = {
   value: string;
   onChange: (value: string) => void;
-  /** Called on the send button or ⌘/Ctrl + Enter, only while `canSubmit` and not pending. */
+  /** Called on the send button or Enter (Shift + Enter is a new line), only while `canSubmit` and not pending. */
   onSubmit: () => void;
   canSubmit: boolean;
   isPending?: boolean;
@@ -50,15 +50,21 @@ export function Composer({
   const isSubmittable = canSubmit && !isPending;
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === "Escape" && onCancel) {
-      event.preventDefault();
-      onCancel();
-      return;
-    }
-    if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-      event.preventDefault();
-      if (isSubmittable) onSubmit();
-    }
+    const action = messageBoxKeyAction(
+      {
+        key: event.key,
+        metaKey: event.metaKey,
+        ctrlKey: event.ctrlKey,
+        shiftKey: event.shiftKey,
+        altKey: event.altKey,
+        isComposing: event.nativeEvent.isComposing,
+      },
+      onCancel !== undefined,
+    );
+    if (action === "none") return;
+    event.preventDefault();
+    if (action === "cancel") onCancel?.();
+    else if (isSubmittable) onSubmit();
   }
 
   return (
@@ -87,7 +93,6 @@ export function Composer({
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">{toolbar}</div>
           <div className="ml-auto flex shrink-0 items-center gap-2 self-end">
             <KbdGroup aria-hidden className="hidden @md:inline-flex">
-              <Kbd>{primaryModifierLabel(navigator.userAgent)}</Kbd>
               <Kbd>↵</Kbd>
             </KbdGroup>
             <InputGroupButton
