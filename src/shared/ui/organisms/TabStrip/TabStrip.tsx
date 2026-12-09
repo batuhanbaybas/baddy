@@ -1,0 +1,106 @@
+import { useEffect, useRef } from "react";
+import { X } from "lucide-react";
+import { cn } from "@/shared/lib";
+import { Button } from "@/shared/ui/primitives";
+
+export type TabStripItem = {
+  id: string;
+  label: string;
+  /** Full description shown as a tooltip (e.g. the whole file path). */
+  title?: string;
+};
+
+export type TabStripProps = {
+  /** Accessible name of the tab list, e.g. "Open files". */
+  label: string;
+  items: readonly TabStripItem[];
+  /** The selected item, or `null` when the shown content belongs to none of them. */
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  onClose: (id: string) => void;
+  className?: string;
+};
+
+/**
+ * A scrollable row of closable tabs, like the editor tabs of VS Code. It only picks; the content of the
+ * selected tab is rendered by the host. ← → move between tabs, Delete closes the focused one, and a
+ * middle click closes a tab.
+ */
+export function TabStrip({ label, items, selectedId, onSelect, onClose, className }: TabStripProps) {
+  const listRef = useRef<HTMLDivElement>(null);
+
+  // Keep the selected tab visible when many are open.
+  useEffect(() => {
+    listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [selectedId]);
+
+  function onKeyDown(event: { key: string; preventDefault: () => void }, index: number) {
+    const target = (offset: number) => items[(index + offset + items.length) % items.length];
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+      const next = target(event.key === "ArrowRight" ? 1 : -1);
+      if (next) onSelect(next.id);
+      event.preventDefault();
+    } else if (event.key === "Delete") {
+      const item = items[index];
+      if (item) onClose(item.id);
+      event.preventDefault();
+    }
+  }
+
+  return (
+    <div
+      ref={listRef}
+      role="tablist"
+      aria-label={label}
+      className={cn("flex h-10 shrink-0 items-stretch overflow-x-auto border-b bg-muted/40", className)}
+    >
+      {items.map((item, index) => {
+        const selected = item.id === selectedId;
+        return (
+          <div
+            key={item.id}
+            title={item.title}
+            onAuxClick={(event) => {
+              if (event.button === 1) onClose(item.id);
+            }}
+            className={cn(
+              "group/tab flex shrink-0 items-center border-r text-xs",
+              selected ? "bg-background text-foreground" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              // Only the selected tab is in the tab order; arrows move between tabs.
+              tabIndex={selected || selectedId === null ? 0 : -1}
+              onClick={() => {
+                onSelect(item.id);
+              }}
+              onKeyDown={(event) => {
+                onKeyDown(event, index);
+              }}
+              className="h-full max-w-48 px-3 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset"
+            >
+              <span className="block truncate">{item.label}</span>
+            </button>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label={`Close ${item.title ?? item.label}`}
+              onPress={() => {
+                onClose(item.id);
+              }}
+              className={cn(
+                "mr-1",
+                selected ? "opacity-100" : "opacity-0 group-hover/tab:opacity-100 focus-visible:opacity-100",
+              )}
+            >
+              <X aria-hidden />
+            </Button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

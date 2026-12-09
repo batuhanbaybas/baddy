@@ -1,9 +1,18 @@
 import { useEffect } from "react";
-import { createFileRoute, Outlet, useNavigate, useParams } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate, useParams, useRouter } from "@tanstack/react-router";
 import { AgentInput, loadAgentCatalog, useAppendToAgentDraft } from "@/features/agent";
 import { FeedbackBar, useFeedbackPrompt } from "@/features/export";
 import { AppearanceMenu } from "@/features/preferences";
-import { useActiveWorkspaceId, useOpenNewWorkspace, WorkspaceSidebar, WorkspacesPanel } from "@/features/workspace";
+import {
+  closeFile,
+  OpenFileTabs,
+  useActiveWorkspaceId,
+  useCloseFile,
+  useOpenFiles,
+  useOpenNewWorkspace,
+  WorkspaceSidebar,
+  WorkspacesPanel,
+} from "@/features/workspace";
 import { shortcuts } from "@/app/shortcuts";
 import { useHotkey } from "@/shared/hooks";
 import { NavMenu, SidebarLayout, WorkbenchLayout } from "@/shared/ui";
@@ -35,6 +44,32 @@ function WorkbenchRoute() {
   });
   const { workspaceId: fileWorkspaceId, _splat: currentFilePath = null } = useParams({ strict: false });
 
+  const router = useRouter();
+  const closeTab = useCloseFile();
+  const openPath = fileWorkspaceId === activeWorkspaceId ? currentFilePath : null;
+  const openFiles = useOpenFiles(activeWorkspaceId, openPath);
+
+  function openFileRoute(workspaceId: string, path: string) {
+    return navigate({ to: "/w/$workspaceId/files/$", params: { workspaceId, _splat: path } });
+  }
+
+  async function closeTabOf(path: string) {
+    if (activeWorkspaceId === null) return;
+    if (path !== openPath) {
+      closeTab(activeWorkspaceId, path);
+      return;
+    }
+    // Closing the shown file first moves to its neighbour (or the agent panel). That can be held back
+    // by the unsaved-changes prompt, so the tab only goes away once the route really left the file.
+    const { next } = closeFile(openFiles, path);
+    const stayedPut = router.buildLocation({
+      to: "/w/$workspaceId/files/$",
+      params: { workspaceId: activeWorkspaceId, _splat: path },
+    }).pathname;
+    await (next === null ? navigate({ to: "/" }) : openFileRoute(activeWorkspaceId, next));
+    if (router.state.location.pathname !== stayedPut) closeTab(activeWorkspaceId, path);
+  }
+
   // An open file belongs to one workspace: switching or deleting that workspace closes it.
   useEffect(() => {
     if (fileWorkspaceId !== undefined && fileWorkspaceId !== activeWorkspaceId) void navigate({ to: "/" });
@@ -54,7 +89,25 @@ function WorkbenchRoute() {
           <WorkspacesPanel />
         </SidebarLayout>
       }
-      main={<Outlet />}
+      main={
+        <div className="flex h-full min-h-0 flex-col">
+          {openFiles.length > 0 && (
+            <OpenFileTabs
+              paths={openFiles}
+              currentPath={openPath}
+              onSelect={(path) => {
+                if (activeWorkspaceId !== null) void openFileRoute(activeWorkspaceId, path);
+              }}
+              onClose={(path) => {
+                void closeTabOf(path);
+              }}
+            />
+          )}
+          <div className="min-h-0 flex-1">
+            <Outlet />
+          </div>
+        </div>
+      }
       mainFooter={
         <div className="flex flex-col gap-2">
           <FeedbackBar
@@ -70,7 +123,7 @@ function WorkbenchRoute() {
           currentFilePath={fileWorkspaceId === activeWorkspaceId ? currentFilePath : null}
           onOpenFile={(path) => {
             if (activeWorkspaceId === null) return;
-            void navigate({ to: "/w/$workspaceId/files/$", params: { workspaceId: activeWorkspaceId, _splat: path } });
+            void openFileRoute(activeWorkspaceId, path);
           }}
         />
       }
