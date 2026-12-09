@@ -23,6 +23,7 @@ export function PageLayout({ title, description, backLabel, onBack, children }: 
   return (
     <div className="flex h-dvh min-h-0 flex-col bg-background text-foreground">
       <TitleBar
+        leadingInset
         start={
           <Button variant="ghost" size="sm" className="text-muted-foreground" onPress={onBack}>
             <ArrowLeft aria-hidden />

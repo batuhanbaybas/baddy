@@ -34,7 +34,6 @@ import {
   PaneToggleButton,
   ShortcutsMenu,
   SidebarLayout,
-  TitleBar,
   useWorkbenchPanes,
   WorkbenchLayout,
 } from "@/shared/ui";
@@ -120,30 +119,26 @@ function WorkbenchRoute() {
   return (
     <WorkbenchLayout
       panes={panes}
-      titleBar={
-        <TitleBar
-          start={
-            <PaneToggleButton
-              side="left"
-              name="workspaces"
-              isOpen={!panes.collapsed.primary}
-              keyShortcuts={PANE_KEY_SHORTCUTS.primary}
-              onToggle={() => {
-                panes.toggle("primary");
-              }}
-            />
-          }
-          end={
-            <PaneToggleButton
-              side="right"
-              name="changed files"
-              isOpen={!panes.collapsed.secondary}
-              keyShortcuts={PANE_KEY_SHORTCUTS.secondary}
-              onToggle={() => {
-                panes.toggle("secondary");
-              }}
-            />
-          }
+      primaryToggle={
+        <PaneToggleButton
+          side="left"
+          name="workspaces"
+          isOpen={!panes.collapsed.primary}
+          keyShortcuts={PANE_KEY_SHORTCUTS.primary}
+          onToggle={() => {
+            panes.toggle("primary");
+          }}
+        />
+      }
+      secondaryToggle={
+        <PaneToggleButton
+          side="right"
+          name="changed files"
+          isOpen={!panes.collapsed.secondary}
+          keyShortcuts={PANE_KEY_SHORTCUTS.secondary}
+          onToggle={() => {
+            panes.toggle("secondary");
+          }}
         />
       }
       primarySidebarName="workspaces"
