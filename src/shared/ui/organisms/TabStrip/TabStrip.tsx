@@ -30,9 +30,17 @@ export type TabStripProps = {
 export function TabStrip({ label, items, selectedId, onSelect, onClose, className }: TabStripProps) {
   const listRef = useRef<HTMLDivElement>(null);
 
-  // Keep the selected tab visible when many are open.
+  // Keep the selected tab visible when many are open. Only this row moves (`scrollIntoView` would also
+  // scroll every ancestor and shift the whole app).
   useEffect(() => {
-    listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const list = listRef.current;
+    const tab = list?.querySelector('[aria-selected="true"]')?.parentElement;
+    if (!list || !tab) return;
+    const left = tab.offsetLeft - list.offsetLeft;
+    if (left < list.scrollLeft) list.scrollLeft = left;
+    else if (left + tab.offsetWidth > list.scrollLeft + list.clientWidth) {
+      list.scrollLeft = left + tab.offsetWidth - list.clientWidth;
+    }
   }, [selectedId]);
 
   function onKeyDown(event: { key: string; preventDefault: () => void }, index: number) {

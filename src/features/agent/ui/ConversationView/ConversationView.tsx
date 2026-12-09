@@ -62,19 +62,21 @@ function Entry({ entry }: { entry: ConversationEntry }) {
 
 /** The conversation with the agent: what the user asked, what the agent said and did, in order. */
 export function ConversationView({ conversation }: { conversation: Conversation }) {
-  const end = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  // Follow the newest entry by moving only this list: `scrollIntoView` would also scroll every ancestor,
+  // which shifts the whole app out of place.
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
+    const list = scroller.current;
+    if (list) list.scrollTop = list.scrollHeight;
   }, [conversation.entries]);
 
   return (
-    <div className="h-full min-h-0 overflow-auto">
+    <div ref={scroller} className="h-full min-h-0 overflow-auto">
       <ul aria-label="Conversation" className="flex flex-col gap-3 p-4">
         {conversation.entries.map((entry) => (
           <Entry key={entry.id} entry={entry} />
         ))}
       </ul>
-      <div ref={end} />
     </div>
   );
 }

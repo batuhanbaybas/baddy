@@ -355,4 +355,15 @@
   #root {
     @apply h-full;
   }
+  /*
+   * The app is a fixed workbench: the window itself never scrolls, only the content inside its panes does.
+   * `clip` (unlike `hidden`) also refuses scrolling by code, e.g. a focused or revealed element.
+   */
+  html {
+    overflow: hidden;
+  }
+  body,
+  #root {
+    overflow: clip;
+  }
 }
