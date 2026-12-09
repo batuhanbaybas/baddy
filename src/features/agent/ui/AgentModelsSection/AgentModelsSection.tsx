@@ -32,6 +32,7 @@ export function AgentModelsSection({ agent }: { agent: Agent }) {
           options={models.map((model) => ({ id: model.id, label: modelLabel(model) }))}
           value={selectedIds}
           onChange={select}
+          minSelected={1}
         />
       ) : (
         <p className="text-sm text-muted-foreground">Sign in to see the models your account can use.</p>
