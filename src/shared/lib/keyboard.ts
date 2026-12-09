@@ -29,3 +29,24 @@ export function matchesShortcut(shortcut: string, event: KeyEventLike, isApple: 
     event.altKey === modifiers.has("alt")
   );
 }
+
+const APPLE_MODIFIERS: Readonly<Record<string, string>> = { mod: "⌘", meta: "⌘", ctrl: "⌃", shift: "⇧", alt: "⌥" };
+const OTHER_MODIFIERS: Readonly<Record<string, string>> = {
+  mod: "Ctrl",
+  meta: "Win",
+  ctrl: "Ctrl",
+  shift: "Shift",
+  alt: "Alt",
+};
+
+/**
+ * The keys to show for a shortcut in CodeMirror notation, one entry per key cap: `"Mod-Shift-n"` is
+ * `["⌘", "⇧", "N"]` on Apple platforms and `["Ctrl", "Shift", "N"]` elsewhere.
+ */
+export function shortcutKeys(shortcut: string, isApple: boolean): string[] {
+  const parts = shortcut.split("-");
+  const key = parts.pop() ?? "";
+  const modifiers = isApple ? APPLE_MODIFIERS : OTHER_MODIFIERS;
+  const keyLabel = key === "Enter" ? "↵" : key.length === 1 ? key.toUpperCase() : key;
+  return [...parts.map((part) => modifiers[part.toLowerCase()] ?? part), keyLabel];
+}

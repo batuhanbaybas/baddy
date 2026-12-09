@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchesShortcut, primaryModifierLabel } from "./keyboard";
+import { matchesShortcut, primaryModifierLabel, shortcutKeys } from "./keyboard";
 
 describe("primaryModifierLabel", () => {
   it("uses ⌘ on macOS", () => {
@@ -13,7 +13,10 @@ describe("primaryModifierLabel", () => {
 });
 
 describe("matchesShortcut", () => {
-  const press = (key: string, modifiers: Partial<Record<"metaKey" | "ctrlKey" | "shiftKey" | "altKey", boolean>> = {}) => ({
+  const press = (
+    key: string,
+    modifiers: Partial<Record<"metaKey" | "ctrlKey" | "shiftKey" | "altKey", boolean>> = {},
+  ) => ({
     key,
     metaKey: false,
     ctrlKey: false,
@@ -37,5 +40,21 @@ describe("matchesShortcut", () => {
   it("compares keys case-insensitively and rejects other keys", () => {
     expect(matchesShortcut("Mod-n", press("N", { metaKey: true }), true)).toBe(true);
     expect(matchesShortcut("Mod-n", press("m", { metaKey: true }), true)).toBe(false);
+  });
+});
+
+describe("shortcutKeys", () => {
+  it("shows symbols on Apple platforms", () => {
+    expect(shortcutKeys("Mod-Shift-n", true)).toEqual(["⌘", "⇧", "N"]);
+    expect(shortcutKeys("Shift-Alt-F5", true)).toEqual(["⇧", "⌥", "F5"]);
+  });
+
+  it("shows words elsewhere", () => {
+    expect(shortcutKeys("Mod-Shift-n", false)).toEqual(["Ctrl", "Shift", "N"]);
+    expect(shortcutKeys("Alt-F5", false)).toEqual(["Alt", "F5"]);
+  });
+
+  it("shows Enter as an arrow", () => {
+    expect(shortcutKeys("Mod-Enter", true)).toEqual(["⌘", "↵"]);
   });
 });

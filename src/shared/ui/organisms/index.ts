@@ -4,6 +4,7 @@ export * from "./FileTree";
 export * from "./NavMenu";
 export * from "./Panel";
 export * from "./SelectableList";
+export * from "./ShortcutsMenu";
 export * from "./SidebarGroup";
 export * from "./TabStrip";
 export * from "./TabbedPanel";

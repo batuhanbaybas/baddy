@@ -20,7 +20,7 @@ import {
 } from "@/features/workspace";
 import { shortcuts } from "@/app/shortcuts";
 import { useHotkey } from "@/shared/hooks";
-import { InlineNotice, NavMenu, SidebarLayout, WorkbenchLayout } from "@/shared/ui";
+import { InlineNotice, NavMenu, ShortcutsMenu, SidebarLayout, WorkbenchLayout } from "@/shared/ui";
 
 /**
  * Pathless layout route (no URL segment): the workbench stays mounted for every child route.
@@ -96,6 +96,7 @@ function WorkbenchRoute() {
             // App menu: the items are still to be decided; add them here as NavMenuItem rows.
             <NavMenu label="App menu">
               <AppearanceMenu />
+              <ShortcutsMenu shortcuts={Object.values(shortcuts)} />
             </NavMenu>
           }
         >
