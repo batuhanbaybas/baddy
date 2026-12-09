@@ -344,6 +344,33 @@
   }
   body {
     @apply bg-background text-foreground;
+    /*
+     * Feel like a native app, not a web page: interface text is not selectable, the pointer stays an arrow,
+     * the window does not rubber-band and type is smoothed like the system's.
+     */
+    cursor: default;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+  /* What people copy from stays selectable: fields, the code editor and diffs, the agent's conversation. */
+  input,
+  textarea,
+  [contenteditable="true"],
+  .cm-editor,
+  [data-selectable] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  input,
+  textarea,
+  [contenteditable="true"] {
+    cursor: text;
+  }
+  a,
+  img {
+    -webkit-user-drag: none;
   }
   html {
     @apply font-sans;

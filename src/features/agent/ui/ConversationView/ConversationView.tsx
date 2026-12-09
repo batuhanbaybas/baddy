@@ -83,7 +83,7 @@ export function ConversationView({ conversation }: { conversation: Conversation 
 
   return (
     <div ref={scroller} className="h-full min-h-0 overflow-auto">
-      <ul aria-label="Conversation" className="flex flex-col gap-3 p-4">
+      <ul aria-label="Conversation" data-selectable className="flex flex-col gap-3 p-4">
         {conversation.entries.map((entry) => (
           <Entry key={entry.id} entry={entry} onOpenLink={openLink} />
         ))}
