@@ -1,4 +1,4 @@
-import type { BaseState } from "@/features/review/model/useFileContent";
+import type { BaseState } from "@/features/review/lib/fileContentState";
 
 export type DiffBase = {
   /** Text to compare the file with, or `null` when no diff can be shown. */

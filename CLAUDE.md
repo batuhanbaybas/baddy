@@ -16,6 +16,7 @@ Every feature must serve this loop. Do not add general-purpose IDE features (ter
 - **Shell:** Tauri 2 (Rust, `src-tauri/`)
 - **UI:** React 19 + TypeScript (strict) + Vite (`src/`)
 - **Routing:** TanStack Router, file-based (`src/app/routes/`, generated `src/app/routeTree.gen.ts`), hash history
+- **Rust calls (server state):** TanStack Query v5 — every read from Rust is a query, every action a mutation (`src/lib/tauri/`, rules in `.claude/rules/react-frontend.md` §5)
 - **Components & styling:** shadcn/ui with React Aria as the base library + Tailwind CSS v4 (`components.json`, tokens in `src/app/styles/global.css`), icons from `lucide-react`
 - **Editor & syntax highlighting:** CodeMirror 6 (`@codemirror/*`, `@codemirror/merge` for diffs, `@codemirror/lang-*` for languages)
 - **Package manager:** `yarn` (never npm/pnpm; `yarn.lock` is the single source of truth)

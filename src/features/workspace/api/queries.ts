@@ -1,0 +1,24 @@
+import { queryOptions } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/tauri";
+import { listProjectChanges, listProjectDirectory } from "@/features/workspace/api/projects";
+
+/** How often the changed-files list is re-read while the window is visible: the agent may be changing files. */
+export const CHANGES_POLL_MS = 4000;
+
+/** What differs from the project's last commit. Polled, and re-read when the window regains focus. */
+export function projectChangesQueryOptions(projectPath: string) {
+  return queryOptions({
+    queryKey: queryKeys.projectChanges(projectPath),
+    queryFn: () => listProjectChanges(projectPath),
+    // Not while the window is hidden (the default for `refetchIntervalInBackground`).
+    refetchInterval: CHANGES_POLL_MS,
+  });
+}
+
+/** The direct children of one folder of a project (`""` is the root). */
+export function directoryQueryOptions(projectPath: string, relativeDir: string) {
+  return queryOptions({
+    queryKey: queryKeys.directory(projectPath, relativeDir),
+    queryFn: () => listProjectDirectory(projectPath, relativeDir),
+  });
+}

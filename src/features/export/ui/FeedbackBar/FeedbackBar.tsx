@@ -1,6 +1,6 @@
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { Check, ClipboardCopy, MessageSquareText, TextQuote } from "lucide-react";
-import { toAppError } from "@/lib/tauri";
 import { copyText } from "@/features/export/api/clipboard";
 import { useFeedbackPrompt } from "@/features/export/model/useFeedbackPrompt";
 import { Button } from "@/shared/ui";
@@ -13,28 +13,23 @@ export type FeedbackBarProps = {
   addKeyShortcuts: string;
 };
 
-/** "copied" remembers which prompt was copied, so new comments make the button say "Copy" again. */
-type CopyState = { status: "idle" } | { status: "copied"; prompt: string } | { status: "error"; message: string };
-
 /**
  * Above the agent input while there are review comments: hands them to the agent as one markdown
  * prompt, either into the message box or onto the clipboard (to paste into Claude Code, Cursor...).
  */
 export function FeedbackBar({ workspaceId, onAddToMessage, addKeyShortcuts }: FeedbackBarProps) {
   const { count, prompt } = useFeedbackPrompt(workspaceId);
-  const [copyState, setCopyState] = useState<CopyState>({ status: "idle" });
+  // Remembers which prompt was copied, so new comments make the button say "Copy" again.
+  const [copiedPrompt, setCopiedPrompt] = useState<string | null>(null);
+  const copy = useMutation({
+    mutationFn: copyText,
+    onSuccess: (_, text) => {
+      setCopiedPrompt(text);
+    },
+  });
 
   if (count === 0) return null;
-  const isCopied = copyState.status === "copied" && copyState.prompt === prompt;
-
-  async function copy() {
-    try {
-      await copyText(prompt);
-      setCopyState({ status: "copied", prompt });
-    } catch (error) {
-      setCopyState({ status: "error", message: toAppError(error).message });
-    }
-  }
+  const isCopied = copy.isSuccess && copiedPrompt === prompt;
 
   return (
     <section
@@ -47,13 +42,19 @@ export function FeedbackBar({ workspaceId, onAddToMessage, addKeyShortcuts }: Fe
           {count === 1 ? "1 comment for the agent" : `${String(count)} comments for the agent`}
         </span>
       </span>
-      {copyState.status === "error" && (
+      {copy.isError && (
         <span role="alert" className="text-xs text-destructive">
-          Could not copy: {copyState.message}
+          Could not copy: {copy.error.message}
         </span>
       )}
       <span className="flex items-center gap-1.5">
-        <Button variant="ghost" size="sm" onPress={() => void copy()}>
+        <Button
+          variant="ghost"
+          size="sm"
+          onPress={() => {
+            copy.mutate(prompt);
+          }}
+        >
           {isCopied ? <Check aria-hidden /> : <ClipboardCopy aria-hidden />}
           {isCopied ? "Copied" : "Copy"}
         </Button>

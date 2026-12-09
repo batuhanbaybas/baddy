@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { FileMinus, FileQuestion, FileWarning, LoaderCircle } from "lucide-react";
+import { queryKeys } from "@/lib/tauri";
 import { diffBaseFor } from "@/features/review/lib/diffBase";
 import { formatBytes } from "@/features/review/lib/formatBytes";
 import { useFileContent } from "@/features/review/model/useFileContent";
@@ -26,11 +28,15 @@ export type FileReviewPanelProps = {
 export function FileReviewPanel(props: FileReviewPanelProps) {
   // Bumped to read the file from disk again (e.g. after it changed underneath an edit).
   const [reloads, setReloads] = useState(0);
+  const queryClient = useQueryClient();
   return (
     <FileBody
       key={`${props.projectPath}\u0000${props.filePath}\u0000${String(reloads)}`}
       {...props}
       onReload={() => {
+        // Forget what was read, so the remount below reads the file from disk again.
+        queryClient.removeQueries({ queryKey: queryKeys.file(props.projectPath, props.filePath) });
+        queryClient.removeQueries({ queryKey: queryKeys.baseFile(props.projectPath, props.filePath) });
         setReloads((count) => count + 1);
       }}
     />

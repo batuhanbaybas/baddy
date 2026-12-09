@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
-import { createRootRoute, Outlet } from "@tanstack/react-router";
+import type { QueryClient } from "@tanstack/react-query";
+import { createRootRouteWithContext, Outlet } from "@tanstack/react-router";
 import { useAccentColor } from "@/features/preferences";
 import { Theme } from "@/shared/ui";
 
@@ -12,7 +13,15 @@ const RouterDevtools = import.meta.env.DEV
     )
   : () => null;
 
-export const Route = createRootRoute({
+const QueryDevtools = import.meta.env.DEV
+  ? lazy(() =>
+      import("@tanstack/react-query-devtools").then((module) => ({
+        default: module.ReactQueryDevtools,
+      })),
+    )
+  : () => null;
+
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   component: RootLayout,
 });
 
@@ -24,6 +33,7 @@ function RootLayout() {
       <Outlet />
       <Suspense>
         <RouterDevtools position="bottom-right" />
+        <QueryDevtools buttonPosition="bottom-left" />
       </Suspense>
     </Theme>
   );

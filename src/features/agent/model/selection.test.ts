@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Agent } from "@/shared/types";
-import { buildAgentMessage, resolveSelection } from "./selection";
+import { buildAgentMessage, catalogFromQuery, resolveSelection } from "./selection";
 
 const claudeCode: Agent = {
   id: "claude-code",
@@ -53,5 +53,23 @@ describe("buildAgentMessage", () => {
   it("returns null for a blank draft or a missing selection", () => {
     expect(buildAgentMessage(selection, "   ")).toBeNull();
     expect(buildAgentMessage(null, "Fix it")).toBeNull();
+  });
+});
+
+describe("catalogFromQuery", () => {
+  it("is loading until the list arrived", () => {
+    expect(catalogFromQuery({ status: "pending" })).toEqual({ status: "loading" });
+  });
+
+  it("is ready with the agents", () => {
+    expect(catalogFromQuery({ status: "success", data: [claudeCode] })).toEqual({
+      status: "ready",
+      agents: [claudeCode],
+    });
+  });
+
+  it("carries the error", () => {
+    const error = { kind: "unknown" as const, message: "no backend" };
+    expect(catalogFromQuery({ status: "error", error })).toEqual({ status: "error", error });
   });
 });

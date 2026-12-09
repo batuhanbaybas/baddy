@@ -51,7 +51,7 @@ paths:
 - `changes.rs` (git2, read-only) compares `HEAD` with the working tree including the index and untracked, non-ignored files (`diff_tree_to_workdir_with_index`, renames detected). `list_project_changes(projectPath)` returns `ProjectChanges { isGitRepo, files: FileChange[] }` with per-file `status` (added / modified / deleted / renamed + `oldPath`) and line counts; a non-repo folder is `isGitRepo: false`, a repo without commits treats every file as added.
 - `read_base_file(projectPath, relativePath)` returns the `HEAD` version as `BaseFile` (`none` outside git, `text` — empty when the file is not in `HEAD` —, `binary`, `tooLarge`).
 - `resolve_inside` reports a missing file as `notFound`, so the UI can say "This file was deleted".
-- The frontend polls `list_project_changes` (workspace `model/useProjectChanges.ts`: every 4 s while the window is visible, and on focus); there is no file watcher yet.
+- The frontend polls `list_project_changes` through a TanStack Query (workspace `api/queries.ts`: `refetchInterval` 4 s while the window is visible, and on focus; saving a file invalidates it); there is no file watcher yet.
 
 ## Persistence
 - `persistence.rs` (pure file logic, tested with `tempfile`) + `commands/persistence.rs`. Two versioned (`"version": 1`) JSON files, both written atomically (temp file in the same folder + rename):

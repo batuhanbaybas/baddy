@@ -1,30 +1,20 @@
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { Bot, Cpu } from "lucide-react";
-import { sendAgentMessage } from "@/features/agent/api/agents";
 import { useAgentDraft } from "@/features/agent/model/draft";
-import {
-  buildAgentMessage,
-  resolveSelection,
-  type AgentCatalog,
-  type AgentSelectionInput,
-} from "@/features/agent/model/selection";
-import { toAppError } from "@/lib/tauri";
+import { buildAgentMessage, resolveSelection, type AgentSelectionInput } from "@/features/agent/model/selection";
+import { useAgentCatalog } from "@/features/agent/model/useAgentCatalog";
+import { useSendAgentMessage } from "@/features/agent/model/useSendAgentMessage";
 import { Composer, ToolbarSelect } from "@/shared/ui";
-
-export type AgentInputProps = {
-  /** Agents from Rust (`list_agents`), loaded by the workbench route. */
-  catalog: AgentCatalog;
-};
 
 /**
  * The message box for instructions and feedback to the agent, with agent/model pickers.
  * Everything agent-specific (which agents exist, actually sending) lives in the Rust commands.
  */
-export function AgentInput({ catalog }: AgentInputProps) {
+export function AgentInput() {
+  const catalog = useAgentCatalog();
   const { draft, setDraft } = useAgentDraft();
   const [picked, setPicked] = useState<AgentSelectionInput>({});
-  const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const sendMessage = useSendAgentMessage();
 
   const agents = catalog.status === "ready" ? catalog.agents : [];
   const selection = resolveSelection(agents, picked);
@@ -33,18 +23,10 @@ export function AgentInput({ catalog }: AgentInputProps) {
 
   function send() {
     if (!request) return;
-    startTransition(async () => {
-      try {
-        await sendAgentMessage(request);
-        startTransition(() => {
-          setDraft("");
-          setError(null);
-        });
-      } catch (sendError: unknown) {
-        startTransition(() => {
-          setError(toAppError(sendError).message);
-        });
-      }
+    sendMessage.mutate(request, {
+      onSuccess: () => {
+        setDraft("");
+      },
     });
   }
 
@@ -56,12 +38,12 @@ export function AgentInput({ catalog }: AgentInputProps) {
       value={draft}
       onChange={(value) => {
         setDraft(value);
-        setError(null);
+        sendMessage.reset();
       }}
       onSubmit={send}
       canSubmit={request !== null}
-      isPending={isPending}
-      error={error}
+      isPending={sendMessage.isPending}
+      error={sendMessage.error?.message ?? null}
       toolbar={
         <>
           <ToolbarSelect
@@ -72,7 +54,13 @@ export function AgentInput({ catalog }: AgentInputProps) {
             onChange={(agentId) => {
               setPicked({ agentId });
             }}
-            placeholder={catalog.status === "error" ? "Agents unavailable" : "No agents"}
+            placeholder={
+              catalog.status === "error"
+                ? "Agents unavailable"
+                : catalog.status === "loading"
+                  ? "Loading agents…"
+                  : "No agents"
+            }
             isDisabled={agents.length === 0}
           />
           {selection && models.length > 1 && (

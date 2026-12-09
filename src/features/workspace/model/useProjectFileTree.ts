@@ -1,65 +1,38 @@
-import { useEffect, useEffectEvent, useState } from "react";
-import { toAppError } from "@/lib/tauri";
-import { listProjectDirectory } from "@/features/workspace/api/projects";
-import { foldersToLoad, foldersToRefresh } from "@/features/workspace/model/fileTree";
+import { useState } from "react";
+import { useQueries, useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/tauri";
+import { directoryQueryOptions } from "@/features/workspace/api/queries";
+import { directoryState } from "@/features/workspace/model/fileTree";
 import type { FileTreeDirectory } from "@/shared/ui";
 
 /**
- * File tree state for one project folder: the root is read on mount, every other folder the first time it
- * is opened. Remount (e.g. `key={projectPath}`) to switch projects.
+ * File tree state for one project folder: the root is read on mount, every other folder while it is open
+ * (a folder that failed is read again when reopened). Remount (e.g. `key={projectPath}`) to switch projects.
  */
 export function useProjectFileTree(projectPath: string) {
-  const [directories, setDirectories] = useState<ReadonlyMap<string, FileTreeDirectory>>(
-    () => new Map([["", { status: "loading" }]]),
-  );
+  const queryClient = useQueryClient();
   const [expandedPaths, setExpandedPaths] = useState<ReadonlySet<string>>(() => new Set());
 
-  function setDirectory(path: string, directory: FileTreeDirectory) {
-    setDirectories((current) => new Map(current).set(path, directory));
-  }
-
-  function read(path: string) {
-    listProjectDirectory(projectPath, path).then(
-      (entries) => {
-        setDirectory(path, { status: "loaded", entries });
-      },
-      (error: unknown) => {
-        setDirectory(path, {
-          status: "error",
-          message: toAppError(error).message,
-        });
-      },
-    );
-  }
-
-  function load(paths: readonly string[]) {
-    if (paths.length === 0) return;
-    setDirectories((current) => {
-      const next = new Map(current);
-      for (const path of paths) next.set(path, { status: "loading" });
-      return next;
-    });
-    paths.forEach(read);
-  }
-
-  // The root starts as "loading" in the initial state, so only the read happens on mount.
-  const readRoot = useEffectEvent(() => {
-    read("");
+  const paths = ["", ...[...expandedPaths].filter((path) => path !== "")];
+  const results = useQueries({
+    queries: paths.map((path) => directoryQueryOptions(projectPath, path)),
   });
-  useEffect(() => {
-    readRoot();
-  }, []);
+  const directories = new Map<string, FileTreeDirectory>(
+    paths.map((path, index) => {
+      const result = results[index];
+      return [path, result ? directoryState(result) : { status: "loading" }];
+    }),
+  );
 
   return {
     directories,
     expandedPaths,
     setExpandedPaths: (next: Set<string>) => {
-      load(foldersToLoad(expandedPaths, next, directories));
       setExpandedPaths(next);
     },
     /** Reads the root and every open folder again (the agent may have changed files). */
     refresh: () => {
-      load(foldersToRefresh(expandedPaths));
+      void queryClient.invalidateQueries({ queryKey: queryKeys.directories(projectPath) });
     },
   };
 }

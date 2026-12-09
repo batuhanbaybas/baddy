@@ -3,10 +3,10 @@ import { useBlocker } from "@tanstack/react-router";
 import { CircleAlert, CloudAlert, LoaderCircle, Save } from "lucide-react";
 import { toAppError } from "@/lib/tauri";
 import { CodeEditor, type CodeEditorHandle, type EditorAnnotation } from "@/features/editor";
-import { writeProjectFile } from "@/features/review/api/files";
 import { createAnchor, lineRangeLabel, splitLines, type LineRange } from "@/features/review/lib/anchor";
 import { placeComments } from "@/features/review/lib/placeComments";
 import { useCommentActions, useWorkspaceComments } from "@/features/review/model/comments";
+import { useSaveFile } from "@/features/review/model/useSaveFile";
 import { CommentCard } from "@/features/review/ui/CommentCard";
 import { CommentDraft } from "@/features/review/ui/CommentDraft";
 import type { Anchor } from "@/shared/types";
@@ -60,6 +60,7 @@ export function FileEditor({
   // Positions decided while this file is open (comments added or moved by saved edits).
   const [knownLines, setKnownLines] = useState<ReadonlyMap<string, LineRange>>(() => new Map());
 
+  const saveFile = useSaveFile(projectPath);
   const comments = useWorkspaceComments(workspaceId);
   const { addComment, removeComment, updateAnchors } = useCommentActions();
   const { placed, outdated } = placeComments(comments, path, splitLines(text), knownLines);
@@ -107,12 +108,11 @@ export function FileEditor({
     if (!editor || saveState.status === "saving") return;
     setSaveState({ status: "saving" });
     try {
-      versionRef.current = await writeProjectFile(
-        projectPath,
-        path,
-        editor.getText(),
-        overwrite ? null : versionRef.current,
-      );
+      versionRef.current = await saveFile.mutateAsync({
+        relativePath: path,
+        text: editor.getText(),
+        expectedVersion: overwrite ? null : versionRef.current,
+      });
     } catch (error) {
       const appError = toAppError(error);
       setSaveState(

@@ -2,6 +2,7 @@ import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
 import reactHooks from "eslint-plugin-react-hooks";
 import { reactRefresh } from "eslint-plugin-react-refresh";
+import pluginQuery from "@tanstack/eslint-plugin-query";
 import pluginRouter from "@tanstack/eslint-plugin-router";
 import globals from "globals";
 import tseslint from "typescript-eslint";
@@ -24,7 +25,10 @@ function featureImportRules(feature: string) {
               message: "Access another feature only through @/features/<x> (index.ts).",
             },
             { group: ["@/app/*"], message: "The features/ layer cannot import from app/." },
-            { group: ["@/shared/ui/*", "@/shared/ui/*/*"], message: "Access shared UI through its barrel: @/shared/ui." },
+            {
+              group: ["@/shared/ui/*", "@/shared/ui/*/*"],
+              message: "Access shared UI through its barrel: @/shared/ui.",
+            },
             {
               group: ["react-aria-components", "react-aria", "react-stately"],
               message: "Headless UI is only used inside src/shared/ui; import the wrapped component from @/shared/ui.",
@@ -40,6 +44,7 @@ function featureImportRules(feature: string) {
 export default defineConfig([
   globalIgnores(["dist", "src-tauri", "node_modules", "src/app/routeTree.gen.ts"]),
   ...pluginRouter.configs["flat/recommended"],
+  ...pluginQuery.configs["flat/recommended"],
   {
     files: ["**/*.{ts,tsx}"],
     extends: [
@@ -82,9 +87,7 @@ export default defineConfig([
       "no-restricted-imports": [
         "error",
         {
-          patterns: [
-            { group: ["../../*"], message: "Use the @/ alias instead of deep relative imports." },
-          ],
+          patterns: [{ group: ["../../*"], message: "Use the @/ alias instead of deep relative imports." }],
         },
       ],
     },
@@ -115,8 +118,14 @@ export default defineConfig([
         "error",
         {
           patterns: [
-            { group: ["@/shared/ui/*", "@/shared/ui/*/*"], message: "Access shared UI through its barrel: @/shared/ui." },
-            { group: ["react-aria-components", "react-aria", "react-stately"], message: "Headless UI is only used inside src/shared/ui; import the wrapped component from @/shared/ui." },
+            {
+              group: ["@/shared/ui/*", "@/shared/ui/*/*"],
+              message: "Access shared UI through its barrel: @/shared/ui.",
+            },
+            {
+              group: ["react-aria-components", "react-aria", "react-stately"],
+              message: "Headless UI is only used inside src/shared/ui; import the wrapped component from @/shared/ui.",
+            },
             { group: ["../../*"], message: "Use the @/ alias instead of deep relative imports." },
           ],
         },

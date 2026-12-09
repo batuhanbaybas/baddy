@@ -1,4 +1,5 @@
-import { useState, useTransition } from "react";
+import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { CloudDownload, FolderGit2, Rocket } from "lucide-react";
 import { pickProjectFolder } from "@/features/workspace/api/projects";
 import { useProjects, useWorkspaceActions } from "@/features/workspace/model/store";
@@ -8,7 +9,7 @@ import {
   validateProjectFolder,
   type ProjectSource,
 } from "@/features/workspace/model/workspaces";
-import { isDesktopApp, toAppError } from "@/lib/tauri";
+import { isDesktopApp } from "@/lib/tauri";
 import type { LocalProject } from "@/shared/types";
 import { DialogForm, FolderPickerField, OptionCardGroup, TextInputField, type OptionCard } from "@/shared/ui";
 
@@ -52,7 +53,18 @@ export function AddProjectForm() {
   const [source, setSource] = useState<ProjectSource>("local");
   const [folder, setFolder] = useState<LocalProject | null>(null);
   const [pickError, setPickError] = useState<string | null>(null);
-  const [isPicking, startPicking] = useTransition();
+  const pick = useMutation({
+    mutationFn: pickProjectFolder,
+    onSuccess: (picked) => {
+      if (!picked) return; // cancelled
+      setFolder(picked);
+      // Name the project after its folder until the user types their own name.
+      if (!isNameEdited) setName(picked.name);
+    },
+    onError: (error) => {
+      setPickError(error.message);
+    },
+  });
   const [name, setName] = useState("");
   const [isNameEdited, setIsNameEdited] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
@@ -70,21 +82,7 @@ export function AddProjectForm() {
       setPickError("Choosing a folder only works in the desktop app.");
       return;
     }
-    startPicking(async () => {
-      try {
-        const picked = await pickProjectFolder();
-        if (!picked) return; // cancelled
-        startPicking(() => {
-          setFolder(picked);
-          // Name the project after its folder until the user types their own name.
-          if (!isNameEdited) setName(picked.name);
-        });
-      } catch (error: unknown) {
-        startPicking(() => {
-          setPickError(toAppError(error).message);
-        });
-      }
-    });
+    pick.mutate();
   }
 
   return (
@@ -107,7 +105,7 @@ export function AddProjectForm() {
           label="Folder"
           path={folder?.path ?? null}
           onChoose={chooseFolder}
-          isPending={isPicking}
+          isPending={pick.isPending}
           description={folder ? folderSummary(folder) : null}
           warning={
             folder && !folder.isGitRepo

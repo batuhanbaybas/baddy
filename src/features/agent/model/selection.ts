@@ -1,6 +1,18 @@
 import type { Agent, AgentMessage, AppError } from "@/shared/types";
 
-export type AgentCatalog = { status: "ready"; agents: Agent[] } | { status: "error"; error: AppError };
+export type AgentCatalog =
+  { status: "loading" } | { status: "ready"; agents: Agent[] } | { status: "error"; error: AppError };
+
+/** The part of the agents query that `catalogFromQuery` reads (a `useQuery` result fits). */
+export type AgentsQueryLike =
+  { status: "pending" } | { status: "success"; data: Agent[] } | { status: "error"; error: AppError };
+
+/** The agent list as the UI shows it: still loading, ready, or the error Rust (or the missing backend) gave. */
+export function catalogFromQuery(query: AgentsQueryLike): AgentCatalog {
+  if (query.status === "success") return { status: "ready", agents: query.data };
+  if (query.status === "error") return { status: "error", error: query.error };
+  return { status: "loading" };
+}
 
 /** What the user picked; missing or stale ids fall back to defaults in `resolveSelection`. */
 export type AgentSelectionInput = { agentId?: string; modelId?: string };

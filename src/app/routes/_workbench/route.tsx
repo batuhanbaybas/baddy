@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { TriangleAlert } from "lucide-react";
 import { createFileRoute, Outlet, useNavigate, useParams, useRouter } from "@tanstack/react-router";
-import { AgentInput, loadAgentCatalog, useAppendToAgentDraft } from "@/features/agent";
+import { AgentInput, agentsQueryOptions, useAppendToAgentDraft } from "@/features/agent";
 import { FeedbackBar, useFeedbackPrompt } from "@/features/export";
 import { AppearanceMenu } from "@/features/preferences";
 import { useReviewPersistence } from "@/features/review";
@@ -28,19 +28,19 @@ import { InlineNotice, NavMenu, ShortcutsMenu, SidebarLayout, WorkbenchLayout } 
  * so it stays visible — and keeps its draft — when a changed file is opened.
  */
 export const Route = createFileRoute("/_workbench")({
-  // The agent list comes from Rust; it rarely changes, so it is not refetched on every navigation
-  // (call `router.invalidate()` to refresh it, e.g. after agent detection changes).
   // Projects, workspaces and open tabs are restored first (once), so the workbench never flashes empty.
-  loader: async () => {
+  // The agent list is read into the query cache first, so the agent input has it on first render; it
+  // rarely changes, so it is not re-read on every navigation.
+  loader: async ({ context }) => {
     await restoreAppState();
-    return loadAgentCatalog();
+    // A failed read is kept in the cache as the query's error and shown by the agent input, so it is not rethrown here.
+    await context.queryClient.query(agentsQueryOptions()).catch(() => undefined);
   },
   staleTime: Infinity,
   component: WorkbenchRoute,
 });
 
 function WorkbenchRoute() {
-  const agentCatalog = Route.useLoaderData();
   const openNewWorkspace = useOpenNewWorkspace();
   useHotkey(shortcuts.newWorkspace.key, openNewWorkspace);
   const navigate = useNavigate();
@@ -137,7 +137,7 @@ function WorkbenchRoute() {
             onAddToMessage={appendToAgentDraft}
             addKeyShortcuts="Meta+Shift+E Control+Shift+E"
           />
-          <AgentInput catalog={agentCatalog} />
+          <AgentInput />
         </div>
       }
       secondarySidebar={

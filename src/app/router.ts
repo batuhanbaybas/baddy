@@ -1,4 +1,5 @@
 import { createHashHistory, createRouter } from "@tanstack/react-router";
+import { queryClient } from "./queryClient";
 import { routeTree } from "./routeTree.gen";
 
 /**
@@ -9,6 +10,8 @@ export const router = createRouter({
   routeTree,
   history: createHashHistory(),
   defaultPreload: "intent",
+  // Loaders reach the query cache through the router context (`context.queryClient`).
+  context: { queryClient },
 });
 
 declare module "@tanstack/react-router" {
