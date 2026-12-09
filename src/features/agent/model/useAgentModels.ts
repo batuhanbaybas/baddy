@@ -1,52 +1,54 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { agentModelsQueryOptions } from "@/features/agent/api/queries";
-import { agentsForPicker, availableModels } from "@/features/agent/lib/models";
+import { agentsForPicker, availableModels, shownModels } from "@/features/agent/lib/models";
 import { useModelPreferences } from "@/features/agent/model/modelPreferences";
 import { useClaudeAccount } from "@/features/agent/model/useClaudeAccount";
 import type { Agent, AgentModel, AppError } from "@/shared/types";
 
-/** The agents with the model lists the message box should offer (the agent's own, minus the ones switched off). */
+/** The agents with the model lists the message box should offer (the agent's own, narrowed to the ones the user chose). */
 export function useAgentsForPicker(agents: readonly Agent[]): Agent[] {
   const isSignedIn = useClaudeAccount().data?.state === "signedIn";
   const lists = useQueries({ queries: agents.map((agent) => agentModelsQueryOptions(agent.id, isSignedIn)) });
-  const hidden = useModelPreferences((state) => state.hidden);
+  const chosen = useModelPreferences((state) => state.chosen);
   const discovered: Record<string, AgentModel[] | undefined> = {};
   agents.forEach((agent, index) => {
     discovered[agent.id] = lists[index]?.data;
   });
-  return agentsForPicker(agents, discovered, hidden);
+  return agentsForPicker(agents, discovered, chosen);
 }
 
 export type AgentModelList = {
   /** Every model the agent offers (the built-in list until the agent has answered). */
   models: AgentModel[];
-  hidden: readonly string[];
+  /** The ids of the models the message box offers. */
+  selectedIds: string[];
   /** `true` once the models came from the agent itself; before that (or when it failed) the built-in list is shown. */
   isFromAgent: boolean;
   isLoading: boolean;
   error: AppError | null;
   refresh: () => void;
-  toggle: (modelId: string) => void;
+  /** Replaces the selection; an empty one is ignored (one model always stays on). */
+  select: (ids: string[]) => void;
 };
 
-/** What the Agents page needs to let the user choose the models: the full list and the switches. */
+/** What the Agents page needs to let the user choose the models: the full list and the selection. */
 export function useAgentModels(agent: Agent | undefined): AgentModelList {
   const isSignedIn = useClaudeAccount().data?.state === "signedIn";
   const query = useQuery(agentModelsQueryOptions(agent?.id ?? "", isSignedIn && agent !== undefined));
-  const hidden = useModelPreferences((state) => state.hidden[agent?.id ?? ""]) ?? [];
-  const toggleIn = useModelPreferences((state) => state.toggle);
+  const chosen = useModelPreferences((state) => state.chosen[agent?.id ?? ""]);
+  const choose = useModelPreferences((state) => state.choose);
   const models = availableModels(agent?.models ?? [], query.data);
   return {
     models,
-    hidden,
+    selectedIds: shownModels(models, chosen).map((model) => model.id),
     isFromAgent: query.data !== undefined && query.data.length > 0,
     isLoading: query.isFetching,
     error: query.error,
     refresh: () => {
       void query.refetch();
     },
-    toggle: (modelId) => {
-      if (agent) toggleIn(agent.id, models, modelId);
+    select: (ids) => {
+      if (agent) choose(agent.id, models, ids);
     },
   };
 }

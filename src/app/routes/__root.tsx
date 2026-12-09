@@ -2,7 +2,7 @@ import { lazy, Suspense } from "react";
 import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, Outlet } from "@tanstack/react-router";
 import { useAccentColor } from "@/features/preferences";
-import { Theme } from "@/shared/ui";
+import { Theme, Toaster } from "@/shared/ui";
 
 // Devtools are loaded only in development so they never ship in the production bundle.
 const RouterDevtools = import.meta.env.DEV
@@ -31,6 +31,7 @@ function RootLayout() {
   return (
     <Theme accentColor={accentColor}>
       <Outlet />
+      <Toaster />
       <Suspense>
         <RouterDevtools position="bottom-right" />
         <QueryDevtools buttonPosition="bottom-left" />

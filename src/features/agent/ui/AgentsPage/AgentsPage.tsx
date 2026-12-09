@@ -10,7 +10,7 @@ import {
   useClaudeSignIn,
   useClaudeSignOut,
 } from "@/features/agent/model/useClaudeAccount";
-import { Button, Grid, GridItem, InlineNotice, PageLayout, SelectField, StatusBadge } from "@/shared/ui";
+import { Button, Grid, GridItem, PageLayout, SelectField, StatusBadge, useErrorToast } from "@/shared/ui";
 
 const signInSteps = [
   "Press “Sign in with Claude”.",
@@ -40,6 +40,7 @@ export function AgentsPage({ onBack }: { onBack: () => void }) {
   const rows = accountRows(account.data);
   const state = account.data?.state;
   const error = signIn.error ?? signOut.error ?? (account.isError ? account.error : null);
+  useErrorToast(error);
   const agents = catalog.status === "ready" ? catalog.agents : [];
   const selectedAgentId = useSelectedAgentId();
   const setSelectedAgent = useSetSelectedAgent();
@@ -90,11 +91,6 @@ export function AgentsPage({ onBack }: { onBack: () => void }) {
                   </Button>
                 )}
               </header>
-              {error && (
-                <InlineNotice tone="destructive" className="rounded-md border">
-                  {error.message}
-                </InlineNotice>
-              )}
               {rows.length > 0 && (
                 <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
                   {rows.map((row) => (

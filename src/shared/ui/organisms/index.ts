@@ -8,3 +8,4 @@ export * from "./ShortcutsMenu";
 export * from "./SidebarGroup";
 export * from "./TabStrip";
 export * from "./TabbedPanel";
+export * from "./Toaster";

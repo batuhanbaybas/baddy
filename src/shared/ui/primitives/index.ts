@@ -12,4 +12,3 @@ export * from "./select";
 export * from "./textarea";
 export * from "./dropdown-menu";
 export * from "./tabs";
-export * from "./checkbox";

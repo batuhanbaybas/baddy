@@ -21,34 +21,39 @@ export function availableModels(builtIn: readonly AgentModel[], discovered: read
   return discovered && discovered.length > 0 ? [...discovered] : [...builtIn];
 }
 
-/** `models` without the ones the user switched off; never empty (a list with everything off shows the first). */
-export function visibleModels(models: readonly AgentModel[], hidden: readonly string[]): AgentModel[] {
-  const shown = models.filter((model) => !hidden.includes(model.id));
-  const first = models[0];
-  return shown.length > 0 || !first ? shown : [first];
+/** How many models the message box offers until the user chooses their own. */
+export const DEFAULT_SHOWN_MODELS = 3;
+
+/**
+ * The models the message box offers: the ones the user chose (in the agent's own order), or the first
+ * `DEFAULT_SHOWN_MODELS` until they chose. Never empty while `models` is not (a choice that matches nothing
+ * any more, e.g. a model the agent dropped, falls back to the default).
+ */
+export function shownModels(models: readonly AgentModel[], chosen: readonly string[] | undefined): AgentModel[] {
+  const picked = chosen === undefined ? [] : models.filter((model) => chosen.includes(model.id));
+  return picked.length > 0 ? picked : models.slice(0, DEFAULT_SHOWN_MODELS);
 }
 
-/** The hidden ids after the user switched `id` on or off; the last model on the list cannot be switched off. */
-export function toggleHidden(models: readonly AgentModel[], hidden: readonly string[], id: string): string[] {
-  if (hidden.includes(id)) return hidden.filter((other) => other !== id);
-  const stillShown = models.filter((model) => model.id !== id && !hidden.includes(model.id));
-  return stillShown.length === 0 ? [...hidden] : [...hidden, id];
+/** The ids to keep after the user changed the selection: in list order, unknown ids dropped; `null` when none is left. */
+export function normalizeChoice(models: readonly AgentModel[], ids: readonly string[]): string[] | null {
+  const kept = models.filter((model) => ids.includes(model.id)).map((model) => model.id);
+  return kept.length > 0 ? kept : null;
 }
 
-/** The agents as the message box offers them: each with its own model list, without the models switched off. */
+/** The agents as the message box offers them: each with its own model list, narrowed to the chosen models. */
 export function agentsForPicker(
   agents: readonly Agent[],
   discovered: Readonly<Record<string, readonly AgentModel[] | undefined>>,
-  hidden: Readonly<Record<string, readonly string[] | undefined>>,
+  chosen: Readonly<Record<string, readonly string[] | undefined>>,
 ): Agent[] {
   return agents.map((agent) => ({
     ...agent,
-    models: visibleModels(availableModels(agent.models, discovered[agent.id]), hidden[agent.id] ?? []),
+    models: shownModels(availableModels(agent.models, discovered[agent.id]), chosen[agent.id]),
   }));
 }
 
-/** Reads untrusted persisted data (localStorage can hold anything) into the hidden model ids per agent. */
-export function parseHiddenModels(persisted: unknown): Record<string, string[]> {
+/** Reads untrusted persisted data (localStorage can hold anything) into the chosen model ids per agent. */
+export function parseChosenModels(persisted: unknown): Record<string, string[]> {
   if (typeof persisted !== "object" || persisted === null) return {};
   const result: Record<string, string[]> = {};
   for (const [agentId, ids] of Object.entries(persisted)) {

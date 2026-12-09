@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { Agent, AgentModel } from "@/shared/types";
-import { agentsForPicker, availableModels, modelLabel, parseHiddenModels, toggleHidden, visibleModels } from "./models";
+import {
+  agentsForPicker,
+  availableModels,
+  DEFAULT_SHOWN_MODELS,
+  modelLabel,
+  normalizeChoice,
+  parseChosenModels,
+  shownModels,
+} from "./models";
 
 const model = (id: string, name = id, description: string | null = null): AgentModel => ({ id, name, description });
 const opus = model("opus", "Opus 5.5");
@@ -29,30 +37,43 @@ describe("availableModels", () => {
   });
 });
 
-describe("visibleModels and toggleHidden", () => {
-  it("leaves out the switched-off models but never shows an empty list", () => {
-    expect(visibleModels([opus, sonnet], ["sonnet"])).toEqual([opus]);
-    expect(visibleModels([opus, sonnet], ["opus", "sonnet"])).toEqual([opus]);
-    expect(visibleModels([], ["opus"])).toEqual([]);
+describe("shownModels", () => {
+  const haiku = model("haiku", "Haiku 5.5");
+  const all = [standard, opus, sonnet, haiku];
+
+  it("shows the first three until the user chose", () => {
+    expect(DEFAULT_SHOWN_MODELS).toBe(3);
+    expect(shownModels(all, undefined)).toEqual([standard, opus, sonnet]);
+    expect(shownModels([opus], undefined)).toEqual([opus]);
   });
 
-  it("switches a model off and on again", () => {
-    const off = toggleHidden([opus, sonnet], [], "sonnet");
-    expect(off).toEqual(["sonnet"]);
-    expect(toggleHidden([opus, sonnet], off, "sonnet")).toEqual([]);
+  it("shows the chosen models in the agent's order", () => {
+    expect(shownModels(all, ["haiku", "opus"])).toEqual([opus, haiku]);
   });
 
-  it("does not switch off the last model that is shown", () => {
-    expect(toggleHidden([opus, sonnet], ["sonnet"], "opus")).toEqual(["sonnet"]);
-    expect(toggleHidden([opus], [], "opus")).toEqual([]);
+  it("falls back to the default when the choice matches nothing", () => {
+    expect(shownModels(all, ["gone"])).toEqual([standard, opus, sonnet]);
+    expect(shownModels(all, [])).toEqual([standard, opus, sonnet]);
+    expect(shownModels([], undefined)).toEqual([]);
+  });
+});
+
+describe("normalizeChoice", () => {
+  it("keeps known ids in list order", () => {
+    expect(normalizeChoice([opus, sonnet], ["sonnet", "gone", "opus"])).toEqual(["opus", "sonnet"]);
+  });
+
+  it("refuses an empty choice so one model always stays on", () => {
+    expect(normalizeChoice([opus, sonnet], [])).toBeNull();
+    expect(normalizeChoice([opus], ["gone"])).toBeNull();
   });
 });
 
 describe("agentsForPicker", () => {
   const agent: Agent = { id: "claude-code", name: "Claude Code", models: [standard], modes: [] };
 
-  it("uses each agent's own models, without the hidden ones", () => {
-    const [picked] = agentsForPicker([agent], { "claude-code": [opus, sonnet] }, { "claude-code": ["opus"] });
+  it("uses each agent's own models, narrowed to the chosen ones", () => {
+    const [picked] = agentsForPicker([agent], { "claude-code": [opus, sonnet] }, { "claude-code": ["sonnet"] });
     expect(picked?.models).toEqual([sonnet]);
   });
 
@@ -62,9 +83,9 @@ describe("agentsForPicker", () => {
   });
 });
 
-describe("parseHiddenModels", () => {
+describe("parseChosenModels", () => {
   it("keeps valid lists and drops everything else", () => {
-    expect(parseHiddenModels({ a: ["x", "y"], b: "z", c: [1], d: [] })).toEqual({ a: ["x", "y"], d: [] });
-    for (const bad of [null, undefined, "a", 3, ["x"]]) expect(parseHiddenModels(bad)).toEqual({});
+    expect(parseChosenModels({ a: ["x", "y"], b: "z", c: [1], d: [] })).toEqual({ a: ["x", "y"], d: [] });
+    for (const bad of [null, undefined, "a", 3, ["x"]]) expect(parseChosenModels(bad)).toEqual({});
   });
 });
