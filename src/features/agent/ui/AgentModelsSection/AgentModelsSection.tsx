@@ -2,7 +2,7 @@ import { LoaderCircle, RefreshCw } from "lucide-react";
 import { modelLabel } from "@/features/agent/lib/models";
 import { useAgentModels } from "@/features/agent/model/useAgentModels";
 import { useClaudeAccount } from "@/features/agent/model/useClaudeAccount";
-import { Button, MultiSelectField, useErrorToast } from "@/shared/ui";
+import { Button, MultiSelectField, SettingsSection, useErrorToast } from "@/shared/ui";
 import type { Agent } from "@/shared/types";
 
 /**
@@ -15,27 +15,29 @@ export function AgentModelsSection({ agent }: { agent: Agent }) {
   useErrorToast(isLoading ? null : error, "Could not read the models from Claude, so the standard list is shown.");
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <h3 className="flex-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">Models</h3>
-        {isSignedIn && (
+    <SettingsSection
+      title="Models"
+      description="The models you can choose in the message box."
+      action={
+        isSignedIn && (
           <Button variant="ghost" size="xs" isDisabled={isLoading} onPress={refresh}>
             <RefreshCw aria-hidden className={isLoading ? "animate-spin" : undefined} />
             Refresh
           </Button>
-        )}
-      </div>
+        )
+      }
+    >
       {isSignedIn ? (
         <MultiSelectField
-          label="Models in the message box"
-          description="Pick the models you want to choose from when you write to the agent. Three show until you pick."
+          label="Show in the message box"
+          description="Three show until you pick your own. At least one stays on."
           options={models.map((model) => ({ id: model.id, label: modelLabel(model) }))}
           value={selectedIds}
           onChange={select}
           minSelected={1}
         />
       ) : (
-        <p className="text-sm text-muted-foreground">Sign in to see the models your account can use.</p>
+        <p className="text-sm text-muted-foreground">Connect the agent to see the models your account can use.</p>
       )}
       {isSignedIn && isLoading && !isFromAgent && (
         <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -43,6 +45,6 @@ export function AgentModelsSection({ agent }: { agent: Agent }) {
           Asking Claude which models you can use…
         </p>
       )}
-    </div>
+    </SettingsSection>
   );
 }

@@ -6,5 +6,6 @@ export * from "./InlineNotice";
 export * from "./MultiSelectField";
 export * from "./OptionCardGroup";
 export * from "./SelectField";
+export * from "./SettingsSection";
 export * from "./TextInputField";
 export * from "./ToolbarSelect";
