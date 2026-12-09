@@ -1,0 +1,50 @@
+//! Creating and moving files and folders in a project (the file tree's actions). Each is an explicit
+//! user action; nothing is ever replaced or deleted.
+
+use tauri::State;
+
+use super::project::registered_root;
+use crate::error::AppResult;
+use crate::files::{create_file, create_folder, move_entry};
+use crate::projects::ProjectRegistry;
+
+/// A new empty file in `parent_dir` (empty for the root); returns its project-relative path.
+#[tauri::command]
+pub async fn create_project_file(
+    project_path: String,
+    parent_dir: String,
+    name: String,
+    registry: State<'_, ProjectRegistry>,
+) -> AppResult<String> {
+    create_file(
+        &registered_root(&registry, &project_path)?,
+        &parent_dir,
+        &name,
+    )
+}
+
+/// A new empty folder in `parent_dir` (empty for the root); returns its project-relative path.
+#[tauri::command]
+pub async fn create_project_folder(
+    project_path: String,
+    parent_dir: String,
+    name: String,
+    registry: State<'_, ProjectRegistry>,
+) -> AppResult<String> {
+    create_folder(
+        &registered_root(&registry, &project_path)?,
+        &parent_dir,
+        &name,
+    )
+}
+
+/// Moves a file or folder into `to_dir` (empty for the root); returns its new project-relative path.
+#[tauri::command]
+pub async fn move_project_entry(
+    project_path: String,
+    from: String,
+    to_dir: String,
+    registry: State<'_, ProjectRegistry>,
+) -> AppResult<String> {
+    move_entry(&registered_root(&registry, &project_path)?, &from, &to_dir)
+}

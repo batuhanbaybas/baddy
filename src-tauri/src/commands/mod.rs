@@ -6,5 +6,6 @@ pub mod agent;
 pub mod claude;
 pub mod clipboard;
 pub mod conversation;
+pub mod entries;
 pub mod persistence;
 pub mod project;

@@ -48,6 +48,9 @@ pub fn run() {
             commands::project::write_project_file,
             commands::project::list_project_changes,
             commands::project::read_base_file,
+            commands::entries::create_project_file,
+            commands::entries::create_project_folder,
+            commands::entries::move_project_entry,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
