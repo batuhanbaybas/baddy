@@ -18,34 +18,33 @@ export function AgentsPage({ onBack }: { onBack: () => void }) {
   const agent = agents.find((candidate) => candidate.id === selectedAgentId) ?? agents[0];
 
   return (
-    <PageLayout title="Agents" backLabel="Back to workspace" onBack={onBack}>
-      <div className="flex flex-col gap-6">
-        <p className="max-w-prose text-sm text-muted-foreground">
-          Agents write the code you review. Choose the one the message box talks to, then connect it with your own
-          account.
-        </p>
-        {agent ? (
-          <Grid gap="lg">
-            <GridItem span={{ base: 12, xl: 4 }} className="flex flex-col gap-2">
-              <AgentList agents={agents} selectedId={agent.id} onSelect={setSelectedAgent} />
-              <p className="px-1 text-xs text-muted-foreground">The selected agent is the one the message box uses.</p>
-            </GridItem>
-            <GridItem span={{ base: 12, xl: 8 }}>
-              <AgentDetail key={agent.id} agent={agent} />
-            </GridItem>
-          </Grid>
-        ) : (
-          <EmptyState
-            icon={
-              catalog.status === "loading" ? <LoaderCircle aria-hidden className="animate-spin" /> : <Bot aria-hidden />
-            }
-            title={catalog.status === "loading" ? "Loading agents…" : "No agents available"}
-            description={
-              catalog.status === "error" ? catalog.error.message : "Agents show up here once baddy knows them."
-            }
-          />
-        )}
-      </div>
+    <PageLayout
+      title="Agents"
+      description="Agents write the code you review. Choose the one the message box talks to, then connect it with your own account."
+      backLabel="Back to workspace"
+      onBack={onBack}
+    >
+      {agent ? (
+        <Grid gap="lg">
+          <GridItem span={{ base: 12, xl: 4 }} className="flex flex-col gap-2">
+            <AgentList agents={agents} selectedId={agent.id} onSelect={setSelectedAgent} />
+            <p className="px-1 text-xs text-muted-foreground">The selected agent is the one the message box uses.</p>
+          </GridItem>
+          <GridItem span={{ base: 12, xl: 8 }}>
+            <AgentDetail key={agent.id} agent={agent} />
+          </GridItem>
+        </Grid>
+      ) : (
+        <EmptyState
+          icon={
+            catalog.status === "loading" ? <LoaderCircle aria-hidden className="animate-spin" /> : <Bot aria-hidden />
+          }
+          title={catalog.status === "loading" ? "Loading agents…" : "No agents available"}
+          description={
+            catalog.status === "error" ? catalog.error.message : "Agents show up here once baddy knows them."
+          }
+        />
+      )}
     </PageLayout>
   );
 }
