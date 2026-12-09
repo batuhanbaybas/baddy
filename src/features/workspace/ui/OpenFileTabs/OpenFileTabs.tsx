@@ -8,10 +8,11 @@ export type OpenFileTabsProps = {
   currentPath: string | null;
   onSelect: (path: string) => void;
   onClose: (path: string) => void;
+  className?: string;
 };
 
 /** The files the user has open in this workspace, switchable like editor tabs. */
-export function OpenFileTabs({ paths, currentPath, onSelect, onClose }: OpenFileTabsProps) {
+export function OpenFileTabs({ paths, currentPath, onSelect, onClose, className }: OpenFileTabsProps) {
   return (
     <TabStrip
       label="Open files"
@@ -19,6 +20,7 @@ export function OpenFileTabs({ paths, currentPath, onSelect, onClose }: OpenFile
       selectedId={currentPath}
       onSelect={onSelect}
       onClose={onClose}
+      {...(className === undefined ? {} : { className })}
     />
   );
 }

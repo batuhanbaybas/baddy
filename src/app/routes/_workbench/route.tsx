@@ -119,6 +119,21 @@ function WorkbenchRoute() {
   return (
     <WorkbenchLayout
       panes={panes}
+      mainTitle={
+        openFiles.length > 0 ? (
+          <OpenFileTabs
+            paths={openFiles}
+            className="h-full min-w-0 flex-1 border-b-0 bg-transparent"
+            currentPath={openPath}
+            onSelect={(path) => {
+              if (activeWorkspaceId !== null) void openFileRoute(activeWorkspaceId, path);
+            }}
+            onClose={(path) => {
+              void closeTabOf(path);
+            }}
+          />
+        ) : undefined
+      }
       primaryToggle={
         <PaneToggleButton
           side="left"
@@ -172,18 +187,6 @@ function WorkbenchRoute() {
                 : "Your review comments could not be saved or restored, so they may be lost when the app closes. "}
               {saveError.message}
             </InlineNotice>
-          )}
-          {openFiles.length > 0 && (
-            <OpenFileTabs
-              paths={openFiles}
-              currentPath={openPath}
-              onSelect={(path) => {
-                if (activeWorkspaceId !== null) void openFileRoute(activeWorkspaceId, path);
-              }}
-              onClose={(path) => {
-                void closeTabOf(path);
-              }}
-            />
           )}
           <div className="min-h-0 flex-1">
             <Outlet />

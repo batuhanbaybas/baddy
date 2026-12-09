@@ -20,6 +20,8 @@ export type WorkbenchLayoutProps = {
   secondarySidebarName: string;
   /** Collapse state of the side panes, from `useWorkbenchPanes()`. */
   panes: WorkbenchPanes;
+  /** In the center's title row, e.g. the tabs of the open files. */
+  mainTitle?: ReactNode;
   /** Button that shows or hides the left pane; sits at the top of the left pane, or after the window buttons when it is hidden. */
   primaryToggle?: ReactNode;
   /** Button that shows or hides the right pane; sits at the top right of the center, next to the right pane. */
@@ -50,6 +52,7 @@ export function WorkbenchLayout({
   secondarySidebar,
   secondarySidebarName,
   panes,
+  mainTitle,
   primaryToggle,
   secondaryToggle,
   layoutId = "workbench",
@@ -76,7 +79,7 @@ export function WorkbenchLayout({
         }}
       >
         <div className="flex h-full min-h-0 flex-col bg-sidebar">
-          <TitleBar leadingInset start={primaryToggle} />
+          <TitleBar bordered leadingInset start={primaryToggle} />
           <div className="min-h-0 flex-1">{primarySidebar}</div>
         </div>
       </ResizablePanel>
@@ -85,10 +88,13 @@ export function WorkbenchLayout({
         <div className="flex h-full flex-col">
           {/* While the left pane is hidden its button moves here, right after the window buttons. */}
           <TitleBar
+            bordered
             leadingInset={panes.collapsed.primary}
             start={panes.collapsed.primary ? primaryToggle : undefined}
             end={secondaryToggle}
-          />
+          >
+            {mainTitle}
+          </TitleBar>
           <div className="min-h-0 flex-1">{main}</div>
           {mainFooter && <div className="shrink-0 px-3 pb-3">{mainFooter}</div>}
         </div>
@@ -107,7 +113,6 @@ export function WorkbenchLayout({
         }}
       >
         <div className="flex h-full min-h-0 flex-col bg-sidebar">
-          <TitleBar />
           <div className="min-h-0 flex-1">{secondarySidebar}</div>
         </div>
       </ResizablePanel>

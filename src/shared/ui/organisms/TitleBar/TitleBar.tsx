@@ -10,6 +10,8 @@ export type TitleBarProps = {
   end?: ReactNode;
   /** Leave room at the left for the macOS window buttons; set it for the bar that touches the window's left edge. */
   leadingInset?: boolean;
+  /** A line under the bar, separating it from the content. */
+  bordered?: boolean;
   className?: string;
 };
 
@@ -19,9 +21,12 @@ export type TitleBarProps = {
  * one across the top. The macOS window buttons float over the left end of whichever bar touches the window's
  * left edge (`leadingInset`). Its empty space is a drag handle for the window and a double click zooms it.
  */
-export function TitleBar({ start, children, end, leadingInset = false, className }: TitleBarProps) {
+export function TitleBar({ start, children, end, leadingInset = false, bordered = false, className }: TitleBarProps) {
   return (
-    <header data-tauri-drag-region className={cn("flex h-11 shrink-0 items-center gap-1 px-2", className)}>
+    <header
+      data-tauri-drag-region
+      className={cn("flex h-11 shrink-0 items-center gap-1 px-2", bordered && "border-b", className)}
+    >
       {leadingInset && hasWindowButtonsInset() && (
         <div aria-hidden className="w-[72px] shrink-0" data-tauri-drag-region />
       )}
