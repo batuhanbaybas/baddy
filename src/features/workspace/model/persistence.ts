@@ -67,7 +67,7 @@ export async function restoreAppState(): Promise<void> {
     timer = window.setTimeout(save, SAVE_DELAY_MS);
   };
   // Dialog state changes too, but it is not saved: only the parts below are compared.
-  useWorkspacesStore.subscribe((state, previous) => {
+  const stopWorkspaces = useWorkspacesStore.subscribe((state, previous) => {
     if (
       state.projects !== previous.projects ||
       state.workspaces !== previous.workspaces ||
@@ -76,5 +76,11 @@ export async function restoreAppState(): Promise<void> {
       schedule();
     }
   });
-  useOpenFilesStore.subscribe(schedule);
+  const stopOpenFiles = useOpenFilesStore.subscribe(schedule);
+  // Hot reload replaces this module while the old subscriptions would keep saving: two writers at once.
+  import.meta.hot?.dispose(() => {
+    stopWorkspaces();
+    stopOpenFiles();
+    window.clearTimeout(timer);
+  });
 }
