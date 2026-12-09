@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Bot, TriangleAlert } from "lucide-react";
+import { Bot, Keyboard, TriangleAlert } from "lucide-react";
 import { createFileRoute, Outlet, useNavigate, useParams, useRouter } from "@tanstack/react-router";
 import {
   AgentActivity,
@@ -32,7 +32,6 @@ import {
   NavMenu,
   NavMenuItem,
   PaneToggleButton,
-  ShortcutsMenu,
   SidebarLayout,
   useWorkbenchPanes,
   WorkbenchLayout,
@@ -173,7 +172,13 @@ function WorkbenchRoute() {
                   void navigate({ to: "/agents" });
                 }}
               />
-              <ShortcutsMenu shortcuts={Object.values(shortcuts)} />
+              <NavMenuItem
+                icon={<Keyboard aria-hidden />}
+                label="Keyboard shortcuts"
+                onPress={() => {
+                  void navigate({ to: "/shortcuts" });
+                }}
+              />
             </NavMenu>
           }
         >
