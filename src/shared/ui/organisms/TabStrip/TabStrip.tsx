@@ -22,8 +22,8 @@ export type TabStripProps = {
 };
 
 /**
- * A scrollable row of closable tabs, like the editor tabs of VS Code. As there, the scrollbar stays out of
- * sight (a thin one shows while the pointer is over the row) and the mouse wheel moves the tabs sideways.
+ * A scrollable row of closable tabs, like the editor tabs of VS Code. Its scrollbar never shows (not even
+ * on hover); the row still scrolls: the mouse wheel and a trackpad move the tabs sideways.
  * It only picks; the content of the selected tab is rendered by the host. ← → move between tabs, Delete closes the focused one, and a
  * middle click closes a tab.
  */
@@ -67,7 +67,7 @@ export function TabStrip({ label, items, selectedId, onSelect, onClose, classNam
       }}
       className={cn(
         "flex h-12 shrink-0 items-stretch overflow-x-auto border-b bg-muted/40",
-        "[scrollbar-color:var(--border)_transparent] [scrollbar-width:none] hover:[scrollbar-width:thin]",
+        "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         className,
       )}
     >

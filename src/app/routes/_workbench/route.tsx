@@ -123,7 +123,7 @@ function WorkbenchRoute() {
         openFiles.length > 0 ? (
           <OpenFileTabs
             paths={openFiles}
-            className="h-full min-w-0 flex-1 border-b-0 bg-transparent"
+            className="mr-1 h-full min-w-0 flex-1 border-b-0 bg-transparent"
             currentPath={openPath}
             onSelect={(path) => {
               if (activeWorkspaceId !== null) void openFileRoute(activeWorkspaceId, path);
