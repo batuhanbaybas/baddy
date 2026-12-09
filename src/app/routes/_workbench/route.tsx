@@ -1,7 +1,14 @@
 import { useEffect } from "react";
 import { Bot, TriangleAlert } from "lucide-react";
 import { createFileRoute, Outlet, useNavigate, useParams, useRouter } from "@tanstack/react-router";
-import { AgentActivity, AgentInput, agentsQueryOptions, useAppendToAgentDraft } from "@/features/agent";
+import {
+  AgentActivity,
+  AgentInput,
+  agentsQueryOptions,
+  ConversationDrawer,
+  useAppendToAgentDraft,
+  useToggleConversationDrawer,
+} from "@/features/agent";
 import { FeedbackBar, useFeedbackPrompt } from "@/features/export";
 import { AppearanceMenu } from "@/features/preferences";
 import { useReviewPersistence } from "@/features/review";
@@ -51,6 +58,8 @@ function WorkbenchRoute() {
   useHotkey(shortcuts.addFeedbackToMessage.key, () => {
     if (feedback.prompt !== "") appendToAgentDraft(feedback.prompt);
   });
+  const toggleConversation = useToggleConversationDrawer(activeWorkspaceId);
+  useHotkey(shortcuts.toggleConversation.key, toggleConversation);
   const { workspaceId: fileWorkspaceId, _splat: currentFilePath = null } = useParams({ strict: false });
 
   const router = useRouter();
@@ -144,7 +153,12 @@ function WorkbenchRoute() {
             onAddToMessage={appendToAgentDraft}
             addKeyShortcuts="Meta+Shift+E Control+Shift+E"
           />
-          <AgentActivity workspaceId={activeWorkspaceId} />
+          {/* The center shows the conversation itself on `/`; with a file open it moves into a drawer. */}
+          {openPath === null ? (
+            <AgentActivity workspaceId={activeWorkspaceId} />
+          ) : (
+            <ConversationDrawer workspaceId={activeWorkspaceId} keyShortcuts="Meta+J Control+J" />
+          )}
           <AgentInput
             target={
               activeWorkspaceId !== null && projectPath !== null

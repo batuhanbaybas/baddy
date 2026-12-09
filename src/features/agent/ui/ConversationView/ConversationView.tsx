@@ -68,8 +68,8 @@ export function ConversationView({ conversation }: { conversation: Conversation 
   }, [conversation.entries]);
 
   return (
-    <div className="h-full overflow-auto">
-      <ul aria-label="Conversation" className="mx-auto flex max-w-3xl flex-col gap-3 p-4">
+    <div className="h-full min-h-0 overflow-auto">
+      <ul aria-label="Conversation" className="flex flex-col gap-3 p-4">
         {conversation.entries.map((entry) => (
           <Entry key={entry.id} entry={entry} />
         ))}
