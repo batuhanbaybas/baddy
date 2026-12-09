@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Bot, Cpu, ListChecks, Plug } from "lucide-react";
+import { Cpu, ListChecks, Plug } from "lucide-react";
 import { useConversation } from "@/features/agent/model/conversations";
 import { useAgentDraft } from "@/features/agent/model/draft";
 import {
@@ -8,6 +8,9 @@ import {
   type AgentSelectionInput,
   type AgentTarget,
 } from "@/features/agent/model/selection";
+import { modelLabel } from "@/features/agent/lib/models";
+import { useSelectedAgentId } from "@/features/agent/model/modelPreferences";
+import { useAgentsForPicker } from "@/features/agent/model/useAgentModels";
 import { useAgentCatalog } from "@/features/agent/model/useAgentCatalog";
 import { useClaudeAccount } from "@/features/agent/model/useClaudeAccount";
 import { useSendAgentMessage } from "@/features/agent/model/useSendAgentMessage";
@@ -37,8 +40,13 @@ export function AgentInput({ target, onConnectAgent }: AgentInputProps) {
 
   const isConnected = account.data?.state === "signedIn";
   const isChecking = account.isPending;
-  const agents = catalog.status === "ready" ? catalog.agents : [];
-  const selection = resolveSelection(agents, picked);
+  const agents = useAgentsForPicker(catalog.status === "ready" ? catalog.agents : []);
+  // The agent is chosen once on the Agents page, so the message box only offers its model and mode.
+  const selectedAgentId = useSelectedAgentId();
+  const selection = resolveSelection(agents, {
+    ...picked,
+    ...(selectedAgentId === null ? {} : { agentId: selectedAgentId }),
+  });
   const request = isConnected ? buildAgentMessage(selection, draft, target) : null;
   const models = selection?.agent.models ?? [];
   const modes = selection?.agent.modes ?? [];
@@ -77,28 +85,11 @@ export function AgentInput({ target, onConnectAgent }: AgentInputProps) {
       toolbar={
         isConnected ? (
           <>
-            <ToolbarSelect
-              label="Agent"
-              icon={<Bot aria-hidden />}
-              options={agents.map((agent) => ({ id: agent.id, label: agent.name }))}
-              value={selection?.agent.id ?? null}
-              onChange={(agentId) => {
-                setPicked({ agentId });
-              }}
-              placeholder={
-                catalog.status === "error"
-                  ? "Agents unavailable"
-                  : catalog.status === "loading"
-                    ? "Loading agents…"
-                    : "No agents"
-              }
-              isDisabled={agents.length === 0}
-            />
             {selection && models.length > 1 && (
               <ToolbarSelect
                 label="Model"
                 icon={<Cpu aria-hidden />}
-                options={models.map((model) => ({ id: model.id, label: model.name }))}
+                options={models.map((model) => ({ id: model.id, label: modelLabel(model) }))}
                 value={selection.modelId}
                 onChange={(modelId) => {
                   setPicked({ ...picked, agentId: selection.agent.id, modelId });

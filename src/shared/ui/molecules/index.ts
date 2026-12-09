@@ -4,5 +4,6 @@ export * from "./EmptyState";
 export * from "./FolderPickerField";
 export * from "./InlineNotice";
 export * from "./OptionCardGroup";
+export * from "./SelectField";
 export * from "./TextInputField";
 export * from "./ToolbarSelect";

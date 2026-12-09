@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { Bot, LoaderCircle, LogIn, LogOut, RefreshCw, X } from "lucide-react";
 import { accountRows, accountStatus } from "@/features/agent/lib/claudeAccount";
+import { AgentModelsSection } from "@/features/agent/ui/AgentModelsSection";
+import { useSelectedAgentId, useSetSelectedAgent } from "@/features/agent/model/modelPreferences";
 import { useAgentCatalog } from "@/features/agent/model/useAgentCatalog";
 import {
   useCancelClaudeSignIn,
@@ -8,7 +10,7 @@ import {
   useClaudeSignIn,
   useClaudeSignOut,
 } from "@/features/agent/model/useClaudeAccount";
-import { Button, Grid, GridItem, InlineNotice, PageLayout, StatusBadge } from "@/shared/ui";
+import { Button, Grid, GridItem, InlineNotice, PageLayout, SelectField, StatusBadge } from "@/shared/ui";
 
 const signInSteps = [
   "Press “Sign in with Claude”.",
@@ -38,7 +40,10 @@ export function AgentsPage({ onBack }: { onBack: () => void }) {
   const rows = accountRows(account.data);
   const state = account.data?.state;
   const error = signIn.error ?? signOut.error ?? (account.isError ? account.error : null);
-  const agent = catalog.status === "ready" ? catalog.agents[0] : undefined;
+  const agents = catalog.status === "ready" ? catalog.agents : [];
+  const selectedAgentId = useSelectedAgentId();
+  const setSelectedAgent = useSetSelectedAgent();
+  const agent = agents.find((candidate) => candidate.id === selectedAgentId) ?? agents[0];
 
   return (
     <PageLayout title="Agents" backLabel="Back to workspace" onBack={onBack}>
@@ -47,6 +52,17 @@ export function AgentsPage({ onBack }: { onBack: () => void }) {
           baddy sends your review feedback to an AI agent. The agent works with your own account, so baddy never asks
           for a password and never sees one.
         </p>
+        {agents.length > 0 && (
+          <div className="max-w-sm">
+            <SelectField
+              label="Agent"
+              description="The message box talks to this agent."
+              options={agents.map((candidate) => ({ id: candidate.id, label: candidate.name }))}
+              value={agent?.id ?? null}
+              onChange={setSelectedAgent}
+            />
+          </div>
+        )}
         <Grid gap="lg">
           <GridItem span={{ base: 12, lg: 7 }}>
             <Card labelledBy="claude-heading">
@@ -193,16 +209,7 @@ export function AgentsPage({ onBack }: { onBack: () => void }) {
                     ))}
                   </ul>
                 </div>
-                <div className="flex flex-col gap-2">
-                  <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Model</h3>
-                  <ul className="flex flex-wrap gap-1.5">
-                    {agent.models.map((model) => (
-                      <li key={model.id} className="rounded-full border px-2.5 py-0.5 text-xs">
-                        {model.name}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <AgentModelsSection agent={agent} />
               </Card>
             </GridItem>
           )}
