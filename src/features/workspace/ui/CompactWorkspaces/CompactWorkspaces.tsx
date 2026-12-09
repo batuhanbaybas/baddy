@@ -24,7 +24,7 @@ export function CompactWorkspaces() {
       {projects.map((project) => (
         <section key={project.id} aria-label={project.name} className="flex flex-col items-center gap-1">
           <IconTooltip label={project.name} placement="right">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-muted text-xs font-semibold text-muted-foreground">
+            <span className="flex size-9 items-center justify-center rounded-lg bg-muted text-sm font-semibold text-muted-foreground">
               {initialOf(project.name)}
             </span>
           </IconTooltip>
@@ -34,28 +34,28 @@ export function CompactWorkspaces() {
               <IconTooltip key={workspace.id} label={`${workspace.name} in ${project.name}`} placement="right">
                 <Button
                   variant={workspace.id === activeWorkspaceId ? "secondary" : "ghost"}
-                  size="icon-sm"
+                  size="icon-lg"
                   aria-label={`${workspace.name} (workspace)`}
                   aria-current={workspace.id === activeWorkspaceId}
                   onPress={() => {
                     selectWorkspace(workspace.id);
                   }}
                 >
-                  <span className="text-xs">{initialOf(workspace.name)}</span>
+                  <span className="text-sm font-medium">{initialOf(workspace.name)}</span>
                 </Button>
               </IconTooltip>
             ))}
           <IconTooltip label="New workspace" placement="right">
             <Button
               variant="ghost"
-              size="icon-sm"
+              size="icon-lg"
               aria-label={`New workspace in ${project.name}`}
               className="text-muted-foreground"
               onPress={() => {
                 openNewWorkspace(project.id);
               }}
             >
-              <Plus aria-hidden />
+              <Plus aria-hidden className="size-5" />
             </Button>
           </IconTooltip>
         </section>
@@ -63,12 +63,12 @@ export function CompactWorkspaces() {
       <IconTooltip label="Add project" placement="right">
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon-lg"
           aria-label="Add project"
           className="text-muted-foreground"
           onPress={openAddProject}
         >
-          <Plus aria-hidden />
+          <Plus aria-hidden className="size-5" />
         </Button>
       </IconTooltip>
     </div>

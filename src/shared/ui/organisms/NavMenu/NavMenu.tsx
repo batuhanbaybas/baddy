@@ -40,9 +40,9 @@ export function NavMenuItem({ icon, label, className, ...props }: NavMenuItemPro
       <IconTooltip label={label} placement="right">
         <Button
           variant="ghost"
-          size="icon"
+          size="icon-lg"
           aria-label={label}
-          className={cn("text-sidebar-foreground", className)}
+          className={cn("text-sidebar-foreground [&_svg:not([class*='size-'])]:size-5", className)}
           {...props}
         >
           {icon}
