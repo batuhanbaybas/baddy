@@ -9,7 +9,7 @@ import {
   type AgentTarget,
 } from "@/features/agent/model/selection";
 import { modelLabel } from "@/features/agent/lib/models";
-import { useSelectedAgentId } from "@/features/agent/model/modelPreferences";
+import { useModelPreferences, useSelectedAgentId } from "@/features/agent/model/modelPreferences";
 import { useAgentsForPicker } from "@/features/agent/model/useAgentModels";
 import { useAgentCatalog } from "@/features/agent/model/useAgentCatalog";
 import { useClaudeAccount } from "@/features/agent/model/useClaudeAccount";
@@ -43,7 +43,9 @@ export function AgentInput({ target, onConnectAgent }: AgentInputProps) {
   const agents = useAgentsForPicker(catalog.status === "ready" ? catalog.agents : []);
   // The agent is chosen once on the Agents page, so the message box only offers its model and mode.
   const selectedAgentId = useSelectedAgentId();
+  const defaultMode = useModelPreferences((state) => state.defaultModes[selectedAgentId ?? agents[0]?.id ?? ""]);
   const selection = resolveSelection(agents, {
+    ...(defaultMode === undefined ? {} : { modeId: defaultMode }),
     ...picked,
     ...(selectedAgentId === null ? {} : { agentId: selectedAgentId }),
   });

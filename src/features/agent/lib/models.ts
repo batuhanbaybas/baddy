@@ -52,6 +52,16 @@ export function agentsForPicker(
   }));
 }
 
+/** Reads untrusted persisted data into a record of strings per agent (the default mode of each). */
+export function parseStringRecord(persisted: unknown): Record<string, string> {
+  if (typeof persisted !== "object" || persisted === null) return {};
+  const result: Record<string, string> = {};
+  for (const [key, value] of Object.entries(persisted)) {
+    if (typeof value === "string") result[key] = value;
+  }
+  return result;
+}
+
 /** Reads untrusted persisted data (localStorage can hold anything) into the chosen model ids per agent. */
 export function parseChosenModels(persisted: unknown): Record<string, string[]> {
   if (typeof persisted !== "object" || persisted === null) return {};

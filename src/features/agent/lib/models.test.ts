@@ -7,6 +7,7 @@ import {
   modelLabel,
   normalizeChoice,
   parseChosenModels,
+  parseStringRecord,
   shownModels,
 } from "./models";
 
@@ -87,5 +88,12 @@ describe("parseChosenModels", () => {
   it("keeps valid lists and drops everything else", () => {
     expect(parseChosenModels({ a: ["x", "y"], b: "z", c: [1], d: [] })).toEqual({ a: ["x", "y"], d: [] });
     for (const bad of [null, undefined, "a", 3, ["x"]]) expect(parseChosenModels(bad)).toEqual({});
+  });
+});
+
+describe("parseStringRecord", () => {
+  it("keeps string values and drops everything else", () => {
+    expect(parseStringRecord({ a: "plan", b: 3, c: null })).toEqual({ a: "plan" });
+    for (const bad of [null, undefined, "a", 3]) expect(parseStringRecord(bad)).toEqual({});
   });
 });
