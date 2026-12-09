@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Bot, TriangleAlert } from "lucide-react";
+import { Bot, PanelLeftClose, PanelRightClose, TriangleAlert } from "lucide-react";
 import { createFileRoute, Outlet, useNavigate, useParams, useRouter } from "@tanstack/react-router";
 import {
   AgentActivity,
@@ -27,7 +27,19 @@ import {
 } from "@/features/workspace";
 import { shortcuts } from "@/app/shortcuts";
 import { useHotkey } from "@/shared/hooks";
-import { InlineNotice, NavMenu, NavMenuItem, ShortcutsMenu, SidebarLayout, WorkbenchLayout } from "@/shared/ui";
+import {
+  Button,
+  InlineNotice,
+  NavMenu,
+  NavMenuItem,
+  ShortcutsMenu,
+  SidebarLayout,
+  useWorkbenchPanes,
+  WorkbenchLayout,
+} from "@/shared/ui";
+
+// `aria-keyshortcuts` for the pane toggles in `shortcuts.ts` (Mod = ⌘ on macOS, Ctrl elsewhere).
+const PANE_KEY_SHORTCUTS = { primary: "Meta+B Control+B", secondary: "Meta+Shift+B Control+Shift+B" } as const;
 
 /**
  * Pathless layout route (no URL segment): the workbench stays mounted for every child route.
@@ -60,6 +72,13 @@ function WorkbenchRoute() {
   });
   const toggleConversation = useToggleConversationDrawer(activeWorkspaceId);
   useHotkey(shortcuts.toggleConversation.key, toggleConversation);
+  const panes = useWorkbenchPanes();
+  useHotkey(shortcuts.togglePrimarySidebar.key, () => {
+    panes.toggle("primary");
+  });
+  useHotkey(shortcuts.toggleSecondarySidebar.key, () => {
+    panes.toggle("secondary");
+  });
   const { workspaceId: fileWorkspaceId, _splat: currentFilePath = null } = useParams({ strict: false });
 
   const router = useRouter();
@@ -99,6 +118,10 @@ function WorkbenchRoute() {
 
   return (
     <WorkbenchLayout
+      panes={panes}
+      keyShortcuts={PANE_KEY_SHORTCUTS}
+      primarySidebarName="workspaces"
+      secondarySidebarName="changed files"
       primarySidebar={
         <SidebarLayout
           menu={
@@ -113,6 +136,14 @@ function WorkbenchRoute() {
                 }}
               />
               <ShortcutsMenu shortcuts={Object.values(shortcuts)} />
+              <NavMenuItem
+                icon={<PanelLeftClose aria-hidden />}
+                label="Hide sidebar"
+                aria-keyshortcuts={PANE_KEY_SHORTCUTS.primary}
+                onPress={() => {
+                  panes.toggle("primary");
+                }}
+              />
             </NavMenu>
           }
         >
@@ -173,6 +204,19 @@ function WorkbenchRoute() {
       }
       secondarySidebar={
         <WorkspaceSidebar
+          actions={
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label="Hide changed files"
+              aria-keyshortcuts={PANE_KEY_SHORTCUTS.secondary}
+              onPress={() => {
+                panes.toggle("secondary");
+              }}
+            >
+              <PanelRightClose aria-hidden />
+            </Button>
+          }
           currentFilePath={fileWorkspaceId === activeWorkspaceId ? currentFilePath : null}
           onOpenFile={(path) => {
             if (activeWorkspaceId === null) return;

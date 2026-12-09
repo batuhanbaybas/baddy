@@ -1,14 +1,19 @@
+import type { ReactNode } from "react";
 import { ChangedFilesView } from "@/features/workspace/ui/ChangedFilesView";
 import { ProjectFilesView, type ProjectFilesViewProps } from "@/features/workspace/ui/ProjectFilesView";
 import { TabbedPanel } from "@/shared/ui";
 
-export type WorkspaceSidebarProps = ProjectFilesViewProps;
+export type WorkspaceSidebarProps = ProjectFilesViewProps & {
+  /** Controls at the right of the header, e.g. the button that hides this pane. */
+  actions?: ReactNode;
+};
 
 /** Right pane: what the agent changed, and the whole project as a file tree. */
-export function WorkspaceSidebar(props: WorkspaceSidebarProps) {
+export function WorkspaceSidebar({ actions, ...props }: WorkspaceSidebarProps) {
   return (
     <TabbedPanel
       label="Workspace views"
+      actions={actions}
       tabs={[
         { id: "changes", label: "Changes", content: <ChangedFilesView {...props} /> },
         {
