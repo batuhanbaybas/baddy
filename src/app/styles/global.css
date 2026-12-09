@@ -13,7 +13,7 @@
 @import "@fontsource-variable/geist";
 
 /* Desktop app: dark mode follows the OS setting for now (manual theme switching comes later). */
-@custom-variant dark (@media (prefers-color-scheme: dark));
+@custom-variant dark (&:where([data-color-scheme="dark"], [data-color-scheme="dark"] *));
 
 /*
  * 12-column grid system (see src/shared/ui/templates/Grid).
@@ -205,83 +205,81 @@
 }
 
 /* ----------------------------------------------------------------- Dark */
-@media (prefers-color-scheme: dark) {
-  :root {
-    /* Surfaces & text */
-    --background: oklch(0.19 0.012 285);
-    --foreground: oklch(0.93 0.01 285);
-    --card: oklch(0.215 0.014 285);
-    --card-foreground: oklch(0.93 0.01 285);
-    --popover: oklch(0.23 0.016 285);
-    --popover-foreground: oklch(0.93 0.01 285);
-    --muted: oklch(0.255 0.014 285);
-    --muted-foreground: oklch(0.7 0.02 285);
-    --border: oklch(1 0 0 / 9%);
-    --input: oklch(1 0 0 / 14%);
+:root[data-color-scheme="dark"] {
+  /* Surfaces & text */
+  --background: oklch(0.19 0.012 285);
+  --foreground: oklch(0.93 0.01 285);
+  --card: oklch(0.215 0.014 285);
+  --card-foreground: oklch(0.93 0.01 285);
+  --popover: oklch(0.23 0.016 285);
+  --popover-foreground: oklch(0.93 0.01 285);
+  --muted: oklch(0.255 0.014 285);
+  --muted-foreground: oklch(0.7 0.02 285);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 14%);
 
-    /* Brand colors are accent-derived — see "Accent color" below. */
-    --secondary: oklch(0.27 0.016 285);
-    --secondary-foreground: oklch(0.92 0.01 285);
-    --destructive: oklch(0.76 0.12 20);
+  /* Brand colors are accent-derived — see "Accent color" below. */
+  --secondary: oklch(0.27 0.016 285);
+  --secondary-foreground: oklch(0.92 0.01 285);
+  --destructive: oklch(0.76 0.12 20);
 
-    /* Status */
-    --success: oklch(0.3 0.045 160);
-    --success-foreground: oklch(0.85 0.09 160);
-    --warning: oklch(0.31 0.045 85);
-    --warning-foreground: oklch(0.88 0.09 90);
-    --info: oklch(0.3 0.045 240);
-    --info-foreground: oklch(0.84 0.07 235);
+  /* Status */
+  --success: oklch(0.3 0.045 160);
+  --success-foreground: oklch(0.85 0.09 160);
+  --warning: oklch(0.31 0.045 85);
+  --warning-foreground: oklch(0.88 0.09 90);
+  --info: oklch(0.3 0.045 240);
+  --info-foreground: oklch(0.84 0.07 235);
 
-    /* Diff */
-    --diff-added: oklch(0.27 0.04 160);
-    --diff-added-emphasis: oklch(0.36 0.07 160);
-    --diff-added-foreground: oklch(0.85 0.09 160);
-    --diff-removed: oklch(0.27 0.04 20);
-    --diff-removed-emphasis: oklch(0.36 0.07 20);
-    --diff-removed-foreground: oklch(0.83 0.08 20);
+  /* Diff */
+  --diff-added: oklch(0.27 0.04 160);
+  --diff-added-emphasis: oklch(0.36 0.07 160);
+  --diff-added-foreground: oklch(0.85 0.09 160);
+  --diff-removed: oklch(0.27 0.04 20);
+  --diff-removed-emphasis: oklch(0.36 0.07 20);
+  --diff-removed-foreground: oklch(0.83 0.08 20);
 
-    /* Comment kinds */
-    --comment-issue: oklch(0.3 0.045 20);
-    --comment-issue-foreground: oklch(0.83 0.08 20);
-    --comment-question: oklch(0.3 0.045 240);
-    --comment-question-foreground: oklch(0.84 0.07 235);
-    --comment-suggestion: oklch(0.3 0.045 310);
-    --comment-suggestion-foreground: oklch(0.84 0.08 310);
-    --comment-praise: oklch(0.3 0.045 160);
-    --comment-praise-foreground: oklch(0.85 0.09 160);
+  /* Comment kinds */
+  --comment-issue: oklch(0.3 0.045 20);
+  --comment-issue-foreground: oklch(0.83 0.08 20);
+  --comment-question: oklch(0.3 0.045 240);
+  --comment-question-foreground: oklch(0.84 0.07 235);
+  --comment-suggestion: oklch(0.3 0.045 310);
+  --comment-suggestion-foreground: oklch(0.84 0.08 310);
+  --comment-praise: oklch(0.3 0.045 160);
+  --comment-praise-foreground: oklch(0.85 0.09 160);
 
-    /* Editor surfaces */
-    --editor: oklch(0.19 0.012 285);
-    --editor-foreground: oklch(0.9 0.01 285);
-    --editor-gutter: oklch(0.2 0.012 285);
-    --editor-gutter-foreground: oklch(0.6 0.015 285);
-    --editor-line-active: oklch(0.225 0.015 285);
+  /* Editor surfaces */
+  --editor: oklch(0.19 0.012 285);
+  --editor-foreground: oklch(0.9 0.01 285);
+  --editor-gutter: oklch(0.2 0.012 285);
+  --editor-gutter-foreground: oklch(0.6 0.015 285);
+  --editor-line-active: oklch(0.225 0.015 285);
 
-    /* Syntax highlighting (true pastels on dark) */
-    --syntax-keyword: oklch(0.8 0.11 305);
-    --syntax-string: oklch(0.84 0.1 155);
-    --syntax-number: oklch(0.84 0.1 60);
-    --syntax-comment: oklch(0.64 0.02 285);
-    --syntax-function: oklch(0.82 0.09 250);
-    --syntax-type: oklch(0.84 0.08 195);
-    --syntax-constant: oklch(0.8 0.1 15);
-    --syntax-operator: oklch(0.8 0.03 285);
-    --syntax-punctuation: oklch(0.7 0.02 285);
-    --syntax-tag: oklch(0.8 0.1 15);
-    --syntax-attribute: oklch(0.86 0.09 85);
+  /* Syntax highlighting (true pastels on dark) */
+  --syntax-keyword: oklch(0.8 0.11 305);
+  --syntax-string: oklch(0.84 0.1 155);
+  --syntax-number: oklch(0.84 0.1 60);
+  --syntax-comment: oklch(0.64 0.02 285);
+  --syntax-function: oklch(0.82 0.09 250);
+  --syntax-type: oklch(0.84 0.08 195);
+  --syntax-constant: oklch(0.8 0.1 15);
+  --syntax-operator: oklch(0.8 0.03 285);
+  --syntax-punctuation: oklch(0.7 0.02 285);
+  --syntax-tag: oklch(0.8 0.1 15);
+  --syntax-attribute: oklch(0.86 0.09 85);
 
-    /* Charts */
-    --chart-1: oklch(0.78 0.1 285);
-    --chart-2: oklch(0.8 0.1 160);
-    --chart-3: oklch(0.78 0.08 235);
-    --chart-4: oklch(0.83 0.09 60);
-    --chart-5: oklch(0.76 0.1 15);
+  /* Charts */
+  --chart-1: oklch(0.78 0.1 285);
+  --chart-2: oklch(0.8 0.1 160);
+  --chart-3: oklch(0.78 0.08 235);
+  --chart-4: oklch(0.83 0.09 60);
+  --chart-5: oklch(0.76 0.1 15);
 
-    /* Sidebar */
-    --sidebar: oklch(0.205 0.013 285);
-    --sidebar-foreground: oklch(0.9 0.01 285);
-    --sidebar-border: oklch(1 0 0 / 8%);
-  }
+  /* Sidebar */
+  --sidebar: oklch(0.205 0.013 285);
+  --sidebar-foreground: oklch(0.9 0.01 285);
+  --sidebar-border: oklch(1 0 0 / 8%);
 }
 
 /* --------------------------------------------------------- Accent color */
@@ -336,22 +334,20 @@
   --sidebar-ring: var(--ring);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root,
-  [data-accent-color] {
-    --primary: oklch(0.8 0.09 var(--accent-hue));
-    --primary-foreground: oklch(0.22 0.04 var(--accent-hue));
-    --ring: oklch(0.7 0.09 var(--accent-hue));
-    --accent: oklch(0.29 0.03 var(--accent-hue));
-    --accent-foreground: oklch(0.93 0.03 var(--accent-hue));
-    --editor-selection: oklch(0.35 0.06 var(--accent-hue));
-    --editor-cursor: oklch(0.82 0.09 var(--accent-hue));
-    --sidebar-primary: var(--primary);
-    --sidebar-primary-foreground: var(--primary-foreground);
-    --sidebar-accent: oklch(0.27 0.025 var(--accent-hue));
-    --sidebar-accent-foreground: var(--accent-foreground);
-    --sidebar-ring: var(--ring);
-  }
+:root[data-color-scheme="dark"],
+:root[data-color-scheme="dark"] [data-accent-color] {
+  --primary: oklch(0.8 0.09 var(--accent-hue));
+  --primary-foreground: oklch(0.22 0.04 var(--accent-hue));
+  --ring: oklch(0.7 0.09 var(--accent-hue));
+  --accent: oklch(0.29 0.03 var(--accent-hue));
+  --accent-foreground: oklch(0.93 0.03 var(--accent-hue));
+  --editor-selection: oklch(0.35 0.06 var(--accent-hue));
+  --editor-cursor: oklch(0.82 0.09 var(--accent-hue));
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(0.27 0.025 var(--accent-hue));
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-ring: var(--ring);
 }
 
 @layer base {
@@ -390,8 +386,14 @@
   }
   html {
     @apply font-sans;
-    /* Native controls and scrollbars follow the OS light/dark mode, like the tokens above. */
+    /* Native controls and scrollbars follow the shown scheme, like the tokens above. */
     color-scheme: light dark;
+  }
+  html[data-color-scheme="light"] {
+    color-scheme: light;
+  }
+  html[data-color-scheme="dark"] {
+    color-scheme: dark;
   }
   html,
   body,

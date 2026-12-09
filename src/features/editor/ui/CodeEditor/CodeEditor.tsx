@@ -56,6 +56,8 @@ export type CodeEditorProps = {
   /** Keys (CodeMirror notation) that jump to the next / previous change. */
   nextChangeKey?: string;
   previousChangeKey?: string;
+  /** Mark a small change inside its own line instead of showing the old line as a block above it. */
+  inlineDiffs?: boolean;
 };
 
 /** A CodeMirror editor for one file. The view is created once; its document is swapped per file. */
@@ -74,6 +76,7 @@ export function CodeEditor({
   original = null,
   nextChangeKey = "Alt-F5",
   previousChangeKey = "Shift-Alt-F5",
+  inlineDiffs = false,
 }: CodeEditorProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
@@ -83,8 +86,10 @@ export function CodeEditor({
 
   // The extensions are built once, so they call the latest handlers through this ref.
   const handlersRef = useRef({ onDirtyChange, onSave, onRequestAnnotation });
+  const inlineDiffsRef = useRef(inlineDiffs);
   useLayoutEffect(() => {
     handlersRef.current = { onDirtyChange, onSave, onRequestAnnotation };
+    inlineDiffsRef.current = inlineDiffs;
   });
 
   useEffect(() => {
@@ -143,7 +148,9 @@ export function CodeEditor({
       createEditorState(text, [
         extensionsRef.current ?? [],
         diffCompartment.of(
-          original === null ? [] : diffView(original, { next: nextChangeKey, previous: previousChangeKey }),
+          original === null
+            ? []
+            : diffView(original, { next: nextChangeKey, previous: previousChangeKey }, inlineDiffsRef.current),
         ),
       ]),
     );
@@ -166,6 +173,18 @@ export function CodeEditor({
       isCurrent = false;
     };
   }, [path, text, label, original, nextChangeKey, previousChangeKey]);
+
+  // Switching the diff style redraws the changes in place; the document, undo history and cursor stay.
+  useEffect(() => {
+    if (original === null) return;
+    viewRef.current?.dispatch({
+      effects: diffCompartment.reconfigure(
+        diffView(original, { next: nextChangeKey, previous: previousChangeKey }, inlineDiffs),
+      ),
+    });
+    // Only the style: a new `original` or key already rebuilds the state above.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inlineDiffs]);
 
   useEffect(() => {
     viewRef.current?.dispatch({ effects: setAnnotations.of(annotations) });

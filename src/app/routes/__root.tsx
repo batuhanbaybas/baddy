@@ -1,7 +1,8 @@
 import { lazy, Suspense } from "react";
 import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, Outlet } from "@tanstack/react-router";
-import { useAccentColor } from "@/features/preferences";
+import { useAccentColor, useColorSchemePreference, useEditorFontSize } from "@/features/preferences";
+import { useColorScheme } from "@/shared/hooks";
 import { Theme, Toaster } from "@/shared/ui";
 
 // Devtools are loaded only in development so they never ship in the production bundle.
@@ -27,9 +28,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootLayout() {
   const accentColor = useAccentColor();
+  const editorFontSize = useEditorFontSize();
+  useColorScheme(useColorSchemePreference());
 
   return (
-    <Theme accentColor={accentColor}>
+    <Theme accentColor={accentColor} editorFontSize={editorFontSize}>
       <Outlet />
       <Toaster />
       <Suspense>

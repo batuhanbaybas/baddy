@@ -10,7 +10,7 @@ const chrome = EditorView.theme({
     height: "100%",
     backgroundColor: "var(--editor)",
     color: "var(--editor-foreground)",
-    fontSize: "13px",
+    fontSize: "var(--editor-font-size, 13px)",
   },
   "&.cm-focused": { outline: "none" },
   ".cm-scroller": {

@@ -3,6 +3,7 @@ import { useBlocker } from "@tanstack/react-router";
 import { CircleAlert, CloudAlert, LoaderCircle, Save } from "lucide-react";
 import { toAppError } from "@/lib/tauri";
 import { CodeEditor, type CodeEditorHandle, type EditorAnnotation } from "@/features/editor";
+import { useDiffStyle } from "@/features/preferences";
 import { createAnchor, lineRangeLabel, splitLines, type LineRange } from "@/features/review/lib/anchor";
 import { placeComments } from "@/features/review/lib/placeComments";
 import { useCommentActions, useWorkspaceComments } from "@/features/review/model/comments";
@@ -52,6 +53,7 @@ export function FileEditor({
   previousChangeKey,
 }: FileEditorProps) {
   const editorRef = useRef<CodeEditorHandle>(null);
+  const diffStyle = useDiffStyle();
   const versionRef = useRef(initialVersion);
   const [isDirty, setIsDirty] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>({ status: "idle" });
@@ -247,6 +249,7 @@ export function FileEditor({
             original={original}
             nextChangeKey={nextChangeKey}
             previousChangeKey={previousChangeKey}
+            inlineDiffs={diffStyle === "inline"}
             annotations={annotations}
             renderAnnotation={renderAnnotation}
             annotateKey={commentKey}
