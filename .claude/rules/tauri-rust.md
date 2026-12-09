@@ -66,4 +66,5 @@ paths:
 - A file that does not parse is renamed to `*.corrupt` (and treated as empty); a file with another `version` is refused with `unsupported` and left alone. When a schema changes, bump `FORMAT_VERSION` and migrate in `read_versioned`.
 
 ## Module size
+- **Non-negotiable:** no `.rs` file grows past ~200 lines (tests included). When an edit would cross it, split first. Check with `find src-tauri/src -name '*.rs' | xargs wc -l | sort -rn | head`.
 - A module over ~200 lines is a directory: `mod.rs` holds the doc comment and `pub use` re-exports (so paths like `crate::files::read_file` stay stable), one submodule per responsibility, tests next to the code they cover, shared test helpers in a `#[cfg(test)] mod test_support`. Use `pub(super)` for items only sibling submodules need.

@@ -76,6 +76,7 @@ src-tauri/src/
 - **No component duplication.** Before writing a new component, search `src/shared/ui/` and `src/features/*/ui/`; reuse it or extend it with a variant.
 - **Stay within Atomic Design + feature-based structure**; dependency direction is `app → features → shared`.
 - **12-column grid for all layouts** (`Grid`/`GridItem` from `@/shared/ui`), responsive via container queries so it works inside resizable panels. The workbench's resizable panes take their default sizes from grid spans (`spanToPercent`). Details: section 7 of `.claude/rules/react-frontend.md`.
+- **No long files.** A Rust file over ~200 lines (tests included) must be split into a directory module with one submodule per responsibility (`mod.rs` re-exports, tests beside their code); see "Module size" in `.claude/rules/tauri-rust.md`. On the frontend a component over ~150 lines is split (`react-frontend.md` §4). Check line counts before calling a change done.
 - **English only** for code comments, docs, rules, skills, commit messages, test names and all user-facing UI text.
 
 ## Research and staying current
