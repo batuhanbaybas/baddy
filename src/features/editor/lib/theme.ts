@@ -29,6 +29,20 @@ const chrome = EditorView.theme({
   },
   ".cm-activeLineGutter": { backgroundColor: "var(--editor-line-active)" },
   ".cm-lineNumbers .cm-gutterElement": { paddingInline: "12px 8px" },
+  // The "+" that starts a comment: only the hovered line shows it.
+  ".cm-comment-gutter .cm-gutterElement": { cursor: "pointer", paddingInline: "6px 0" },
+  ".cm-comment-add": {
+    display: "inline-block",
+    width: "16px",
+    textAlign: "center",
+    lineHeight: "1.3",
+    fontWeight: "600",
+    borderRadius: "4px",
+    backgroundColor: "var(--primary)",
+    color: "var(--primary-foreground)",
+    opacity: "0",
+  },
+  ".cm-comment-gutter .cm-gutterElement:hover .cm-comment-add": { opacity: "1" },
   ".cm-foldPlaceholder": {
     backgroundColor: "var(--editor-line-active)",
     border: "none",

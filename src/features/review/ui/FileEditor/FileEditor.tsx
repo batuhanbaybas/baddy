@@ -255,6 +255,10 @@ export function FileEditor({
             }}
           />
         </div>
+        <p className="shrink-0 border-t px-3 py-1.5 text-xs text-muted-foreground">
+          Leave feedback for the agent: click the + beside a line, or drag down the line numbers to cover several lines.{" "}
+          {"\u2318"}/Ctrl + Enter comments on the selected lines.
+        </p>
       </div>
       <Dialog
         isOpen={blocker.status === "blocked"}

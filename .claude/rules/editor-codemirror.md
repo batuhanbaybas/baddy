@@ -18,7 +18,7 @@ paths:
 - Lines wrap (`EditorView.lineWrapping`): panes are narrow, and it keeps comment boxes inside the visible width.
 - `lib/theme.ts` (`editorTheme()`) holds the chrome and `HighlightStyle`; `lib/languages.ts` maps extensions to lazily loaded languages through `languageCompartment`.
 - `lib/extensions/annotations.ts`: block boxes under line ranges (comments, a comment draft). Positions live in a `StateField` and move with edits; `setAnnotations` only places ids it has not seen (a stale line number never moves an existing box), so give a draft a new id to move it. The boxes are filled by the host through a React **portal** into the widget element (`AnnotationHost.mount`), which keeps React context (theme, stores) — prefer this over `createRoot`. Widgets return `ignoreEvent() → true`, so typing in a box never reaches the editor.
-- `lib/extensions/lineActions.ts`: clicking a line number or the comment key (`shortcuts.addComment`, Mod-Enter) asks to annotate the selected lines (`selectedLines`).
+- `lib/extensions/lineActions.ts`: ways to start a comment — a "+" in a margin gutter (`cm-comment-gutter`, shown on the hovered line by `theme.ts`), the line numbers (click one line, or press and drag over several: the range is selected while dragging and requested on release, `lineRangeSelection`), and the comment key (`shortcuts.addComment`, Mod-Enter) for the selected lines (`selectedLines`). `FileEditor` shows a one-line hint under the editor so the feature is discoverable.
 - File contents come from the Rust commands `read_project_file` / `write_project_file` (review feature `api/files.ts`); binary and over-2 MB files arrive as a notice (`FileContent.kind`), never as text.
 
 ## Writing extensions
