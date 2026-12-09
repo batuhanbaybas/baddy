@@ -5,6 +5,8 @@ export type AgentModel = {
   id: string;
   /** Label shown in the UI. */
   name: string;
+  /** The agent's own note on the model, usually naming its version ("Opus 5.5 · Best for most tasks"); `null` in the built-in list. */
+  description: string | null;
 };
 
 export type AgentMode = {

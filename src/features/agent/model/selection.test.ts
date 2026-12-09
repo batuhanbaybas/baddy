@@ -11,11 +11,16 @@ const claudeCode: Agent = {
   id: "claude-code",
   name: "Claude Code",
   models: [
-    { id: "default", name: "Default" },
-    { id: "opus", name: "Opus" },
+    { id: "default", name: "Default", description: null },
+    { id: "opus", name: "Opus", description: null },
   ],
 };
-const codex: Agent = { modes, id: "codex", name: "Codex", models: [{ id: "default", name: "Default" }] };
+const codex: Agent = {
+  modes,
+  id: "codex",
+  name: "Codex",
+  models: [{ id: "default", name: "Default", description: null }],
+};
 const agents = [claudeCode, codex];
 
 describe("resolveSelection", () => {
@@ -50,7 +55,7 @@ describe("resolveSelection", () => {
       resolveSelection(
         [
           { id: "x", name: "X", models: [], modes },
-          { id: "y", name: "Y", models: [{ id: "default", name: "Default" }], modes: [] },
+          { id: "y", name: "Y", models: [{ id: "default", name: "Default", description: null }], modes: [] },
         ],
         {},
       ),

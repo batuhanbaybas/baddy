@@ -1,11 +1,27 @@
 import { Channel } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { call } from "@/lib/tauri";
-import type { Agent, AgentEvent, AgentMessage, TurnResult, ClaudeAccount, ClaudeSignInMethod } from "@/shared/types";
+import type {
+  Agent,
+  AgentEvent,
+  AgentMessage,
+  AgentModel,
+  TurnResult,
+  ClaudeAccount,
+  ClaudeSignInMethod,
+} from "@/shared/types";
 
 /** Agents the user can talk to, from Rust (`list_agents`). */
 export function listAgents(): Promise<Agent[]> {
   return call<Agent[]>("list_agents");
+}
+
+/**
+ * The models the agent itself offers, with their versions (`list_agent_models`). Starts the agent for a moment,
+ * so the first call can take several seconds.
+ */
+export function listAgentModels(agentId: string): Promise<AgentModel[]> {
+  return call<AgentModel[]>("list_agent_models", { agentId });
 }
 
 /**

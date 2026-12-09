@@ -5,13 +5,14 @@
 use std::sync::{Arc, Mutex};
 
 use std::path::PathBuf;
+use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 use tauri::State;
 use tauri::ipc::Channel;
 use tokio::sync::Notify;
 
-use crate::acp::LaunchSpec;
+use crate::acp::{self, LaunchSpec};
 use crate::agent_session::{AgentEvent, AgentSessions, EventSink, Turn, TurnResult};
 use crate::executables::{find_executable, search_dirs};
 use crate::projects::ProjectRegistry;
@@ -26,6 +27,9 @@ pub struct AgentModel {
     pub id: String,
     /// Label shown in the UI.
     pub name: String,
+    /// The agent's own note on the model, usually naming its version ("Opus 4.5 · Best for most tasks");
+    /// `None` in the built-in list.
+    pub description: Option<String>,
 }
 
 /// How the agent treats its own actions (e.g. asking before every edit, or planning only).
@@ -68,6 +72,7 @@ fn model(id: &str, name: &str) -> AgentModel {
     AgentModel {
         id: id.into(),
         name: name.into(),
+        description: None,
     }
 }
 
@@ -121,17 +126,23 @@ pub fn agent_catalog() -> Vec<Agent> {
     )]
 }
 
-/// Checks that a message targets a known agent/model and is not blank.
+/// Whether `id` looks like a model value an agent can name: its built-in aliases, or any value from the agent's
+/// own list (`list_agent_models`, e.g. `claude-opus-5`). The agent decides whether it knows it.
+fn is_model_value(id: &str) -> bool {
+    !id.is_empty()
+        && id.len() <= 100
+        && id
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.' | ':' | '[' | ']'))
+}
+
+/// Checks that a message targets a known agent, a model value and a known mode, and is not blank.
 pub fn validate_message(catalog: &[Agent], request: &AgentMessage) -> AppResult<()> {
     let agent = catalog
         .iter()
         .find(|agent| agent.id == request.agent_id)
         .ok_or_else(|| AppError::NotFound(format!("agent '{}'", request.agent_id)))?;
-    if !agent
-        .models
-        .iter()
-        .any(|model| model.id == request.model_id)
-    {
+    if !is_model_value(&request.model_id) {
         return Err(AppError::NotFound(format!(
             "model '{}' for {}",
             request.model_id, agent.name
@@ -152,6 +163,29 @@ pub fn validate_message(catalog: &[Agent], request: &AgentMessage) -> AppResult<
 #[tauri::command]
 pub fn list_agents() -> AppResult<Vec<Agent>> {
     Ok(agent_catalog())
+}
+
+/// How long listing the models may take: the first run downloads the adapter with `npx`.
+const MODEL_LIST_LIMIT: Duration = Duration::from_secs(90);
+
+/// The models the agent itself offers, with their full names and versions ("Opus 5.5"). Starts the agent, opens a
+/// session in an empty folder of baddy's own (no project is read and nothing is sent to the model) and stops it.
+#[tauri::command]
+pub async fn list_agent_models(agent_id: String) -> AppResult<Vec<AgentModel>> {
+    if !agent_catalog().iter().any(|agent| agent.id == agent_id) {
+        return Err(AppError::NotFound(format!("agent '{agent_id}'")));
+    }
+    let folder = std::env::temp_dir().join("baddy-model-list");
+    std::fs::create_dir_all(&folder)?;
+    let listed = acp::probe_models(&claude_launch(), folder, MODEL_LIST_LIMIT).await?;
+    Ok(listed
+        .into_iter()
+        .map(|model| AgentModel {
+            id: model.value,
+            name: model.name,
+            description: model.description,
+        })
+        .collect())
 }
 
 /// The one running sign-in, so it can be cancelled and a second one cannot start.
@@ -361,7 +395,7 @@ mod tests {
             "notFound"
         );
         assert_eq!(
-            validate_message(&catalog, &request("claude-code", "nope", "hi"))
+            validate_message(&catalog, &request("claude-code", "no pe", "hi"))
                 .unwrap_err()
                 .kind(),
             "notFound"
@@ -381,6 +415,15 @@ mod tests {
             "notFound"
         );
         assert!(validate_message(&catalog, &request("claude-code", "opus", "Fix it")).is_ok());
+        assert!(
+            validate_message(&catalog, &request("claude-code", "claude-opus-5", "Fix it")).is_ok()
+        );
+        assert_eq!(
+            validate_message(&catalog, &request("claude-code", "", "hi"))
+                .unwrap_err()
+                .kind(),
+            "notFound"
+        );
     }
 }
 

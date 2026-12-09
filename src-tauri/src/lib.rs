@@ -24,6 +24,7 @@ pub fn run() {
         ))
         .invoke_handler(tauri::generate_handler![
             commands::agent::list_agents,
+            commands::agent::list_agent_models,
             commands::agent::claude_account,
             commands::agent::claude_sign_in,
             commands::agent::cancel_claude_sign_in,

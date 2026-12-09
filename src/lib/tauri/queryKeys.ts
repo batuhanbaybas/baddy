@@ -5,6 +5,7 @@
  */
 export const queryKeys = {
   agents: () => ["agents"] as const,
+  agentModels: (agentId: string) => ["agentModels", agentId] as const,
   claudeAccount: () => ["claudeAccount"] as const,
   projectChanges: (projectPath: string) => ["projectChanges", projectPath] as const,
   directories: (projectPath: string) => ["directory", projectPath] as const,
