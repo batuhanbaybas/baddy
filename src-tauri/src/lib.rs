@@ -1,7 +1,9 @@
 pub mod acp;
 pub mod agent_session;
+pub mod agents;
 pub mod changes;
 pub mod claude_account;
+pub mod claude_agent;
 pub mod commands;
 pub mod error;
 pub mod executables;
@@ -18,21 +20,21 @@ pub fn run() {
         // Used from Rust only (commands::clipboard); the webview gets no clipboard permission.
         .plugin(tauri_plugin_clipboard_manager::init())
         .manage(projects::ProjectRegistry::default())
-        .manage(commands::agent::SignInControl::default())
+        .manage(commands::claude::SignInControl::default())
         .manage(agent_session::AgentSessions::new(
-            commands::agent::claude_launch(),
+            claude_agent::claude_launch(),
         ))
         .invoke_handler(tauri::generate_handler![
             commands::agent::list_agents,
             commands::agent::list_agent_models,
-            commands::agent::claude_account,
-            commands::agent::claude_sign_in,
-            commands::agent::cancel_claude_sign_in,
-            commands::agent::claude_sign_out,
-            commands::agent::answer_agent_permission,
-            commands::agent::cancel_agent_turn,
-            commands::agent::reset_agent_conversation,
-            commands::agent::send_agent_message,
+            commands::claude::claude_account,
+            commands::claude::claude_sign_in,
+            commands::claude::cancel_claude_sign_in,
+            commands::claude::claude_sign_out,
+            commands::conversation::answer_agent_permission,
+            commands::conversation::cancel_agent_turn,
+            commands::conversation::reset_agent_conversation,
+            commands::conversation::send_agent_message,
             commands::clipboard::copy_to_clipboard,
             commands::persistence::load_app_state,
             commands::persistence::save_app_state,

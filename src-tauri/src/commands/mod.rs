@@ -3,6 +3,8 @@
 //! To add a new command, see `.claude/skills/add-tauri-command`.
 
 pub mod agent;
+pub mod claude;
 pub mod clipboard;
+pub mod conversation;
 pub mod persistence;
 pub mod project;

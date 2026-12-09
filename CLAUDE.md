@@ -58,7 +58,7 @@ src/
     workspace/         # projects (one codebase) and their workspaces (one task each; Conductor-style), file tree, changed files
     editor/            # CodeMirror setup, extensions, theme, language loading
     review/            # comments, threads, review state
-    agent/             # agent input (composer + agent/model pickers); the Agents page (`/agents`, opened from the left menu) signs the user into their own Claude account (commands/agent.rs, claude_account.rs); the agent runs over ACP (acp.rs)
+    agent/             # agent input (composer + agent/model pickers); the Agents page (`/agents`, opened from the left menu) signs the user into their own Claude account (commands/claude.rs, claude_account.rs); the agent runs over ACP (acp.rs)
     export/            # feedback output for the agent
     preferences/       # user preferences (appearance: accent color), persisted locally
     # every feature: ui/ model/ api/ lib/ index.ts (public API)
