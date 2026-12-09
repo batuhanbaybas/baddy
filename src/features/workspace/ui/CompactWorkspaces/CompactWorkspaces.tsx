@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { Plus } from "lucide-react";
 import { initialOf } from "@/features/workspace/lib/initial";
 import {
@@ -7,17 +6,12 @@ import {
   useWorkspaceActions,
   useWorkspaces,
 } from "@/features/workspace/model/store";
-import { Button } from "@/shared/ui";
-
-/** A tooltip (the browser's `title`) around a button; the button itself keeps its accessible name. */
-function Tip({ text, children }: { text: string; children: ReactNode }) {
-  return <span title={text}>{children}</span>;
-}
+import { Button, IconTooltip } from "@/shared/ui";
 
 /**
  * The workspaces list while the left pane is collapsed to a rail: each project as a small badge with its
  * workspaces under it (a badge with the first letter; the active one is filled), then "new workspace" and
- * "add project". Names show as tooltips and are the buttons' accessible names.
+ * "add project". Names show as tooltips when the pointer rests on them and are the buttons' accessible names.
  */
 export function CompactWorkspaces() {
   const projects = useProjects();
@@ -29,16 +23,15 @@ export function CompactWorkspaces() {
     <div className="flex flex-col items-center gap-3 px-2 py-3">
       {projects.map((project) => (
         <section key={project.id} aria-label={project.name} className="flex flex-col items-center gap-1">
-          <span
-            title={project.name}
-            className="flex size-8 items-center justify-center rounded-lg bg-muted text-xs font-semibold text-muted-foreground"
-          >
-            {initialOf(project.name)}
-          </span>
+          <IconTooltip label={project.name} placement="right">
+            <span className="flex size-8 items-center justify-center rounded-lg bg-muted text-xs font-semibold text-muted-foreground">
+              {initialOf(project.name)}
+            </span>
+          </IconTooltip>
           {workspaces
             .filter((workspace) => workspace.projectId === project.id)
             .map((workspace) => (
-              <Tip key={workspace.id} text={`${workspace.name} in ${project.name}`}>
+              <IconTooltip key={workspace.id} label={`${workspace.name} in ${project.name}`} placement="right">
                 <Button
                   variant={workspace.id === activeWorkspaceId ? "secondary" : "ghost"}
                   size="icon-sm"
@@ -50,9 +43,9 @@ export function CompactWorkspaces() {
                 >
                   <span className="text-xs">{initialOf(workspace.name)}</span>
                 </Button>
-              </Tip>
+              </IconTooltip>
             ))}
-          <Tip text="New workspace">
+          <IconTooltip label="New workspace" placement="right">
             <Button
               variant="ghost"
               size="icon-sm"
@@ -64,10 +57,10 @@ export function CompactWorkspaces() {
             >
               <Plus aria-hidden />
             </Button>
-          </Tip>
+          </IconTooltip>
         </section>
       ))}
-      <Tip text="Add project">
+      <IconTooltip label="Add project" placement="right">
         <Button
           variant="ghost"
           size="icon-sm"
@@ -77,7 +70,7 @@ export function CompactWorkspaces() {
         >
           <Plus aria-hidden />
         </Button>
-      </Tip>
+      </IconTooltip>
     </div>
   );
 }

@@ -140,6 +140,7 @@ function WorkbenchRoute() {
           name="workspaces"
           isOpen={!panes.collapsed.primary}
           keyShortcuts={PANE_KEY_SHORTCUTS.primary}
+          shortcut={shortcuts.togglePrimarySidebar.key}
           onToggle={() => {
             panes.toggle("primary");
           }}
@@ -151,6 +152,7 @@ function WorkbenchRoute() {
           name="changed files"
           isOpen={!panes.collapsed.secondary}
           keyShortcuts={PANE_KEY_SHORTCUTS.secondary}
+          shortcut={shortcuts.toggleSecondarySidebar.key}
           onToggle={() => {
             panes.toggle("secondary");
           }}

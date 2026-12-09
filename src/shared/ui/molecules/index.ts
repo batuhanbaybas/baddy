@@ -3,6 +3,7 @@ export * from "./ActionMenu";
 export * from "./ContextMenu";
 export * from "./EmptyState";
 export * from "./FolderPickerField";
+export * from "./IconTooltip";
 export * from "./InlineNotice";
 export * from "./MultiSelectField";
 export * from "./OptionCardGroup";

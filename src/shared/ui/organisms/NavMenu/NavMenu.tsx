@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/shared/lib";
 import { Button } from "@/shared/ui/primitives";
+import { IconTooltip } from "@/shared/ui/molecules/IconTooltip";
 import { useCompactNav } from "./compactNav";
 
 export type NavMenuProps = ComponentProps<"nav"> & {
@@ -36,7 +37,7 @@ export function NavMenuItem({ icon, label, className, ...props }: NavMenuItemPro
   if (compact) {
     // Collapsed sidebar: the icon alone, named for screen readers and by a tooltip.
     return (
-      <span title={label}>
+      <IconTooltip label={label} placement="right">
         <Button
           variant="ghost"
           size="icon"
@@ -46,7 +47,7 @@ export function NavMenuItem({ icon, label, className, ...props }: NavMenuItemPro
         >
           {icon}
         </Button>
-      </span>
+      </IconTooltip>
     );
   }
   return (
