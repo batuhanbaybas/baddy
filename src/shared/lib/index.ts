@@ -4,3 +4,4 @@ export { ACCENT_COLORS, DEFAULT_ACCENT_COLOR, accentColorLabel, isAccentColor } 
 export type { AccentColor } from "./accentColor";
 export { isApplePlatform, matchesShortcut, messageBoxKeyAction, primaryModifierLabel, shortcutKeys } from "./keyboard";
 export type { KeyEventLike, MessageBoxKeyAction } from "./keyboard";
+export { externalHref, markdownToPlainLine } from "./markdown";
