@@ -26,3 +26,18 @@ export async function forgetProject(projectPath: string): Promise<void> {
 export function listProjectChanges(projectPath: string): Promise<ProjectChanges> {
   return call<ProjectChanges>("list_project_changes", { projectPath });
 }
+
+/** A new empty file in `parentDir` ("" for the root); resolves with its project-relative path. */
+export function createProjectFile(projectPath: string, parentDir: string, name: string): Promise<string> {
+  return call<string>("create_project_file", { projectPath, parentDir, name });
+}
+
+/** A new empty folder in `parentDir` ("" for the root); resolves with its project-relative path. */
+export function createProjectFolder(projectPath: string, parentDir: string, name: string): Promise<string> {
+  return call<string>("create_project_folder", { projectPath, parentDir, name });
+}
+
+/** Moves a file or folder into `toDir` ("" for the root); resolves with its new path. Never replaces anything. */
+export function moveProjectEntry(projectPath: string, from: string, toDir: string): Promise<string> {
+  return call<string>("move_project_entry", { projectPath, from, toDir });
+}

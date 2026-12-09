@@ -68,3 +68,6 @@ paths:
 ## Module size
 - **Non-negotiable:** no `.rs` file grows past ~200 lines (tests included). When an edit would cross it, split first. Check with `find src-tauri/src -name '*.rs' | xargs wc -l | sort -rn | head`.
 - A module over ~200 lines is a directory: `mod.rs` holds the doc comment and `pub use` re-exports (so paths like `crate::files::read_file` stay stable), one submodule per responsibility, tests next to the code they cover, shared test helpers in a `#[cfg(test)] mod test_support`. Use `pub(super)` for items only sibling submodules need.
+
+## Creating and moving files
+- `commands/entries.rs`: `create_project_file`, `create_project_folder`, `move_project_entry` (logic in `files/create.rs` and `files/relocate.rs`). They only run from explicit user actions, never replace anything (`conflict` for a taken name, checked without following symlinks), refuse names with separators or `..`, refuse moving a folder into itself, and move a symlink itself, not its target. There is no delete command.

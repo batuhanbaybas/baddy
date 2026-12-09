@@ -3,6 +3,8 @@ import { ChevronRight, File, Folder, FolderOpen, LoaderCircle, TriangleAlert } f
 import { Button, Tree, TreeItem, TreeItemContent } from "react-aria-components";
 import type { DirectoryEntry } from "@/shared/types";
 import { cn } from "@/shared/lib";
+import { PlaceholderItem, rowClassName } from "./PlaceholderItem";
+import { useFileTreeDragAndDrop } from "./useFileTreeDragAndDrop";
 
 /** A folder's children as far as they are known: being read, read, or failed to read. */
 export type FileTreeDirectory =
@@ -21,10 +23,13 @@ export type FileTreeProps = {
   /** The file shown in the editor, highlighted in the tree. */
   currentPath?: string | null | undefined;
   onOpenFile: (path: string) => void;
+  /** Called when the user drops `from` onto a folder (`toDir`, `""` for the project root). Omit to turn dragging off. */
+  onMove?: ((from: string, toDir: string) => void) | undefined;
+  /** Whether `from` may be moved into `toDir`; drops that would change nothing are refused while dragging. */
+  canMove?: ((from: string, toDir: string) => boolean) | undefined;
+  /** Controls shown at the end of a folder row on hover (e.g. an `ActionMenu` with "New file"). */
+  renderFolderActions?: ((folderPath: string) => ReactNode) | undefined;
 };
-
-const rowClassName =
-  "group/row flex h-7 cursor-default items-center gap-1.5 rounded-md pr-2 pl-[calc((var(--tree-item-level)-1)*0.875rem+0.25rem)] text-sm text-sidebar-foreground outline-none select-none data-focus-visible:ring-2 data-focus-visible:ring-sidebar-ring data-focus-visible:ring-inset data-hovered:bg-sidebar-accent/60 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground";
 
 /**
  * A lazily loaded folder tree (VS Code–style explorer): folders open with a click, the chevron or the
@@ -37,7 +42,18 @@ export function FileTree({
   onExpandedChange,
   currentPath,
   onOpenFile,
+  onMove,
+  canMove,
+  renderFolderActions,
 }: FileTreeProps) {
+  const { dragAndDropHooks, rootRef, rootDropProps, isRootDropTarget } = useFileTreeDragAndDrop({
+    isFolder: (path) => isFolderPath(directories, path),
+    canMove: (from, toDir) => canMove?.(from, toDir) ?? true,
+    onMove: (from, toDir) => {
+      onMove?.(from, toDir);
+    },
+  });
+
   function renderChildren(directoryPath: string): ReactNode {
     const directory = directories.get(directoryPath) ?? { status: "loading" };
     if (directory.status === "loading") {
@@ -95,6 +111,11 @@ export function FileTree({
                 )}
                 {isDirectory ? isExpanded ? <FolderOpen aria-hidden /> : <Folder aria-hidden /> : <File aria-hidden />}
                 <span className="min-w-0 flex-1 truncate">{entry.name}</span>
+                {isDirectory && renderFolderActions && (
+                  <span className="flex shrink-0 items-center opacity-0 group-data-hovered/row:opacity-100 group-data-focus-visible-within/row:opacity-100 has-aria-expanded:opacity-100">
+                    {renderFolderActions(entry.path)}
+                  </span>
+                )}
               </>
             )}
           </TreeItemContent>
@@ -105,28 +126,36 @@ export function FileTree({
   }
 
   return (
-    <Tree
-      aria-label={label}
-      expandedKeys={expandedPaths}
-      onExpandedChange={(keys) => {
-        onExpandedChange(new Set([...keys].filter((key) => typeof key === "string")));
-      }}
-      className="flex flex-col gap-px p-2 outline-none"
+    // The area around the rows is the project root as a drop target.
+    <div
+      ref={rootRef}
+      {...(onMove ? rootDropProps : {})}
+      className={cn(
+        "min-h-40 rounded-md",
+        isRootDropTarget && "bg-sidebar-accent/40 ring-2 ring-sidebar-ring ring-inset",
+      )}
     >
-      {renderChildren("")}
-    </Tree>
+      <Tree
+        aria-label={label}
+        expandedKeys={expandedPaths}
+        onExpandedChange={(keys) => {
+          onExpandedChange(new Set([...keys].filter((key) => typeof key === "string")));
+        }}
+        {...(onMove ? { dragAndDropHooks } : {})}
+        className="flex flex-col gap-px p-2 outline-none"
+      >
+        {renderChildren("")}
+      </Tree>
+    </div>
   );
 }
 
-/** A non-interactive row standing in for a folder's children (loading, error, empty). */
-function PlaceholderItem({ id, icon, text }: { id: string; icon?: ReactNode; text: string }) {
-  return (
-    <TreeItem id={id} textValue={text} isDisabled className={cn(rowClassName, "text-muted-foreground")}>
-      <TreeItemContent>
-        <span aria-hidden className="size-4 shrink-0" />
-        {icon}
-        <span className="min-w-0 flex-1 truncate">{text}</span>
-      </TreeItemContent>
-    </TreeItem>
+/** Whether `path` is the root or a folder listed in any directory read so far (closed folders are not read). */
+function isFolderPath(directories: ReadonlyMap<string, FileTreeDirectory>, path: string): boolean {
+  if (path === "") return true;
+  return [...directories.values()].some(
+    (directory) =>
+      directory.status === "loaded" &&
+      directory.entries.some((entry) => entry.kind === "directory" && entry.path === path),
   );
 }
