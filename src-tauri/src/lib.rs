@@ -10,6 +10,7 @@ pub mod executables;
 pub mod files;
 pub mod persistence;
 pub mod projects;
+pub mod worktrees;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
