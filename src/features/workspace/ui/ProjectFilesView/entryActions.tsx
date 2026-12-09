@@ -1,0 +1,50 @@
+import { FilePlus, FolderPlus, Trash2 } from "lucide-react";
+import type { FileTreeTarget } from "@/shared/ui";
+import type { ActionMenuAction } from "@/shared/ui";
+
+export type EntryHandlers = {
+  onNewFile: (parentDir: string) => void;
+  onNewFolder: (parentDir: string) => void;
+  onDelete: (path: string, kind: "file" | "folder") => void;
+};
+
+/** The menu for a file, a folder or the empty area; the same list serves right-click and the "…" button. */
+export function entryActions(target: FileTreeTarget, handlers: EntryHandlers): ActionMenuAction[] {
+  const inside = target.kind === "root" ? "New file" : "New file here";
+  const insideFolder = target.kind === "root" ? "New folder" : "New folder here";
+  const create: ActionMenuAction[] =
+    target.kind === "file"
+      ? []
+      : [
+          {
+            id: "file",
+            label: inside,
+            icon: <FilePlus aria-hidden />,
+            onAction: () => {
+              handlers.onNewFile(target.path);
+            },
+          },
+          {
+            id: "folder",
+            label: insideFolder,
+            icon: <FolderPlus aria-hidden />,
+            onAction: () => {
+              handlers.onNewFolder(target.path);
+            },
+          },
+        ];
+  if (target.kind === "root") return create;
+  const kind = target.kind;
+  return [
+    ...create,
+    {
+      id: "delete",
+      label: "Delete",
+      icon: <Trash2 aria-hidden />,
+      variant: "destructive",
+      onAction: () => {
+        handlers.onDelete(target.path, kind);
+      },
+    },
+  ];
+}

@@ -1,26 +1,37 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/tauri";
-import { createProjectFile, createProjectFolder, moveProjectEntry } from "@/features/workspace/api/projects";
+import {
+  createProjectFile,
+  createProjectFolder,
+  deleteProjectEntry,
+  moveProjectEntry,
+} from "@/features/workspace/api/projects";
 import { useActiveWorkspaceId } from "@/features/workspace/model/store";
-import { useMoveOpenFiles } from "@/features/workspace/model/openFilesStore";
-import { pathAfterMove } from "@/features/workspace/lib/entries";
+import { useMoveOpenFiles, useRemoveOpenFiles } from "@/features/workspace/model/openFilesStore";
+import { isInside, pathAfterMove } from "@/features/workspace/lib/entries";
 import { toast } from "@/shared/ui";
 
 export type FileTreeActionsOptions = {
   /** The file open in the editor; when it (or its folder) moves, `onOpenFile` is called with its new path. */
   currentFilePath: string | null;
   onOpenFile: (path: string) => void;
+  /** The open file was deleted (itself or its folder): leave it. */
+  onCurrentFileRemoved: () => void;
 };
 
 /**
- * What the file tree can do to the project folder: new file, new folder, move. Each is an explicit
+ * What the file tree can do to the project folder: new file, new folder, move, delete (to the Trash). Each is an explicit
  * user action; the tree and the changes list are read again afterwards. A failed move is a toast
  * (the entry did not move); creating reports its error to the form, which shows it by the name field.
  */
-export function useFileTreeActions(projectPath: string, { currentFilePath, onOpenFile }: FileTreeActionsOptions) {
+export function useFileTreeActions(
+  projectPath: string,
+  { currentFilePath, onOpenFile, onCurrentFileRemoved }: FileTreeActionsOptions,
+) {
   const queryClient = useQueryClient();
   const workspaceId = useActiveWorkspaceId();
   const moveOpenFiles = useMoveOpenFiles();
+  const removeOpenFiles = useRemoveOpenFiles();
 
   const refresh = () =>
     Promise.all([
@@ -53,7 +64,20 @@ export function useFileTreeActions(projectPath: string, { currentFilePath, onOpe
     },
   });
 
+  const remove = useMutation({
+    mutationFn: (path: string) => deleteProjectEntry(projectPath, path),
+    onSuccess: async (_, path) => {
+      if (workspaceId !== null) removeOpenFiles(workspaceId, path);
+      await refresh();
+      if (currentFilePath !== null && isInside(currentFilePath, path)) onCurrentFileRemoved();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
   return {
+    deleteEntry: (path: string) => remove.mutateAsync(path),
     createFile: (parentDir: string, name: string) => createFile.mutateAsync({ parentDir, name }),
     createFolder: (parentDir: string, name: string) => createFolder.mutateAsync({ parentDir, name }),
     moveEntry: (from: string, toDir: string) => {

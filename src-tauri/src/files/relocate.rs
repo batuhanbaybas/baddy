@@ -8,7 +8,7 @@ use crate::error::{AppError, AppResult};
 
 /// The entry itself, not what a symlink points to: its parent is resolved inside the project, the name
 /// is kept as is. The project root is not an entry.
-fn resolve_entry(root: &Path, relative: &str) -> AppResult<PathBuf> {
+pub(super) fn resolve_entry(root: &Path, relative: &str) -> AppResult<PathBuf> {
     ensure_plain_relative(relative)?;
     let path = Path::new(relative);
     let name = path

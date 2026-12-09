@@ -27,17 +27,28 @@ export function validateEntryName(name: string, siblings: readonly string[], kin
 export function canMoveInto(from: string, toDir: string): boolean {
   if (from === "") return false;
   if (parentDir(from) === toDir) return false;
-  return toDir !== from && !toDir.startsWith(`${from}/`);
+  return !isInside(toDir, from);
 }
 
 /** Where `path` is after `from` was moved to `to`: the entry itself, or anything inside a moved folder. */
 export function pathAfterMove(path: string, from: string, to: string): string {
   if (path === from) return to;
-  return path.startsWith(`${from}/`) ? `${to}${path.slice(from.length)}` : path;
+  return isInside(path, from) ? `${to}${path.slice(from.length)}` : path;
 }
 
 /** The open tabs after `from` was moved to `to`; the same array when none is affected. */
 export function moveOpenFiles(paths: readonly string[], from: string, to: string): readonly string[] {
   const moved = paths.map((path) => pathAfterMove(path, from, to));
   return moved.some((path, index) => path !== paths[index]) ? moved : paths;
+}
+
+/** Whether `path` is `ancestor` itself or inside it. */
+export function isInside(path: string, ancestor: string): boolean {
+  return path === ancestor || path.startsWith(`${ancestor}/`);
+}
+
+/** The open tabs without `path` and anything inside it; the same array when none is affected. */
+export function removeOpenFiles(paths: readonly string[], path: string): readonly string[] {
+  const remaining = paths.filter((candidate) => !isInside(candidate, path));
+  return remaining.length === paths.length ? paths : remaining;
 }

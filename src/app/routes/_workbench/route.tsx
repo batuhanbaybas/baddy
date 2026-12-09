@@ -222,6 +222,9 @@ function WorkbenchRoute() {
             if (activeWorkspaceId === null) return;
             void openFileRoute(activeWorkspaceId, path);
           }}
+          onCurrentFileRemoved={() => {
+            void navigate({ to: "/" });
+          }}
         />
       }
     />

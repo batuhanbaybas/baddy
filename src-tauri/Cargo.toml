@@ -29,6 +29,7 @@ git2 = { version = "0.21.0", features = ["vendored-libgit2"] }
 tauri-plugin-clipboard-manager = "2"
 agent-client-protocol = { version = "5", features = ["process"] }
 tokio = { version = "1.54.1", features = ["io-util", "macros", "process", "sync", "time"] }
+trash = "5"
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration

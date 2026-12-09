@@ -1,11 +1,11 @@
 //! Creating and moving files and folders in a project (the file tree's actions). Each is an explicit
-//! user action; nothing is ever replaced or deleted.
+//! user action; nothing is ever replaced, and a delete goes to the Trash.
 
 use tauri::State;
 
 use super::project::registered_root;
 use crate::error::AppResult;
-use crate::files::{create_file, create_folder, move_entry};
+use crate::files::{create_file, create_folder, move_entry, trash_entry};
 use crate::projects::ProjectRegistry;
 
 /// A new empty file in `parent_dir` (empty for the root); returns its project-relative path.
@@ -47,4 +47,14 @@ pub async fn move_project_entry(
     registry: State<'_, ProjectRegistry>,
 ) -> AppResult<String> {
     move_entry(&registered_root(&registry, &project_path)?, &from, &to_dir)
+}
+
+/// Moves a file or folder to the system Trash (the user confirmed it); it can be restored from there.
+#[tauri::command]
+pub async fn delete_project_entry(
+    project_path: String,
+    path: String,
+    registry: State<'_, ProjectRegistry>,
+) -> AppResult<()> {
+    trash_entry(&registered_root(&registry, &project_path)?, &path)
 }

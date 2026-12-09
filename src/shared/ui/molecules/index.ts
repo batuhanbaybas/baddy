@@ -1,5 +1,6 @@
 export * from "./AccentColorPicker";
 export * from "./ActionMenu";
+export * from "./ContextMenu";
 export * from "./EmptyState";
 export * from "./FolderPickerField";
 export * from "./InlineNotice";

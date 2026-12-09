@@ -41,3 +41,8 @@ export function createProjectFolder(projectPath: string, parentDir: string, name
 export function moveProjectEntry(projectPath: string, from: string, toDir: string): Promise<string> {
   return call<string>("move_project_entry", { projectPath, from, toDir });
 }
+
+/** Moves a file or folder to the system Trash (the user confirmed it); it can be restored from there. */
+export async function deleteProjectEntry(projectPath: string, path: string): Promise<void> {
+  await call<null>("delete_project_entry", { projectPath, path });
+}

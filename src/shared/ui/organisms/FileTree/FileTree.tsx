@@ -3,7 +3,9 @@ import { ChevronRight, File, Folder, FolderOpen, LoaderCircle, TriangleAlert } f
 import { Button, Tree, TreeItem, TreeItemContent } from "react-aria-components";
 import type { DirectoryEntry } from "@/shared/types";
 import { cn } from "@/shared/lib";
+import { ContextMenu, type ActionMenuAction } from "@/shared/ui/molecules";
 import { PlaceholderItem, rowClassName } from "./PlaceholderItem";
+import { useFileTreeContextMenu, type FileTreeTarget } from "./useFileTreeContextMenu";
 import { useFileTreeDragAndDrop } from "./useFileTreeDragAndDrop";
 
 /** A folder's children as far as they are known: being read, read, or failed to read. */
@@ -29,6 +31,8 @@ export type FileTreeProps = {
   canMove?: ((from: string, toDir: string) => boolean) | undefined;
   /** Controls shown at the end of a folder row on hover (e.g. an `ActionMenu` with "New file"). */
   renderFolderActions?: ((folderPath: string) => ReactNode) | undefined;
+  /** The right-click menu for a file, a folder or the empty area; omit to leave right-click alone. */
+  contextActions?: ((target: FileTreeTarget) => readonly ActionMenuAction[]) | undefined;
 };
 
 /**
@@ -45,7 +49,9 @@ export function FileTree({
   onMove,
   canMove,
   renderFolderActions,
+  contextActions,
 }: FileTreeProps) {
+  const contextMenu = useFileTreeContextMenu({ directories, getActions: contextActions });
   const { dragAndDropHooks, rootRef, rootDropProps, isRootDropTarget } = useFileTreeDragAndDrop({
     isFolder: (path) => isFolderPath(directories, path),
     canMove: (from, toDir) => canMove?.(from, toDir) ?? true,
@@ -129,6 +135,7 @@ export function FileTree({
     // The area around the rows is the project root as a drop target.
     <div
       ref={rootRef}
+      onContextMenu={contextMenu.onContextMenu}
       {...(onMove ? rootDropProps : {})}
       className={cn(
         "min-h-40 rounded-md",
@@ -146,6 +153,12 @@ export function FileTree({
       >
         {renderChildren("")}
       </Tree>
+      <ContextMenu
+        anchor={contextMenu.anchor}
+        isOpen={contextMenu.isOpen}
+        actions={contextMenu.actions}
+        onClose={contextMenu.close}
+      />
     </div>
   );
 }

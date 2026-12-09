@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { canMoveInto, joinPath, moveOpenFiles, parentDir, pathAfterMove, validateEntryName } from "./entries";
+import {
+  canMoveInto,
+  isInside,
+  joinPath,
+  moveOpenFiles,
+  removeOpenFiles,
+  parentDir,
+  pathAfterMove,
+  validateEntryName,
+} from "./entries";
 
 describe("paths", () => {
   it("splits and joins project-relative paths", () => {
@@ -50,5 +59,20 @@ describe("pathAfterMove", () => {
     const tabs = ["a/x.ts", "c.ts"];
     expect(moveOpenFiles(tabs, "a", "b/a")).toEqual(["b/a/x.ts", "c.ts"]);
     expect(moveOpenFiles(tabs, "z", "y")).toBe(tabs);
+  });
+});
+
+describe("deleting", () => {
+  it("knows what is inside a path", () => {
+    expect(isInside("a/b.ts", "a")).toBe(true);
+    expect(isInside("a", "a")).toBe(true);
+    expect(isInside("ab/c.ts", "a")).toBe(false);
+  });
+
+  it("closes the tabs of a deleted file or folder", () => {
+    const tabs = ["a/x.ts", "a/y/z.ts", "ab.ts", "c.ts"];
+    expect(removeOpenFiles(tabs, "a")).toEqual(["ab.ts", "c.ts"]);
+    expect(removeOpenFiles(tabs, "c.ts")).toEqual(["a/x.ts", "a/y/z.ts", "ab.ts"]);
+    expect(removeOpenFiles(tabs, "zzz")).toBe(tabs);
   });
 });
