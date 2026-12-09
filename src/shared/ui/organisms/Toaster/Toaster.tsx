@@ -21,7 +21,7 @@ export function Toaster() {
         <Toast
           toast={toast}
           className={cn(
-            "flex items-start gap-2.5 rounded-lg bg-popover p-3 text-sm text-popover-foreground shadow-md ring-1 outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+            "flex items-start gap-2.5 overflow-hidden rounded-lg bg-popover p-3 text-sm text-popover-foreground shadow-md ring-1 outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
             toast.content.tone === "error" ? "ring-destructive/40" : "ring-foreground/10",
           )}
         >
@@ -30,8 +30,8 @@ export function Toaster() {
           ) : (
             <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           )}
-          <ToastContent className="flex-1">
-            <Text slot="title" className="block break-words">
+          <ToastContent className="min-w-0 flex-1">
+            <Text slot="title" className="line-clamp-6 block [overflow-wrap:anywhere]">
               {toast.content.message}
             </Text>
           </ToastContent>
