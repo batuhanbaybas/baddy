@@ -88,7 +88,8 @@ export function annotationLines(state: EditorState): Map<string, AnnotationLines
   return result;
 }
 
-const annotationsField = StateField.define<readonly Placed[]>({
+/** Where the annotations are; other extensions depend on it to follow comments (e.g. the minimap). */
+export const annotationsField = StateField.define<readonly Placed[]>({
   create: () => [],
   update(placed, transaction) {
     let next = transaction.docChanged

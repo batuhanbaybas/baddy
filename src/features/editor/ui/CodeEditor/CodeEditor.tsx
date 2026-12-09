@@ -12,6 +12,7 @@ import {
 } from "@/features/editor/lib/extensions/annotations";
 import { diffCompartment, diffView } from "@/features/editor/lib/extensions/diffView";
 import { lineActions, type LineRequest } from "@/features/editor/lib/extensions/lineActions";
+import { minimap } from "@/features/editor/lib/extensions/minimap";
 import { languageIdForPath, loadLanguage } from "@/features/editor/lib/languages";
 
 /** Reads the editor's current state; the editor owns the document, React never mirrors it. */
@@ -120,6 +121,7 @@ export function CodeEditor({
           });
         },
       }),
+      minimap(),
       EditorView.updateListener.of((update) => {
         if (!update.docChanged) return;
         const saved = savedDocRef.current;
