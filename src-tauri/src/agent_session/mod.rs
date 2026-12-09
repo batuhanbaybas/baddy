@@ -7,6 +7,8 @@
 //! permission request is what keeps baddy a review tool. Nothing here writes user files.
 
 mod events;
+#[cfg(test)]
+mod fake_agent;
 mod mapping;
 mod model_choice;
 mod run;
