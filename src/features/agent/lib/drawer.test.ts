@@ -28,6 +28,15 @@ describe("lastAgentLine", () => {
     expect(lastAgentLine(conversation)).toBe("Second part");
   });
 
+  it("shows the agent's Markdown as plain text", () => {
+    const conversation = applyEvent(startTurn(emptyConversation, "Go"), {
+      type: "message",
+      messageId: "a",
+      text: "## Done\nI **fixed** `parse`.",
+    });
+    expect(lastAgentLine(conversation)).toBe("Done I fixed parse.");
+  });
+
   it("is null before the agent said anything", () => {
     expect(lastAgentLine(startTurn(emptyConversation, "Go"))).toBeNull();
   });

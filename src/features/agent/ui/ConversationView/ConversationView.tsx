@@ -1,10 +1,12 @@
 import { useEffect, useRef } from "react";
 import { CircleAlert, Info } from "lucide-react";
 import type { Conversation, ConversationEntry } from "@/features/agent/lib/conversation";
+import { useOpenLink } from "@/features/agent/model/useOpenLink";
 import { ToolCallRow } from "@/features/agent/ui/ToolCallRow";
 import { cn } from "@/shared/lib";
+import { Markdown } from "@/shared/ui";
 
-function Entry({ entry }: { entry: ConversationEntry }) {
+function Entry({ entry, onOpenLink }: { entry: ConversationEntry; onOpenLink: (href: string) => void }) {
   switch (entry.kind) {
     case "user":
       return (
@@ -13,9 +15,17 @@ function Entry({ entry }: { entry: ConversationEntry }) {
         </li>
       );
     case "agent":
-      return <li className="text-sm whitespace-pre-wrap">{entry.text}</li>;
+      return (
+        <li>
+          <Markdown text={entry.text} onOpenLink={onOpenLink} className="text-sm" />
+        </li>
+      );
     case "thought":
-      return <li className="text-sm whitespace-pre-wrap text-muted-foreground italic">{entry.text}</li>;
+      return (
+        <li>
+          <Markdown text={entry.text} onOpenLink={onOpenLink} className="text-sm text-muted-foreground italic" />
+        </li>
+      );
     case "tool":
       return <ToolCallRow title={entry.title} kind={entry.toolKind} status={entry.status} content={entry.content} />;
     case "plan":
@@ -62,6 +72,7 @@ function Entry({ entry }: { entry: ConversationEntry }) {
 
 /** The conversation with the agent: what the user asked, what the agent said and did, in order. */
 export function ConversationView({ conversation }: { conversation: Conversation }) {
+  const openLink = useOpenLink();
   const scroller = useRef<HTMLDivElement>(null);
   // Follow the newest entry by moving only this list: `scrollIntoView` would also scroll every ancestor,
   // which shifts the whole app out of place.
@@ -74,7 +85,7 @@ export function ConversationView({ conversation }: { conversation: Conversation 
     <div ref={scroller} className="h-full min-h-0 overflow-auto">
       <ul aria-label="Conversation" className="flex flex-col gap-3 p-4">
         {conversation.entries.map((entry) => (
-          <Entry key={entry.id} entry={entry} />
+          <Entry key={entry.id} entry={entry} onOpenLink={openLink} />
         ))}
       </ul>
     </div>

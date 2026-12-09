@@ -1,4 +1,5 @@
 import type { Conversation } from "@/features/agent/lib/conversation";
+import { markdownToPlainLine } from "@/shared/lib";
 
 /**
  * A number that goes up whenever the conversation needs the user's eyes: they sent a message or the agent
@@ -13,7 +14,7 @@ export function lastAgentLine(conversation: Conversation): string | null {
   for (let index = conversation.entries.length - 1; index >= 0; index -= 1) {
     const entry = conversation.entries[index];
     if (entry?.kind !== "agent") continue;
-    const line = entry.text.replace(/\s+/g, " ").trim();
+    const line = markdownToPlainLine(entry.text);
     if (line !== "") return line;
   }
   return null;

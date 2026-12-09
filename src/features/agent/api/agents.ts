@@ -1,4 +1,5 @@
 import { Channel } from "@tauri-apps/api/core";
+import { openUrl } from "@tauri-apps/plugin-opener";
 import { call } from "@/lib/tauri";
 import type { Agent, AgentEvent, AgentMessage, TurnResult, ClaudeAccount, ClaudeSignInMethod } from "@/shared/types";
 
@@ -50,4 +51,9 @@ export function cancelClaudeSignIn(): Promise<void> {
 /** Signs out of Claude Code on this computer. */
 export function claudeSignOut(): Promise<ClaudeAccount> {
   return call<ClaudeAccount>("claude_sign_out");
+}
+
+/** Opens a web or mail link in the user's default app (Tauri opener plugin). */
+export function openExternalLink(href: string): Promise<void> {
+  return openUrl(href);
 }
