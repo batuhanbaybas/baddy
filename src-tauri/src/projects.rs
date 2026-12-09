@@ -1,18 +1,18 @@
 //! Project folders the user has opened. This is the security boundary for disk access: commands that
 //! take a file path must check it is inside a registered project (see `ProjectRegistry::contains`).
-//! In memory for now; persisting the list is a separate, later decision.
+//! The registry itself is in memory; the app restores it from its saved state at startup (`persistence.rs`).
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Mutex;
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::error::{AppError, AppResult};
 
 /// A local folder picked as a project, as sent to the frontend (`LocalProject` in src/shared/types/project.ts).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct LocalProject {
     /// Absolute path of the project root (the repository root when the folder is inside a git repo).

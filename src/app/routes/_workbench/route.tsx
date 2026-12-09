@@ -1,21 +1,26 @@
 import { useEffect } from "react";
+import { TriangleAlert } from "lucide-react";
 import { createFileRoute, Outlet, useNavigate, useParams, useRouter } from "@tanstack/react-router";
 import { AgentInput, loadAgentCatalog, useAppendToAgentDraft } from "@/features/agent";
 import { FeedbackBar, useFeedbackPrompt } from "@/features/export";
 import { AppearanceMenu } from "@/features/preferences";
+import { useReviewPersistence } from "@/features/review";
 import {
   closeFile,
   OpenFileTabs,
+  restoreAppState,
   useActiveWorkspaceId,
   useCloseFile,
   useOpenFiles,
   useOpenNewWorkspace,
+  usePersistenceError,
+  useWorkspaceProject,
   WorkspaceSidebar,
   WorkspacesPanel,
 } from "@/features/workspace";
 import { shortcuts } from "@/app/shortcuts";
 import { useHotkey } from "@/shared/hooks";
-import { NavMenu, SidebarLayout, WorkbenchLayout } from "@/shared/ui";
+import { InlineNotice, NavMenu, SidebarLayout, WorkbenchLayout } from "@/shared/ui";
 
 /**
  * Pathless layout route (no URL segment): the workbench stays mounted for every child route.
@@ -25,7 +30,11 @@ import { NavMenu, SidebarLayout, WorkbenchLayout } from "@/shared/ui";
 export const Route = createFileRoute("/_workbench")({
   // The agent list comes from Rust; it rarely changes, so it is not refetched on every navigation
   // (call `router.invalidate()` to refresh it, e.g. after agent detection changes).
-  loader: () => loadAgentCatalog(),
+  // Projects, workspaces and open tabs are restored first (once), so the workbench never flashes empty.
+  loader: async () => {
+    await restoreAppState();
+    return loadAgentCatalog();
+  },
   staleTime: Infinity,
   component: WorkbenchRoute,
 });
@@ -45,6 +54,10 @@ function WorkbenchRoute() {
   const { workspaceId: fileWorkspaceId, _splat: currentFilePath = null } = useParams({ strict: false });
 
   const router = useRouter();
+  const projectPath = useWorkspaceProject(activeWorkspaceId ?? "")?.folder?.path ?? null;
+  const reviewError = useReviewPersistence(activeWorkspaceId, projectPath);
+  const stateError = usePersistenceError();
+  const saveError = stateError ?? reviewError;
   const closeTab = useCloseFile();
   const openPath = fileWorkspaceId === activeWorkspaceId ? currentFilePath : null;
   const openFiles = useOpenFiles(activeWorkspaceId, openPath);
@@ -91,6 +104,14 @@ function WorkbenchRoute() {
       }
       main={
         <div className="flex h-full min-h-0 flex-col">
+          {saveError && (
+            <InlineNotice tone="warning" icon={<TriangleAlert aria-hidden />}>
+              {stateError
+                ? "Your projects and workspaces could not be saved or restored, so changes may be lost when the app closes. "
+                : "Your review comments could not be saved or restored, so they may be lost when the app closes. "}
+              {saveError.message}
+            </InlineNotice>
+          )}
           {openFiles.length > 0 && (
             <OpenFileTabs
               paths={openFiles}

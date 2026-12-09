@@ -42,10 +42,11 @@ type WorkspacesState = {
 };
 
 /**
- * Front-end only and in memory for now (no Rust/DB, no persistence): everything resets on restart.
+ * Projects and workspaces live here while the app runs; `restoreAppState` (model/persistence.ts) loads them
+ * at startup and saves every change to the app data folder.
  * Validate names with `validateName` before adding.
  */
-const useWorkspacesStore = create<WorkspacesState>()((set, get) => ({
+export const useWorkspacesStore = create<WorkspacesState>()((set, get) => ({
   projects: [],
   workspaces: [],
   activeWorkspaceId: null,

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { mergeLoaded } from "@/features/review/lib/reviewFile";
 import type { Anchor, Comment } from "@/shared/types";
 
 type CommentsState = {
@@ -8,15 +9,14 @@ type CommentsState = {
   removeComment: (workspaceId: string, commentId: string) => void;
   /** Re-anchors comments after their file was saved (their lines may have moved or changed). */
   updateAnchors: (workspaceId: string, anchors: ReadonlyMap<string, Anchor>) => void;
+  /** Adds the comments read from disk to those already in memory (see `mergeLoaded`). */
+  mergeSaved: (workspaceId: string, saved: readonly Comment[]) => void;
 };
 
 const noComments: readonly Comment[] = [];
 
-/**
- * In memory for now, like workspaces: comments reset on restart. Writing them to
- * `.baddy/reviews/` (see review-domain.md) comes with the persistence decision.
- */
-const useCommentsStore = create<CommentsState>()((set) => ({
+/** Comments live here while the app runs; `useReviewPersistence` loads and saves them (`.baddy/reviews/`). */
+export const useCommentsStore = create<CommentsState>()((set) => ({
   byWorkspace: {},
   addComment: (workspaceId, comment) => {
     set((state) => ({
@@ -28,6 +28,14 @@ const useCommentsStore = create<CommentsState>()((set) => ({
       byWorkspace: {
         ...state.byWorkspace,
         [workspaceId]: (state.byWorkspace[workspaceId] ?? []).filter((comment) => comment.id !== commentId),
+      },
+    }));
+  },
+  mergeSaved: (workspaceId, saved) => {
+    set((state) => ({
+      byWorkspace: {
+        ...state.byWorkspace,
+        [workspaceId]: mergeLoaded(saved, state.byWorkspace[workspaceId] ?? []),
       },
     }));
   },

@@ -100,7 +100,7 @@ pub async fn read_base_file(
 }
 
 /// The canonical root of a registered project; any other path is refused.
-fn registered_root(registry: &ProjectRegistry, project_path: &str) -> AppResult<PathBuf> {
+pub fn registered_root(registry: &ProjectRegistry, project_path: &str) -> AppResult<PathBuf> {
     let root = Path::new(project_path)
         .canonicalize()
         .map_err(|_| AppError::NotFound(project_path.to_owned()))?;

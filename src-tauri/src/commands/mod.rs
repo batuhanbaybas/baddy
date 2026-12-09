@@ -4,4 +4,5 @@
 
 pub mod agent;
 pub mod clipboard;
+pub mod persistence;
 pub mod project;

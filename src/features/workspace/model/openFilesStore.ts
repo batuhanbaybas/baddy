@@ -11,7 +11,7 @@ type OpenFilesState = {
 
 const NO_FILES: readonly string[] = [];
 
-const useOpenFilesStore = create<OpenFilesState>()((set) => ({
+export const useOpenFilesStore = create<OpenFilesState>()((set) => ({
   byWorkspace: {},
   open: (workspaceId, path) => {
     set((state) => {

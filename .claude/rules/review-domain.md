@@ -22,13 +22,13 @@ Source of truth for the TS shapes: `src/shared/types/review.ts`.
 - Comments are re-anchored when the user saves a file (their current, edit-tracked lines become the new anchor). Outdated comments are listed above the file with the code they were about, and can only be removed by the user.
 
 ## Persistence
-- **Current state:** comments live in an in-memory store per workspace (`features/review/model/comments.ts`), like workspaces; writing them to disk comes with the persistence decision. The rules below describe the target.
+- **Current state:** comments live in a store per workspace (`features/review/model/comments.ts`); `useReviewPersistence` (wired in the workbench route) loads the active workspace's file when it becomes active and saves it ~300 ms after every change (and when leaving the workspace). Nothing is written until the load succeeded, so an unreadable file is never replaced by an empty one; failures show as a notice. The session id is the workspace id, `baseRef` is `"HEAD"`. `lib/reviewFile.ts` validates what was read (`parseReviewFile`: a damaged comment is dropped, the others are kept) and pins the shape written (`toReviewFile`).
 - Review data is written inside the workspace to `.baddy/reviews/<sessionId>.json` (so the agent can read it too). The format is versioned: `{ "version": 1, ... }`.
 - When the schema changes, bump the version and write a migration that reads the old version.
 - Writes are atomic: write to a temporary file first, then rename.
 
 ## Export to the agent
-- Current: `features/export/lib/feedbackPrompt.ts` (`formatFeedbackPrompt`) turns a workspace's open comments into one markdown prompt (files and lines in order; each comment with a fenced copy of its code, plus a label for non-issue kinds and the suggested code). Its exact output is pinned in `feedbackPrompt.test.ts`. The `FeedbackBar` above the agent input copies it (Rust `copy_to_clipboard`) or adds it to the agent draft (`shortcuts.addFeedbackToMessage`); nothing is sent or written to `.baddy/` yet.
+- Current: `features/export/lib/feedbackPrompt.ts` (`formatFeedbackPrompt`) turns a workspace's open comments into one markdown prompt (files and lines in order; each comment with a fenced copy of its code, plus a label for non-issue kinds and the suggested code). Its exact output is pinned in `feedbackPrompt.test.ts`. The `FeedbackBar` above the agent input copies it (Rust `copy_to_clipboard`) or adds it to the agent draft (`shortcuts.addFeedbackToMessage`); nothing is sent to the agent.
 - Export produces a markdown prompt that can be pasted straight into the agent: file path, line range, relevant code snippet, the comment and (if any) the suggested code.
 - Only `open` comments are exported; `resolved` ones are excluded.
 - If you change the export format, pin the sample output in a test (snapshot).

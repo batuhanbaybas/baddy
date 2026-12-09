@@ -1,6 +1,7 @@
 // Public API of the workspace feature — the only export surface.
 export { useOpenNewWorkspace } from "./model/commands";
 export { closeFile } from "./lib/openFiles";
+export { restoreAppState, usePersistenceError } from "./model/persistence";
 export { useCloseFile, useOpenFiles } from "./model/openFilesStore";
 export { useActiveWorkspaceId, useWorkspaceProject } from "./model/store";
 export type { Project, Workspace } from "./model/workspaces";

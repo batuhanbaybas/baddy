@@ -2,6 +2,7 @@ pub mod changes;
 pub mod commands;
 pub mod error;
 pub mod files;
+pub mod persistence;
 pub mod projects;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -17,6 +18,10 @@ pub fn run() {
             commands::agent::list_agents,
             commands::agent::send_agent_message,
             commands::clipboard::copy_to_clipboard,
+            commands::persistence::load_app_state,
+            commands::persistence::save_app_state,
+            commands::persistence::load_review,
+            commands::persistence::save_review,
             commands::project::pick_project_folder,
             commands::project::forget_project,
             commands::project::list_project_directory,
