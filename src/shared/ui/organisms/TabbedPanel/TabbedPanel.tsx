@@ -35,7 +35,7 @@ export function TabbedPanel({ label, tabs, defaultTabId }: TabbedPanelProps) {
         </TabsList>
       </div>
       {tabs.map((tab) => (
-        <TabsContent key={tab.id} id={tab.id} className="min-h-0 overflow-auto">
+        <TabsContent key={tab.id} id={tab.id} className="flex min-h-0 flex-col overflow-auto">
           {tab.content}
         </TabsContent>
       ))}
