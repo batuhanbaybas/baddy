@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { FilePlus, FolderPlus, RefreshCw } from "lucide-react";
-import { canMoveInto, joinPath, type EntryKind } from "@/features/workspace/lib/entries";
+import { canMoveInto, parentDir, type EntryKind } from "@/features/workspace/lib/entries";
 import { useFileTreeActions } from "@/features/workspace/model/useFileTreeActions";
 import { useProjectFileTree } from "@/features/workspace/model/useProjectFileTree";
-import { DeleteEntryConfirm } from "@/features/workspace/ui/DeleteEntryConfirm";
-import { NewEntryForm } from "@/features/workspace/ui/NewEntryForm";
 import type { LocalProject } from "@/shared/types";
-import { ActionMenu, Button, Dialog, FileTree } from "@/shared/ui";
+import { ActionMenu, Button, FileTree } from "@/shared/ui";
+import { EntryDialog, type PendingEntryAction } from "./EntryDialog";
 import { entryActions, type EntryHandlers } from "./entryActions";
 
 export type ProjectFolderTreeProps = {
@@ -15,9 +14,6 @@ export type ProjectFolderTreeProps = {
   onOpenFile: (path: string) => void;
   onCurrentFileRemoved: () => void;
 };
-
-type Pending =
-  { type: "create"; kind: EntryKind; parentDir: string } | { type: "delete"; kind: EntryKind; path: string };
 
 /** One project folder as a tree with its file actions: new file/folder, move (drag) and delete (to the Trash). */
 export function ProjectFolderTree({
@@ -29,7 +25,7 @@ export function ProjectFolderTree({
   const { directories, expandedPaths, setExpandedPaths, refresh } = useProjectFileTree(folder.path);
   const actions = useFileTreeActions(folder.path, { currentFilePath, onOpenFile, onCurrentFileRemoved });
   // The dialog is open while this is set: naming a new entry, or confirming a delete.
-  const [pending, setPending] = useState<Pending | null>(null);
+  const [pending, setPending] = useState<PendingEntryAction | null>(null);
 
   const handlers: EntryHandlers = {
     onNewFile: (parentDir) => {
@@ -37,6 +33,9 @@ export function ProjectFolderTree({
     },
     onNewFolder: (parentDir) => {
       setPending({ type: "create", kind: "folder", parentDir });
+    },
+    onRename: (path, kind) => {
+      setPending({ type: "rename", kind, path });
     },
     onDelete: (path, kind) => {
       setPending({ type: "delete", kind: kind === "file" ? "file" : "folder", path });
@@ -51,7 +50,9 @@ export function ProjectFolderTree({
     if (kind === "file") onOpenFile(path);
   }
 
-  const parentDirectory = pending?.type === "create" ? directories.get(pending.parentDir) : undefined;
+  const parentOfPending =
+    pending?.type === "create" ? pending.parentDir : pending?.type === "rename" ? parentDir(pending.path) : null;
+  const parentDirectory = parentOfPending === null ? undefined : directories.get(parentOfPending);
   const siblings = parentDirectory?.status === "loaded" ? parentDirectory.entries.map((entry) => entry.name) : [];
 
   return (
@@ -101,33 +102,17 @@ export function ProjectFolderTree({
           />
         )}
       />
-      <Dialog
-        isOpen={pending !== null}
-        onOpenChange={(isOpen) => {
-          if (!isOpen) setPending(null);
+      <EntryDialog
+        pending={pending}
+        folderName={folder.name}
+        siblings={siblings}
+        onClose={() => {
+          setPending(null);
         }}
-      >
-        {pending?.type === "create" && (
-          <NewEntryForm
-            key={`${pending.kind}:${pending.parentDir}`}
-            kind={pending.kind}
-            parentName={pending.parentDir === "" ? folder.name : joinPath("", pending.parentDir)}
-            siblings={siblings}
-            onCreate={(name) => create(pending.kind, pending.parentDir, name)}
-          />
-        )}
-        {pending?.type === "delete" && (
-          <DeleteEntryConfirm
-            key={pending.path}
-            name={pending.path}
-            kind={pending.kind}
-            onDelete={() => actions.deleteEntry(pending.path)}
-            onDone={() => {
-              setPending(null);
-            }}
-          />
-        )}
-      </Dialog>
+        onCreate={create}
+        onRename={actions.renameEntry}
+        onDelete={actions.deleteEntry}
+      />
     </div>
   );
 }

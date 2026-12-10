@@ -33,7 +33,8 @@ export function ContextMenu({ anchor, isOpen, actions, onClose }: ContextMenuPro
         ref={anchorRef}
         aria-hidden
         excludeFromTabOrder
-        className="fixed size-0 p-0 opacity-0"
+        // `transition-none`: the Button style animates `left` / `top`, and the menu is measured mid-slide.
+        className="fixed size-0 p-0 opacity-0 transition-none"
         style={{ left: anchor.x, top: anchor.y }}
       />
       <DropdownMenu

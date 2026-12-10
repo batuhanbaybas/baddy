@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/tauri";
-import { commitStaged, stageFiles, suggestCommitMessage, unstageFiles } from "@/features/workspace/api/git";
+import { commitStaged, revertFiles, stageFiles, suggestCommitMessage, unstageFiles } from "@/features/workspace/api/git";
+import { useRemoveOpenFiles } from "@/features/workspace/model/openFilesStore";
 import { useActiveWorkspaceId } from "@/features/workspace/model/store";
 import { toast } from "@/shared/ui";
 
@@ -14,6 +15,7 @@ const COMMIT_MESSAGE_MODEL = "haiku";
 export function useGitActions(projectPath: string) {
   const queryClient = useQueryClient();
   const workspaceId = useActiveWorkspaceId();
+  const removeOpenFiles = useRemoveOpenFiles();
   const refresh = () =>
     Promise.all([
       queryClient.invalidateQueries({
@@ -46,6 +48,18 @@ export function useGitActions(projectPath: string) {
     onError,
   });
 
+  const revert = useMutation({
+    mutationFn: (paths: string[]) => revertFiles(projectPath, paths),
+    // The files changed on disk behind any open editor, so their tabs close (the editor would show stale text).
+    onSuccess: async (_, paths) => {
+      if (workspaceId !== null) for (const path of paths) removeOpenFiles(workspaceId, path);
+      await Promise.all([
+        refresh(),
+        queryClient.invalidateQueries({ queryKey: queryKeys.directories(projectPath) }),
+      ]);
+    },
+    onError,
+  });
   const suggest = useMutation({
     mutationFn: () => {
       if (workspaceId === null) throw new Error("Select a workspace first.");
@@ -67,6 +81,8 @@ export function useGitActions(projectPath: string) {
         () => true,
         () => false,
       ),
+    /** Discards these paths' changes (after the user confirmed); rejects with the reason. */
+    revert: (paths: string[]) => revert.mutateAsync(paths),
     /** Asks the agent for a commit message for what is staged; resolves it, or `null` when it could not. */
     suggestMessage: () =>
       suggest.mutateAsync().then(

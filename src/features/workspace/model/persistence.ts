@@ -3,6 +3,7 @@ import { isDesktopApp, toAppError } from "@/lib/tauri";
 import { loadAppState, saveAppState } from "@/features/workspace/api/appState";
 import { parseAppState, toAppStateFile, type AppState } from "@/features/workspace/lib/appState";
 import { useOpenFilesStore } from "@/features/workspace/model/openFilesStore";
+import { useReviewedStore } from "@/features/workspace/model/reviewedStore";
 import { useWorkspacesStore } from "@/features/workspace/model/store";
 import type { AppError } from "@/shared/types";
 
@@ -22,7 +23,11 @@ function currentState(): AppState {
   for (const [workspaceId, paths] of Object.entries(useOpenFilesStore.getState().byWorkspace)) {
     openFiles[workspaceId] = [...paths];
   }
-  return { projects, workspaces, activeWorkspaceId, openFiles };
+  const reviewed: Record<string, Record<string, string>> = {};
+  for (const [workspaceId, marks] of Object.entries(useReviewedStore.getState().byWorkspace)) {
+    reviewed[workspaceId] = { ...marks };
+  }
+  return { projects, workspaces, activeWorkspaceId, openFiles, reviewed };
 }
 
 function save() {
@@ -55,6 +60,7 @@ export async function restoreAppState(): Promise<void> {
         activeWorkspaceId: saved.activeWorkspaceId,
       });
       useOpenFilesStore.setState({ byWorkspace: saved.openFiles });
+      useReviewedStore.setState({ byWorkspace: saved.reviewed });
     }
   } catch (error: unknown) {
     useStatusStore.setState({ error: toAppError(error) });
@@ -77,10 +83,12 @@ export async function restoreAppState(): Promise<void> {
     }
   });
   const stopOpenFiles = useOpenFilesStore.subscribe(schedule);
+  const stopReviewed = useReviewedStore.subscribe(schedule);
   // Hot reload replaces this module while the old subscriptions would keep saving: two writers at once.
   import.meta.hot?.dispose(() => {
     stopWorkspaces();
     stopOpenFiles();
+    stopReviewed();
     window.clearTimeout(timer);
   });
 }

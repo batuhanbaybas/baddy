@@ -1,4 +1,4 @@
-import { Circle, CircleCheck } from "lucide-react";
+import { Circle, CircleCheck, Undo2 } from "lucide-react";
 import {
   ChangeStatusIcon,
   LineCounts,
@@ -7,7 +7,7 @@ import {
 import { StageToggle } from "@/features/workspace/ui/StageToggle";
 import type { FileChange } from "@/shared/types";
 import { cn } from "@/shared/lib";
-import { Button, SelectableList } from "@/shared/ui";
+import { ActionMenu, Button, SelectableList } from "@/shared/ui";
 
 export type ChangeGroupProps = {
   /** "staged" is drawn as its own highlighted block, so what the next commit contains is clear at a glance. */
@@ -20,6 +20,8 @@ export type ChangeGroupProps = {
   onOpenFile: (path: string) => void;
   /** Stages or unstages one change (depending on the group it is in). */
   onToggle: (file: FileChange) => void;
+  /** Asks to discard one change (the caller confirms first). */
+  onRevert: (file: FileChange) => void;
   /** The group's bulk action, e.g. "Unstage all". */
   bulk: { label: string; onPress: () => void };
 };
@@ -33,6 +35,7 @@ export function ChangeGroup({
   currentFilePath,
   onOpenFile,
   onToggle,
+  onRevert,
   bulk,
 }: ChangeGroupProps) {
   const isStagedGroup = kind === "staged";
@@ -61,6 +64,22 @@ export function ChangeGroup({
         onSelect={onOpenFile}
         className="pt-0"
         renderIcon={(item) => <ChangeStatusIcon file={item.file} />}
+        renderActions={(item) => (
+          <ActionMenu
+            label={`Actions for ${item.file.path}`}
+            actions={[
+              {
+                id: "revert",
+                label: "Revert changes",
+                icon: <Undo2 aria-hidden />,
+                variant: "destructive",
+                onAction: () => {
+                  onRevert(item.file);
+                },
+              },
+            ]}
+          />
+        )}
         renderEnd={(item) => (
           <span className="flex items-center gap-1">
             <LineCounts file={item.file} />

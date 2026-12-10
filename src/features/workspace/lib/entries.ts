@@ -23,6 +23,11 @@ export function validateEntryName(name: string, siblings: readonly string[], kin
   return null;
 }
 
+/** What to tell the user when creating or renaming to `name` failed: a taken name in words, else the error's own text. */
+export function entryFailureMessage(error: { kind: string; message: string }, name: string): string {
+  return error.kind === "conflict" ? `A file or folder named "${name}" already exists here.` : error.message;
+}
+
 /** Whether dragging `from` into the folder `toDir` would change anything and stay valid. */
 export function canMoveInto(from: string, toDir: string): boolean {
   if (from === "") return false;

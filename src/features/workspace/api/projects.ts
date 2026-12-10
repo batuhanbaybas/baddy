@@ -42,6 +42,11 @@ export function moveProjectEntry(projectPath: string, from: string, toDir: strin
   return call<string>("move_project_entry", { projectPath, from, toDir });
 }
 
+/** Renames a file or folder in its own folder; resolves with its new path. Never replaces anything. */
+export function renameProjectEntry(projectPath: string, path: string, newName: string): Promise<string> {
+  return call<string>("rename_project_entry", { projectPath, path, newName });
+}
+
 /** Moves a file or folder to the system Trash (the user confirmed it); it can be restored from there. */
 export async function deleteProjectEntry(projectPath: string, path: string): Promise<void> {
   await call<null>("delete_project_entry", { projectPath, path });

@@ -8,6 +8,7 @@ const state: AppState = {
   workspaces: [{ id: "w1", projectId: "p1", name: "task" }],
   activeWorkspaceId: "w1",
   openFiles: { w1: ["src/a.ts", "README.md"] },
+  reviewed: { w1: { "src/a.ts": "modified:3:1" } },
 };
 
 describe("parseAppState", () => {
@@ -27,7 +28,7 @@ describe("parseAppState", () => {
       ...toAppStateFile(state),
       projects: [{ id: "p1", name: "demo", source: "ftp", folder: null }, 42],
     });
-    expect(parsed).toEqual({ projects: [], workspaces: [], activeWorkspaceId: null, openFiles: {} });
+    expect(parsed).toEqual({ projects: [], workspaces: [], activeWorkspaceId: null, openFiles: {}, reviewed: {} });
   });
 
   it("drops a project whose folder is malformed instead of guessing", () => {
@@ -54,5 +55,21 @@ describe("parseAppState", () => {
       projects: [{ id: "p1", name: "demo", source: "github", folder: null }],
     });
     expect(parsed?.projects[0]?.folder).toBeNull();
+  });
+});
+
+describe("parseAppState reviewed marks", () => {
+  it("reads a file saved before reviewed marks existed as having none", () => {
+    const older: Record<string, unknown> = { ...toAppStateFile(state) };
+    delete older.reviewed;
+    expect(parseAppState(older)?.reviewed).toEqual({});
+  });
+
+  it("drops marks of unknown workspaces and marks that are not text", () => {
+    const parsed = parseAppState({
+      ...toAppStateFile(state),
+      reviewed: { w1: { "a.ts": "modified:1:1", "b.ts": 5 }, gone: { "c.ts": "added:1:0" }, w2: "nope" },
+    });
+    expect(parsed?.reviewed).toEqual({ w1: { "a.ts": "modified:1:1" } });
   });
 });

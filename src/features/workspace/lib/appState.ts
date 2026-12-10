@@ -15,6 +15,8 @@ export type AppState = {
   activeWorkspaceId: string | null;
   /** Open file tabs (project-relative paths, in tab order) per workspace id. */
   openFiles: Record<string, string[]>;
+  /** Files marked as reviewed per workspace id: path → fingerprint of the change when it was marked. */
+  reviewed: Record<string, Record<string, string>>;
 };
 
 export type AppStateFile = AppState & { version: typeof APP_STATE_VERSION };
@@ -96,5 +98,15 @@ export function parseAppState(value: unknown): AppState | null {
       if (workspaceIds.has(workspaceId) && isStringArray(paths)) openFiles[workspaceId] = paths;
     }
   }
-  return { projects, workspaces, activeWorkspaceId, openFiles };
+  const reviewed: Record<string, Record<string, string>> = {};
+  const savedMarks = value.reviewed;
+  if (isObject(savedMarks)) {
+    for (const [workspaceId, marks] of Object.entries(savedMarks)) {
+      if (!workspaceIds.has(workspaceId) || !isObject(marks)) continue;
+      reviewed[workspaceId] = Object.fromEntries(
+        Object.entries(marks).filter((entry): entry is [string, string] => isString(entry[1])),
+      );
+    }
+  }
+  return { projects, workspaces, activeWorkspaceId, openFiles, reviewed };
 }

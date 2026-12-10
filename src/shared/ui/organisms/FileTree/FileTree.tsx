@@ -154,6 +154,7 @@ export function FileTree({
         {renderChildren("")}
       </Tree>
       <ContextMenu
+        key={contextMenu.id}
         anchor={contextMenu.anchor}
         isOpen={contextMenu.isOpen}
         actions={contextMenu.actions}

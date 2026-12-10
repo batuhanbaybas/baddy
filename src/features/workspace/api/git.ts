@@ -41,3 +41,11 @@ export function commitStaged(
 export function suggestCommitMessage(projectPath: string, workspaceId: string, modelId: string): Promise<string> {
   return call<string>("suggest_commit_message", { projectPath, workspaceId, modelId });
 }
+
+/**
+ * Discards the changes of these paths (the user confirmed it): a file in the last commit gets its committed
+ * content back (a copy of what is discarded is kept in the project's `.baddy/reverted`); a new file goes to the Trash.
+ */
+export async function revertFiles(projectPath: string, paths: string[]): Promise<void> {
+  await call<null>("revert_project_files", { projectPath, paths });
+}

@@ -21,11 +21,15 @@ function kindOf(directories: ReadonlyMap<string, FileTreeDirectory>, path: strin
 
 /** Right-click on a row (or the empty area) opens a menu for that target at the pointer. */
 export function useFileTreeContextMenu({ directories, getActions }: Options) {
-  const [open, setOpen] = useState<{ x: number; y: number; target: FileTreeTarget; shown: boolean } | null>(null);
+  const [open, setOpen] = useState<{ x: number; y: number; target: FileTreeTarget; shown: boolean; id: number } | null>(
+    null,
+  );
 
   return {
     anchor: { x: open?.x ?? 0, y: open?.y ?? 0 },
     isOpen: open?.shown ?? false,
+    /** Changes with every right-click: the menu is mounted fresh each time, so it never keeps an old position. */
+    id: open?.id ?? 0,
     actions: open && getActions ? getActions(open.target) : [],
     close: () => {
       setOpen(null);
@@ -38,7 +42,13 @@ export function useFileTreeContextMenu({ directories, getActions }: Options) {
       const path = key && !key.includes("\u0000") ? key : "";
       const target: FileTreeTarget = path === "" ? { kind: "root", path } : { kind: kindOf(directories, path), path };
       // Anchor first, open on the next frame (see `ContextMenu`).
-      setOpen({ x: event.clientX, y: event.clientY, target, shown: false });
+      setOpen((current) => ({
+        x: event.clientX,
+        y: event.clientY,
+        target,
+        shown: false,
+        id: (current?.id ?? 0) + 1,
+      }));
       requestAnimationFrame(() => {
         setOpen((current) => (current ? { ...current, shown: true } : null));
       });

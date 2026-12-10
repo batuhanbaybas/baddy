@@ -7,6 +7,8 @@ export type ChangedFilesViewProps = {
   /** The file open in the editor (project-relative), highlighted in the list. */
   currentFilePath: string | null;
   onOpenFile: (path: string) => void;
+  /** The open file was reverted away: leave it. */
+  onCurrentFileRemoved: () => void;
 };
 
 /** What the agent changed in the active workspace's project since its last commit. */

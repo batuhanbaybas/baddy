@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   canMoveInto,
+  entryFailureMessage,
   isInside,
   joinPath,
   moveOpenFiles,
@@ -74,5 +75,16 @@ describe("deleting", () => {
     expect(removeOpenFiles(tabs, "a")).toEqual(["ab.ts", "c.ts"]);
     expect(removeOpenFiles(tabs, "c.ts")).toEqual(["a/x.ts", "a/y/z.ts", "ab.ts"]);
     expect(removeOpenFiles(tabs, "zzz")).toBe(tabs);
+  });
+});
+
+describe("entryFailureMessage", () => {
+  it("explains a taken name and passes other errors through", () => {
+    expect(entryFailureMessage({ kind: "conflict", message: "Changed on disk: a.ts" }, "a.ts")).toBe(
+      'A file or folder named "a.ts" already exists here.',
+    );
+    expect(entryFailureMessage({ kind: "io", message: "File system error: denied" }, "a.ts")).toBe(
+      "File system error: denied",
+    );
   });
 });

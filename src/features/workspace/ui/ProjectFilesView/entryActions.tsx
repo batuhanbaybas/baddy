@@ -1,10 +1,11 @@
-import { FilePlus, FolderPlus, Trash2 } from "lucide-react";
+import { FilePlus, FolderPlus, Pencil, Trash2 } from "lucide-react";
 import type { FileTreeTarget } from "@/shared/ui";
 import type { ActionMenuAction } from "@/shared/ui";
 
 export type EntryHandlers = {
   onNewFile: (parentDir: string) => void;
   onNewFolder: (parentDir: string) => void;
+  onRename: (path: string, kind: "file" | "folder") => void;
   onDelete: (path: string, kind: "file" | "folder") => void;
 };
 
@@ -37,6 +38,14 @@ export function entryActions(target: FileTreeTarget, handlers: EntryHandlers): A
   const kind = target.kind;
   return [
     ...create,
+    {
+      id: "rename",
+      label: "Rename",
+      icon: <Pencil aria-hidden />,
+      onAction: () => {
+        handlers.onRename(target.path, kind);
+      },
+    },
     {
       id: "delete",
       label: "Delete",

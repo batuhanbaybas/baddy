@@ -1,4 +1,5 @@
-//! `state.json` in the app data folder: projects, workspaces, the active workspace and open file tabs.
+//! `state.json` in the app data folder: projects, workspaces, the active workspace, open file tabs and the
+//! files marked as reviewed.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -37,6 +38,10 @@ pub struct AppStateFile {
     pub active_workspace_id: Option<String>,
     /// Open file tabs (project-relative paths, in tab order) per workspace id.
     pub open_files: BTreeMap<String, Vec<String>>,
+    /// Files the user marked as reviewed, per workspace id: project-relative path → a fingerprint of the change
+    /// when it was marked, so a file that changed again is noticed. Missing in files written before this existed.
+    #[serde(default)]
+    pub reviewed: BTreeMap<String, BTreeMap<String, String>>,
 }
 
 pub fn read_app_state(path: &Path) -> AppResult<Option<AppStateFile>> {
@@ -76,6 +81,10 @@ mod tests {
             }],
             active_workspace_id: Some("w1".into()),
             open_files: BTreeMap::from([("w1".to_owned(), vec!["src/a.ts".to_owned()])]),
+            reviewed: BTreeMap::from([(
+                "w1".to_owned(),
+                BTreeMap::from([("src/a.ts".to_owned(), "modified:3:1".to_owned())]),
+            )]),
         }
     }
 
@@ -94,6 +103,19 @@ mod tests {
         assert_eq!(json["activeWorkspaceId"], "w1");
         assert_eq!(json["workspaces"][0]["projectId"], "p1");
         assert_eq!(json["openFiles"]["w1"][0], "src/a.ts");
+        assert_eq!(json["reviewed"]["w1"]["src/a.ts"], "modified:3:1");
+    }
+
+    #[test]
+    fn a_file_written_before_reviewed_marks_existed_still_loads() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("state.json");
+        std::fs::write(
+            &path,
+            r#"{"version":1,"projects":[],"workspaces":[],"activeWorkspaceId":null,"openFiles":{}}"#,
+        )
+        .unwrap();
+        assert!(read_app_state(&path).unwrap().unwrap().reviewed.is_empty());
     }
 
     #[test]

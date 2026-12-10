@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { FileDiff, GitBranch, RefreshCw } from "lucide-react";
 import { changeTotals, splitPath } from "@/features/workspace/lib/changes";
 import { partitionStaged, pathsOf } from "@/features/workspace/lib/git";
@@ -8,6 +9,7 @@ import { CommitBox } from "@/features/workspace/ui/CommitBox";
 import { ChangeGroup } from "@/features/workspace/ui/ChangedFilesView/ChangeGroup";
 import type { ChangeRowItem } from "@/features/workspace/ui/ChangedFilesView/ChangeRowParts";
 import type { FileChange, LocalProject } from "@/shared/types";
+import { RevertDialog } from "@/features/workspace/ui/RevertConfirm";
 import { Button, EmptyState } from "@/shared/ui";
 
 export type ChangeListProps = {
@@ -15,13 +17,17 @@ export type ChangeListProps = {
   /** The file open in the editor (project-relative), highlighted in the list. */
   currentFilePath: string | null;
   onOpenFile: (path: string) => void;
+  /** The open file was reverted away (its tab closed): leave it. */
+  onCurrentFileRemoved: () => void;
 };
 
 /** The project's changed files with their stage switches, and the commit box under them. */
-export function ChangeList({ folder, currentFilePath, onOpenFile }: ChangeListProps) {
+export function ChangeList({ folder, currentFilePath, onOpenFile, onCurrentFileRemoved }: ChangeListProps) {
   const { state, refresh } = useProjectChanges(folder.path);
   const { branch, staged } = useGitStatus(folder.path);
   const git = useGitActions(folder.path);
+  // The change waiting for the user's confirmation to be discarded.
+  const [reverting, setReverting] = useState<FileChange | null>(null);
 
   const header = (summary: string) => (
     <div className="flex h-8 items-center gap-2 pt-2 pr-2 pl-3">
@@ -75,7 +81,12 @@ export function ChangeList({ folder, currentFilePath, onOpenFile }: ChangeListPr
     if (staged.has(file.path)) git.unstage(pathsOf(file));
     else git.stage(pathsOf(file));
   };
-  const groupProps = { currentFilePath, onOpenFile, onToggle: toggle };
+  const groupProps = {
+    currentFilePath,
+    onOpenFile,
+    onToggle: toggle,
+    onRevert: setReverting,
+  };
 
   return (
     <>
@@ -118,6 +129,17 @@ export function ChangeList({ folder, currentFilePath, onOpenFile }: ChangeListPr
           {...groupProps}
         />
       )}
+      <RevertDialog
+        file={reverting}
+        onRevert={async (file) => {
+          const paths = pathsOf(file);
+          await git.revert(paths);
+          if (currentFilePath !== null && paths.includes(currentFilePath)) onCurrentFileRemoved();
+        }}
+        onClose={() => {
+          setReverting(null);
+        }}
+      />
       <CommitBox
         stagedCount={stagedRows.length}
         isCommitting={git.isCommitting}
