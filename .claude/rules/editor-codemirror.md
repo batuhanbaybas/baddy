@@ -30,6 +30,7 @@ paths:
 ## Diff view
 - Use `@codemirror/merge` for agent changes (`MergeView` side by side or `unifiedMergeView` in a single pane).
 - Current: `lib/extensions/diffView.ts` puts a `unifiedMergeView` (no accept/reject controls) into the editable document through `diffCompartment`, when `CodeEditor` gets `original` (the last committed text; `null` = no diff). The diff follows edits. It is themed with the `--diff-*` tokens and marks lines with "+" / "−" in the change gutter, so color is not the only signal. `shortcuts.nextChange` / `previousChange` (Alt-F5 / Shift-Alt-F5, as in VS Code; `]` `[` would block typing in an editable file) jump between changes.
+- **Split view:** the file header's "Split view" button (shown when there is a base) shows `SplitDiffView` (`MergeView`, read-only, old left / new right, unchanged stretches folded) over the current text including unsaved edits. The normal `CodeEditor` stays mounted but hidden, so edits and comments are never lost; comments are written in the normal view.
 - The base comes from `read_base_file` (review `api/files.ts`); `lib/diffBase.ts` (`diffBaseFor`) decides the original text or the notice shown instead (binary, too large, failed). A new file is compared with the empty text, so every line shows as added.
 - Comments can attach to either the old (`old`) or new (`new`) side; always store which side. Today comments are only on the new side (deleted lines are read-only blocks).
 

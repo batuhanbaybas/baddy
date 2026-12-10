@@ -1,9 +1,9 @@
 import { useRef, useState, type ReactNode } from "react";
 import type { Extension } from "@codemirror/state";
 import { useBlocker } from "@tanstack/react-router";
-import { CircleAlert, CloudAlert, LoaderCircle, Save } from "lucide-react";
+import { CircleAlert, CloudAlert, Columns2, LoaderCircle, Save } from "lucide-react";
 import { toAppError } from "@/lib/tauri";
-import { CodeEditor, type CodeEditorHandle, type EditorAnnotation } from "@/features/editor";
+import { CodeEditor, SplitDiffView, type CodeEditorHandle, type EditorAnnotation } from "@/features/editor";
 import { createAnchor, lineRangeLabel, splitLines, type LineRange } from "@/features/review/lib/anchor";
 import { placeComments } from "@/features/review/lib/placeComments";
 import { useCommentActions, useWorkspaceComments } from "@/features/review/model/comments";
@@ -61,6 +61,8 @@ export function FileEditor({
   const editorRef = useRef<CodeEditorHandle>(null);
   const versionRef = useRef(initialVersion);
   const [isDirty, setIsDirty] = useState(false);
+  // Side-by-side changes (read-only). The normal editor stays mounted underneath, so unsaved edits are never lost.
+  const [split, setSplit] = useState<{ text: string } | null>(null);
   const [saveState, setSaveState] = useState<SaveState>({ status: "idle" });
   // A new id per draft, so opening it on other lines places a new box instead of keeping the old spot.
   const [draft, setDraft] = useState<{ id: string; lines: LineRange } | null>(null);
@@ -175,6 +177,19 @@ export function FileEditor({
       titleStyle="path"
       actions={
         <>
+          {original !== null && (
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-pressed={split !== null}
+              onPress={() => {
+                setSplit(split === null ? { text: editorRef.current?.getText() ?? text } : null);
+              }}
+            >
+              <Columns2 aria-hidden />
+              Split view
+            </Button>
+          )}
           {headerActions}
           {isDirty && <span className="text-xs text-muted-foreground">Unsaved changes</span>}
           <Button
@@ -243,7 +258,10 @@ export function FileEditor({
             </div>
           </section>
         )}
-        <div className="min-h-0 flex-1">
+        {split !== null && original !== null && (
+          <SplitDiffView path={path} original={original} text={split.text} className="min-h-0 flex-1 overflow-auto" />
+        )}
+        <div className={split === null ? "min-h-0 flex-1" : "hidden"}>
           <CodeEditor
             ref={editorRef}
             path={path}

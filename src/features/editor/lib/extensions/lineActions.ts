@@ -1,5 +1,5 @@
 import { EditorSelection, Prec, type EditorState, type Extension } from "@codemirror/state";
-import type { EditorView} from "@codemirror/view";
+import type { EditorView } from "@codemirror/view";
 import { GutterMarker, gutter, keymap, lineNumbers } from "@codemirror/view";
 
 /** Lines the user asked to act on (1-based, inclusive). */

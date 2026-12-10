@@ -35,9 +35,10 @@ export function Panel({ title, actions, titleStyle = "section", surface, classNa
       className={cn(panelVariants({ surface }), className)}
       {...props}
     >
-      <header className="flex h-10 shrink-0 items-center justify-between gap-2 border-b px-3">
+      <header data-tauri-drag-region className="flex h-10 shrink-0 items-center justify-between gap-2 border-b px-3">
         <h2
           id={headingId}
+          data-tauri-drag-region
           className={cn(
             "truncate text-xs font-medium text-muted-foreground",
             titleStyle === "section" ? "tracking-wide uppercase" : "font-mono",

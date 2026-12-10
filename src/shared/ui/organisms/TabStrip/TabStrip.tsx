@@ -60,6 +60,8 @@ export function TabStrip({ label, items, selectedId, onSelect, onClose, classNam
     <div
       ref={listRef}
       role="tablist"
+      // The empty space moves the window and a double click zooms it (a tab itself is not the target).
+      data-tauri-drag-region
       aria-label={label}
       onWheel={(event) => {
         // A plain mouse wheel only turns vertically; the row scrolls sideways, so the wheel is turned too.
