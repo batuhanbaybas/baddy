@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { activitiesOf, type AgentWorkState } from "@/features/agent/lib/activity";
 import {
   answerPermission,
   applyEvent,
@@ -62,4 +63,9 @@ export function useConversationActions() {
   const finish = useConversationsStore((state) => state.finish);
   const clear = useConversationsStore((state) => state.clear);
   return { start, apply, answer, finish, clear };
+}
+
+/** What the agent is doing in every workspace, for the workspace list. */
+export function useAgentActivities(): Record<string, AgentWorkState> {
+  return activitiesOf(useConversationsStore((state) => state.byWorkspace));
 }

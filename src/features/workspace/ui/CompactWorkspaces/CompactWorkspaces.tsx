@@ -1,4 +1,6 @@
 import { Plus } from "lucide-react";
+import { useAgentActivities } from "@/features/agent";
+import { AgentActivityDot } from "@/features/workspace/ui/AgentActivityDot";
 import { initialOf } from "@/features/workspace/lib/initial";
 import {
   useActiveWorkspaceId,
@@ -17,6 +19,7 @@ export function CompactWorkspaces() {
   const projects = useProjects();
   const workspaces = useWorkspaces();
   const activeWorkspaceId = useActiveWorkspaceId();
+  const activities = useAgentActivities();
   const { selectWorkspace, openAddProject, openNewWorkspace } = useWorkspaceActions();
 
   return (
@@ -42,6 +45,7 @@ export function CompactWorkspaces() {
                   }}
                 >
                   <span className="text-sm font-medium">{initialOf(workspace.name)}</span>
+                  <AgentActivityDot activity={activities[workspace.id]} className="absolute top-1 right-1" />
                 </Button>
               </IconTooltip>
             ))}

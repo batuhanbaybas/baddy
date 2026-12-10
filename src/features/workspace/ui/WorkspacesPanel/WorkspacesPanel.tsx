@@ -7,6 +7,8 @@ import {
   useWorkspaces,
 } from "@/features/workspace/model/store";
 import type { ProjectSource } from "@/features/workspace/model/workspaces";
+import { useAgentActivities } from "@/features/agent";
+import { AgentActivityDot } from "@/features/workspace/ui/AgentActivityDot";
 import { CompactWorkspaces } from "@/features/workspace/ui/CompactWorkspaces";
 import { WorkspaceDialog } from "@/features/workspace/ui/WorkspaceDialog";
 import {
@@ -32,6 +34,7 @@ export function WorkspacesPanel() {
   const projects = useProjects();
   const workspaces = useWorkspaces();
   const activeWorkspaceId = useActiveWorkspaceId();
+  const activities = useAgentActivities();
   const { selectWorkspace, openAddProject, openNewWorkspace, confirmDeleteWorkspace, confirmRemoveProject } =
     useWorkspaceActions();
 
@@ -103,6 +106,7 @@ export function WorkspacesPanel() {
                     }))}
                     selectedId={activeWorkspaceId}
                     onSelect={selectWorkspace}
+                    renderEnd={(item) => <AgentActivityDot activity={activities[item.id]} />}
                     renderActions={(item) => (
                       <ActionMenu
                         label={`Workspace actions for ${item.label}`}

@@ -47,6 +47,8 @@ want to understand it and stay in control.
 - **Revert** a file to the last commit; a copy of what was discarded is kept in `.baddy/reverted/`.
 
 ### Talking to the agent
+- **Parallel agents:** every workspace has its own git worktree, branch and agent session, so several agents can work on
+  different tasks at once. A dot beside each workspace shows who is working or waiting for your answer.
 - A message box with model and mode pickers; the agent's conversation streams in, with tool calls and plans.
 - Permissions are always yours: when the agent asks to do something, you answer with the agent's own options.
 - Connects to your own Claude Code login (baddy never sees a password or token). The Agents page is built for more

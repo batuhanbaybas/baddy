@@ -9,6 +9,8 @@ A desktop code editor for **reviewing AI-agent-written code line by line, leavin
 3. The user reads the diff, leaves **comments on a line or a line range**, and edits the code by hand when needed.
 4. Comments are exported in a format the agent can consume (markdown prompt / JSON under `.baddy/`).
 
+Baddy is for a single person, not a team, for now: no built-in merge, pull-request or collaboration features yet (stage, commit and push exist). That is a current focus, not a ban; ask before adding them.
+
 Every feature must serve this loop. Do not add general-purpose IDE features (terminal, debugger, plugin system) without asking first.
 
 ## Stack

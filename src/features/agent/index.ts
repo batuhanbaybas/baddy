@@ -9,3 +9,6 @@ export { AgentActivity } from "./ui/AgentActivity";
 export { ConversationDrawer } from "./ui/ConversationDrawer";
 export { useToggleConversationDrawer } from "./model/drawer";
 export type { AgentTarget } from "./model/selection";
+export { useAgentActivities } from "./model/conversations";
+export { activityLabel } from "./lib/activity";
+export type { AgentWorkState } from "./lib/activity";
