@@ -46,6 +46,6 @@ paths:
 
 - Feature `src/features/lsp/`; Rust side `src-tauri/src/lsp/` + `commands/lsp.rs`. Rust only starts the server process and moves whole JSON messages (`Content-Length` framing); the webview speaks the protocol through `@codemirror/lsp-client`.
 - Scope is review only: hover, diagnostics, go to definition (F12, Cmd/Ctrl+click), find references (Shift-F12). No completion, rename, code actions or formatting.
-- **Security:** a server command comes only from built-in presets or the user's own Settings (`language_servers.json` in the app data folder). Never run a command read from a project file (including `.baddy/`). Every server is off until the user turns it on; Rust refuses to start one that is off or not installed.
+- **Security:** a server command comes only from the built-in presets (`language_servers.json` in the app data folder holds which are allowed). Never run a command read from a project file (including `.baddy/`). Settings has one "Code help" switch (`codeHelpSettings`), off until the user turns it on, which allows all built-in servers; user-defined servers were removed from the UI (Rust still validates a `custom` list, unused); Rust refuses to start one that is off or not installed.
 - The server extension is applied through `languageServerCompartment` in `CodeEditor`, never by resetting the state (that would drop unsaved edits). Hover HTML goes through DOMPurify (`lib/sanitize.ts`).
 - Known limit: files the agent changes on disk are not announced to the server (no file watching yet).

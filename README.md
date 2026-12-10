@@ -46,14 +46,13 @@ want to understand it and stay in control.
 - File tree with create, rename, move (drag and drop) and delete (to the Trash, never permanent).
 - **Revert** a file to the last commit; a copy of what was discarded is kept in `.baddy/reverted/`.
 
-### Understanding code (language servers)
-Optional, per language, and **off until you turn it on** in Settings → Language servers:
+### Understanding code (code help)
+Optional, and **off until you turn it on** with one switch in Settings → Code help:
 - hover to see what a name is, go to definition (`F12` or `⌘/Ctrl`-click), find references (`Shift+F12`) and
   error/warning underlines.
-- Presets for TypeScript/JavaScript, Rust, Python and Go (shown as *Found* or *Not found* with an install hint),
-  plus **your own server**: any program that speaks the Language Server Protocol over standard input/output.
-- Security: a server command only ever comes from the built-in presets or from your own Settings. baddy never runs
-  a command read from a project file.
+- Uses the language servers already on your computer: TypeScript/JavaScript, Rust, Python and Go. Settings shows
+  which are *Ready* and how to install the missing ones.
+- Security: the programs it runs come only from baddy's built-in list, never from a file in the project.
 - Not included on purpose: completion, rename, code actions, formatting. baddy is for reading, not writing.
 
 ### Talking to the agent
@@ -78,7 +77,7 @@ of the review loop.
 | `Mod+Enter` | Comment on the selected lines |
 | `Mod+Shift+E` | Add review comments to the agent message |
 | `Alt+F5` / `Shift+Alt+F5` | Next / previous change |
-| `F12` / `Shift+F12` | Go to definition / find references (language server on) |
+| `F12` / `Shift+F12` | Go to definition / find references (code help on) |
 | `Mod+J` | Show or hide the conversation with the agent |
 | `Mod+B` / `Mod+Shift+B` | Show or hide the workspaces / changed files pane |
 | `Mod+Shift+N` | New workspace |
@@ -90,8 +89,7 @@ of the review loop.
   please do not use npm or pnpm
 - [Rust](https://rustup.rs) and the [Tauri 2 prerequisites](https://tauri.app/start/prerequisites/) for your OS
 - `git` on your PATH
-- Optional: [Claude Code](https://claude.com/claude-code) signed in, to chat with the agent; any language servers you
-  want to use
+- Optional: [Claude Code](https://claude.com/claude-code) signed in, to chat with the agent; language servers if you want code help
 
 ### Run
 

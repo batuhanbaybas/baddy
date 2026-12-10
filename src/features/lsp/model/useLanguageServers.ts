@@ -27,12 +27,6 @@ export function useLanguageServers() {
     save: (settings: ServerSettings) => {
       save.mutate(settings);
     },
-    /** Resolves `true` when saved, so a dialog can close only then. */
-    saveAndWait: (settings: ServerSettings) =>
-      save.mutateAsync(settings).then(
-        () => true,
-        () => false,
-      ),
     isSaving: save.isPending,
   };
 }
