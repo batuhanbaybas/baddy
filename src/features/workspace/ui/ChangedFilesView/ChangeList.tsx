@@ -91,10 +91,12 @@ export function ChangeList({ folder, currentFilePath, onOpenFile }: ChangeListPr
       {stagedRows.length > 0 && (
         <ChangeGroup
           kind="staged"
-          title="Staged for commit"
+          title="Staged"
           label={`Staged files in ${folder.name}`}
           items={stagedRows}
-          bulk={{ label: "Unstage all", onPress: () => {
+          bulk={{
+            label: "Unstage all",
+            onPress: () => {
               git.unstage(stagedRows.flatMap((row) => pathsOf(row.file)));
             },
           }}
@@ -107,7 +109,9 @@ export function ChangeList({ folder, currentFilePath, onOpenFile }: ChangeListPr
           title={stagedRows.length > 0 ? "Not staged" : "Changes"}
           label={`Changed files in ${folder.name}`}
           items={unstagedRows}
-          bulk={{ label: "Stage all", onPress: () => {
+          bulk={{
+            label: "Stage all",
+            onPress: () => {
               git.stage(unstagedRows.flatMap((row) => pathsOf(row.file)));
             },
           }}

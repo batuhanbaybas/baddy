@@ -1,5 +1,9 @@
 import { Circle, CircleCheck } from "lucide-react";
-import { ChangeStatusIcon, LineCounts, type ChangeRowItem } from "@/features/workspace/ui/ChangedFilesView/ChangeRowParts";
+import {
+  ChangeStatusIcon,
+  LineCounts,
+  type ChangeRowItem,
+} from "@/features/workspace/ui/ChangedFilesView/ChangeRowParts";
 import { StageToggle } from "@/features/workspace/ui/StageToggle";
 import type { FileChange } from "@/shared/types";
 import { cn } from "@/shared/lib";
@@ -21,7 +25,16 @@ export type ChangeGroupProps = {
 };
 
 /** A group of the changes list: the files that are staged, or the ones that are not, with a count and a bulk action. */
-export function ChangeGroup({ kind, title, label, items, currentFilePath, onOpenFile, onToggle, bulk }: ChangeGroupProps) {
+export function ChangeGroup({
+  kind,
+  title,
+  label,
+  items,
+  currentFilePath,
+  onOpenFile,
+  onToggle,
+  bulk,
+}: ChangeGroupProps) {
   const isStagedGroup = kind === "staged";
   return (
     <section

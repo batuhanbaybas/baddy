@@ -31,7 +31,5 @@ export function ChangedFilesView(props: ChangedFilesViewProps) {
       />
     );
   }
-  return (
-    <ChangeList key={project.folder.path} folder={project.folder} {...props} />
-  );
+  return <ChangeList key={project.folder.path} folder={project.folder} {...props} />;
 }

@@ -12,16 +12,11 @@ const statusIcons: Readonly<Record<ChangeStatus, ReactNode>> = {
 };
 
 export function LineCounts({ file }: { file: FileChange }) {
-  if (file.isBinary)
-    return <span className="text-xs text-muted-foreground">binary</span>;
+  if (file.isBinary) return <span className="text-xs text-muted-foreground">binary</span>;
   return (
     <span aria-hidden className="flex gap-1.5 font-mono text-xs tabular-nums">
-      {file.additions > 0 && (
-        <span className="text-diff-added-foreground">+{file.additions}</span>
-      )}
-      {file.deletions > 0 && (
-        <span className="text-diff-removed-foreground">−{file.deletions}</span>
-      )}
+      {file.additions > 0 && <span className="text-diff-added-foreground">+{file.additions}</span>}
+      {file.deletions > 0 && <span className="text-diff-removed-foreground">−{file.deletions}</span>}
     </span>
   );
 }
