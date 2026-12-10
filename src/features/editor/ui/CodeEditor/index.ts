@@ -1,2 +1,2 @@
 export { CodeEditor } from "./CodeEditor";
-export type { CodeEditorHandle, CodeEditorProps } from "./types";
+export type { CodeEditorHandle, CodeEditorProps } from "./CodeEditor";

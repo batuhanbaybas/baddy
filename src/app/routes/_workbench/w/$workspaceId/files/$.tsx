@@ -1,6 +1,5 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { FolderX } from "lucide-react";
-import { useLanguageServerExtension } from "@/features/lsp";
 import { FileReviewPanel } from "@/features/review";
 import { ReviewedButton, useWorkspaceProject } from "@/features/workspace";
 import { shortcuts } from "@/app/shortcuts";
@@ -29,39 +28,16 @@ function WorkspaceFileRoute() {
       </Panel>
     );
   }
-  return <OpenFile workspaceId={workspaceId} projectPath={folder.path} filePath={filePath} />;
-}
-
-function OpenFile({
-  workspaceId,
-  projectPath,
-  filePath,
-}: {
-  workspaceId: string;
-  projectPath: string;
-  filePath: string;
-}) {
-  const navigate = useNavigate();
-  // Language help (hover, errors, go to definition) from a server the user turned on in Settings, if any.
-  const languageServer = useLanguageServerExtension({
-    projectPath,
-    path: filePath,
-    keys: { definition: shortcuts.goToDefinition.key, references: shortcuts.findReferences.key },
-    onOpenFile: (path) => {
-      void navigate({ to: "/w/$workspaceId/files/$", params: { workspaceId, _splat: path } });
-    },
-  });
   return (
     <FileReviewPanel
       workspaceId={workspaceId}
-      projectPath={projectPath}
+      projectPath={folder.path}
       filePath={filePath}
       saveKey={shortcuts.saveFile.key}
       commentKey={shortcuts.addComment.key}
       nextChangeKey={shortcuts.nextChange.key}
       previousChangeKey={shortcuts.previousChange.key}
-      headerActions={<ReviewedButton workspaceId={workspaceId} projectPath={projectPath} path={filePath} />}
-      languageServer={languageServer}
+      headerActions={<ReviewedButton workspaceId={workspaceId} projectPath={folder.path} path={filePath} />}
     />
   );
 }

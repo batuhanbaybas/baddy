@@ -1,21 +1,62 @@
-import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { createPortal } from "react-dom";
-import { Compartment, Prec, type Extension, type Text } from "@codemirror/state";
+import { Prec, type Extension, type Text } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { createEditorState, documentText, languageCompartment } from "@/features/editor/lib/editorState";
 import {
   annotationLines,
   annotations as annotationsExtension,
   setAnnotations,
+  type AnnotationLines,
+  type EditorAnnotation,
 } from "@/features/editor/lib/extensions/annotations";
 import { diffCompartment, diffView } from "@/features/editor/lib/extensions/diffView";
 import { lineActions, type LineRequest } from "@/features/editor/lib/extensions/lineActions";
 import { minimap } from "@/features/editor/lib/extensions/minimap";
 import { languageIdForPath, loadLanguage } from "@/features/editor/lib/languages";
-import type { CodeEditorProps } from "@/features/editor/ui/CodeEditor/types";
 
-/** Holds what a language server adds (hover, errors, go to definition); empty until a server is connected. */
-const languageServerCompartment = new Compartment();
+/** Reads the editor's current state; the editor owns the document, React never mirrors it. */
+export type CodeEditorHandle = {
+  /** The document as it should be saved (the file's own line endings). */
+  getText: () => string;
+  /** The document's lines, numbered from 1 like the editor shows them (index + 1). */
+  getLines: () => string[];
+  /** Where each annotation is now, after any edits since it was placed. */
+  getAnnotationLines: () => Map<string, AnnotationLines>;
+  /** Marks the current document as saved: it is no longer dirty. */
+  markSaved: () => void;
+  /** Moves keyboard focus back into the code (e.g. after closing a comment box). */
+  focus: () => void;
+};
+
+export type CodeEditorProps = {
+  ref?: Ref<CodeEditorHandle>;
+  /** Project-relative path; picks the syntax highlighting. */
+  path: string;
+  /** The file's text as read from disk. A new value starts a new document (and drops undo history). */
+  text: string;
+  /** Accessible name of the code area, e.g. "Contents of src/main.tsx". */
+  label: string;
+  /** Called when the document starts or stops differing from the last saved text. */
+  onDirtyChange: (isDirty: boolean) => void;
+  /** Key that saves (e.g. `Mod-s`) and what it does; nothing is written without it. */
+  saveKey: string;
+  onSave: () => void;
+  /** Boxes shown under line ranges (comments, a comment draft), rendered by `renderAnnotation`. */
+  annotations: readonly EditorAnnotation[];
+  renderAnnotation: (id: string) => ReactNode;
+  /** Key (e.g. `Mod-Enter`) that asks to annotate the selected lines; clicking a line number does too. */
+  annotateKey: string;
+  onRequestAnnotation: LineRequest;
+  /**
+   * The file's previous version (e.g. the last commit). When given, the changes against it are shown in
+   * the document and the change keys move between them. `null`: no diff.
+   */
+  original?: string | null;
+  /** Keys (CodeMirror notation) that jump to the next / previous change. */
+  nextChangeKey?: string;
+  previousChangeKey?: string;
+};
 
 /** A CodeMirror editor for one file. The view is created once; its document is swapped per file. */
 export function CodeEditor({
@@ -33,20 +74,17 @@ export function CodeEditor({
   original = null,
   nextChangeKey = "Alt-F5",
   previousChangeKey = "Shift-Alt-F5",
-  languageServer = null,
 }: CodeEditorProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const extensionsRef = useRef<Extension | null>(null);
   const savedDocRef = useRef<Text | null>(null);
-  const languageServerRef = useRef<Extension | null>(languageServer);
   const [boxes, setBoxes] = useState<ReadonlyMap<string, HTMLElement>>(() => new Map());
 
   // The extensions are built once, so they call the latest handlers through this ref.
   const handlersRef = useRef({ onDirtyChange, onSave, onRequestAnnotation });
   useLayoutEffect(() => {
     handlersRef.current = { onDirtyChange, onSave, onRequestAnnotation };
-    languageServerRef.current = languageServer;
   });
 
   useEffect(() => {
@@ -104,7 +142,6 @@ export function CodeEditor({
     view.setState(
       createEditorState(text, [
         extensionsRef.current ?? [],
-        languageServerCompartment.of(languageServerRef.current ?? []),
         diffCompartment.of(
           original === null ? [] : diffView(original, { next: nextChangeKey, previous: previousChangeKey }),
         ),
@@ -129,11 +166,6 @@ export function CodeEditor({
       isCurrent = false;
     };
   }, [path, text, label, original, nextChangeKey, previousChangeKey]);
-
-  // Switches the language server's help on (or off) without touching the document.
-  useEffect(() => {
-    viewRef.current?.dispatch({ effects: languageServerCompartment.reconfigure(languageServer ?? []) });
-  }, [languageServer]);
 
   useEffect(() => {
     viewRef.current?.dispatch({ effects: setAnnotations.of(annotations) });

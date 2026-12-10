@@ -18,8 +18,6 @@ export const shortcuts = {
     group: "Workspace",
     description: "Show or hide the changed files pane",
   },
-  goToDefinition: { key: "F12", group: "Review", description: "Go to the definition of the symbol" },
-  findReferences: { key: "Shift-F12", group: "Review", description: "Find where the symbol is used" },
   nextChange: { key: "Alt-F5", group: "Review", description: "Go to the next change" },
   previousChange: { key: "Shift-Alt-F5", group: "Review", description: "Go to the previous change" },
 } as const satisfies Record<string, Shortcut>;

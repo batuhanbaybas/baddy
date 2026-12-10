@@ -46,15 +46,6 @@ want to understand it and stay in control.
 - File tree with create, rename, move (drag and drop) and delete (to the Trash, never permanent).
 - **Revert** a file to the last commit; a copy of what was discarded is kept in `.baddy/reverted/`.
 
-### Understanding code (code help)
-Optional, and **off until you turn it on** with one switch in Settings → Code help:
-- hover to see what a name is, go to definition (`F12` or `⌘/Ctrl`-click), find references (`Shift+F12`) and
-  error/warning underlines.
-- Uses the language servers already on your computer: TypeScript/JavaScript, Rust, Python and Go. Settings shows
-  which are *Ready* and how to install the missing ones.
-- Security: the programs it runs come only from baddy's built-in list, never from a file in the project.
-- Not included on purpose: completion, rename, code actions, formatting. baddy is for reading, not writing.
-
 ### Talking to the agent
 - A message box with model and mode pickers; the agent's conversation streams in, with tool calls and plans.
 - Permissions are always yours: when the agent asks to do something, you answer with the agent's own options.
@@ -77,7 +68,6 @@ of the review loop.
 | `Mod+Enter` | Comment on the selected lines |
 | `Mod+Shift+E` | Add review comments to the agent message |
 | `Alt+F5` / `Shift+Alt+F5` | Next / previous change |
-| `F12` / `Shift+F12` | Go to definition / find references (code help on) |
 | `Mod+J` | Show or hide the conversation with the agent |
 | `Mod+B` / `Mod+Shift+B` | Show or hide the workspaces / changed files pane |
 | `Mod+Shift+N` | New workspace |
@@ -89,7 +79,7 @@ of the review loop.
   please do not use npm or pnpm
 - [Rust](https://rustup.rs) and the [Tauri 2 prerequisites](https://tauri.app/start/prerequisites/) for your OS
 - `git` on your PATH
-- Optional: [Claude Code](https://claude.com/claude-code) signed in, to chat with the agent; language servers if you want code help
+- Optional: [Claude Code](https://claude.com/claude-code) signed in, to chat with the agent
 
 ### Run
 
@@ -120,7 +110,7 @@ cd src-tauri && cargo clippy --all-targets -- -D warnings && cargo test
 | Routing | TanStack Router (file-based, hash history) |
 | Data from Rust | TanStack Query: every read is a query, every action a mutation |
 | Components | shadcn/ui on React Aria, Tailwind CSS v4, lucide icons |
-| Editor | CodeMirror 6 (`@codemirror/merge` for diffs, `@codemirror/lsp-client` for language servers) |
+| Editor | CodeMirror 6 (`@codemirror/merge` for diffs) |
 | Agents | Agent Client Protocol over stdio |
 
 ```
@@ -133,10 +123,9 @@ src/
     review/            comments, anchors, file review panel
     agent/             composer, conversation, Agents page
     export/            feedback prompt for the agent
-    lsp/               language servers
     preferences/       settings
   lib/tauri/           typed invoke() core and error handling
-src-tauri/src/         Rust: files, git (staging), worktrees, ACP agents, LSP, persistence
+src-tauri/src/         Rust: files, git (staging), worktrees, ACP agents, persistence
 ```
 
 Principles worth knowing:

@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from "react";
-import type { Extension } from "@codemirror/state";
 import { useQueryClient } from "@tanstack/react-query";
 import { FileMinus, FileQuestion, FileWarning, LoaderCircle } from "lucide-react";
 import { queryKeys } from "@/lib/tauri";
@@ -22,8 +21,6 @@ export type FileReviewPanelProps = {
   previousChangeKey: string;
   /** Extra controls next to Save in the header (the host decides, e.g. a "reviewed" switch). */
   headerActions?: ReactNode;
-  /** What a language server adds to the editor (hover, errors, go to definition); `null` until one is connected. */
-  languageServer?: Extension | null;
 };
 
 /**
@@ -57,7 +54,6 @@ function FileBody({
   nextChangeKey,
   previousChangeKey,
   headerActions,
-  languageServer = null,
   onReload,
 }: FileReviewPanelProps & { onReload: () => void }) {
   const state = useFileContent(projectPath, filePath);
@@ -80,7 +76,6 @@ function FileBody({
         nextChangeKey={nextChangeKey}
         previousChangeKey={previousChangeKey}
         headerActions={headerActions}
-        languageServer={languageServer}
       />
     );
   }
