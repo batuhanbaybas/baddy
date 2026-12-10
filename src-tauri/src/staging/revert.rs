@@ -64,6 +64,10 @@ fn revert_one(root: &Path, path: &str, stamp: u64) -> AppResult<()> {
 
 /// Copies the file as it is now to `.baddy/reverted/<time>/<path>` (nothing to copy for a deleted file).
 fn keep_copy(root: &Path, path: &str, stamp: u64) -> AppResult<()> {
+    // A deleted file has nothing to copy (and `resolve_inside` reports a missing file as an error).
+    if root.join(path).symlink_metadata().is_err() {
+        return Ok(());
+    }
     let source = resolve_inside(root, path)?;
     if !source.is_file() {
         return Ok(());
