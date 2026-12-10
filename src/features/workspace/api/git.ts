@@ -49,3 +49,8 @@ export function suggestCommitMessage(projectPath: string, workspaceId: string, m
 export async function revertFiles(projectPath: string, paths: string[]): Promise<void> {
   await call<null>("revert_project_files", { projectPath, paths });
 }
+
+/** Pushes the checked-out branch to its remote, publishing it the first time (explicit user action; never forces). */
+export async function pushProject(projectPath: string): Promise<void> {
+  await call<null>("push_project", { projectPath });
+}

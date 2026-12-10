@@ -1,4 +1,4 @@
-import type { FileChange } from "@/shared/types";
+import type { FileChange, SyncState } from "@/shared/types";
 
 /** The paths git needs to stage or unstage this change: a rename also removes the old path. */
 export function pathsOf(file: FileChange): string[] {
@@ -29,4 +29,11 @@ export function commitLabel(stagedCount: number): string {
 /** Splits rows into the ones that go into the next commit and the rest, keeping their order. */
 export function partitionStaged<T extends { isStaged: boolean }>(rows: readonly T[]): { staged: T[]; unstaged: T[] } {
   return { staged: rows.filter((row) => row.isStaged), unstaged: rows.filter((row) => !row.isStaged) };
+}
+
+/** The Push button's text, or `null` when there is nothing to push (no remote, or everything is already there). */
+export function pushLabel(sync: SyncState): string | null {
+  if (!sync.hasRemote || sync.ahead === 0) return null;
+  if (!sync.hasUpstream) return "Publish branch";
+  return `Push ${String(sync.ahead)} ${sync.ahead === 1 ? "commit" : "commits"}`;
 }

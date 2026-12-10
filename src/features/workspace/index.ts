@@ -9,3 +9,4 @@ export { WorkspaceSidebar } from "./ui/WorkspaceSidebar";
 export type { WorkspaceSidebarProps } from "./ui/WorkspaceSidebar";
 export { WorkspacesPanel } from "./ui/WorkspacesPanel";
 export { OpenFileTabs } from "./ui/OpenFileTabs";
+export { ReviewedButton } from "./ui/ReviewedButton";

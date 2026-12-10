@@ -1,13 +1,12 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { AccentColor, ColorSchemePreference, EditorFontSize } from "@/shared/lib";
-import { defaultPreferences, mergePersistedPreferences, type DiffStyle, type Preferences } from "./preferences";
+import { defaultPreferences, mergePersistedPreferences, type Preferences } from "./preferences";
 
 type PreferencesState = Preferences & {
   setAccentColor: (accentColor: AccentColor) => void;
   setColorScheme: (colorScheme: ColorSchemePreference) => void;
   setEditorFontSize: (editorFontSize: EditorFontSize) => void;
-  setDiffStyle: (diffStyle: DiffStyle) => void;
 };
 
 const usePreferencesStore = create<PreferencesState>()(
@@ -23,18 +22,14 @@ const usePreferencesStore = create<PreferencesState>()(
       setEditorFontSize: (editorFontSize) => {
         set({ editorFontSize });
       },
-      setDiffStyle: (diffStyle) => {
-        set({ diffStyle });
-      },
     }),
     {
       name: "baddy:preferences",
       version: 1,
-      partialize: ({ accentColor, colorScheme, editorFontSize, diffStyle }): Preferences => ({
+      partialize: ({ accentColor, colorScheme, editorFontSize }): Preferences => ({
         accentColor,
         colorScheme,
         editorFontSize,
-        diffStyle,
       }),
       merge: mergePersistedPreferences,
     },
@@ -63,12 +58,4 @@ export function useEditorFontSize(): EditorFontSize {
 
 export function useSetEditorFontSize(): (editorFontSize: EditorFontSize) => void {
   return usePreferencesStore((state) => state.setEditorFontSize);
-}
-
-export function useDiffStyle(): DiffStyle {
-  return usePreferencesStore((state) => state.diffStyle);
-}
-
-export function useSetDiffStyle(): (diffStyle: DiffStyle) => void {
-  return usePreferencesStore((state) => state.setDiffStyle);
 }

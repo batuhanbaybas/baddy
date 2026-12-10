@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FileChange } from "@/shared/types";
-import {
-  commitBlockReason,
-  commitLabel,
-  partitionStaged,
-  pathsOf,
-} from "./git";
+import { commitBlockReason, commitLabel, partitionStaged, pathsOf, pushLabel } from "./git";
 
 function change(overrides: Partial<FileChange>): FileChange {
   return {
@@ -22,17 +17,13 @@ function change(overrides: Partial<FileChange>): FileChange {
 describe("pathsOf", () => {
   it("includes the old path of a renamed file", () => {
     expect(pathsOf(change({ path: "b.ts" }))).toEqual(["b.ts"]);
-    expect(
-      pathsOf(change({ path: "b.ts", oldPath: "a.ts", status: "renamed" })),
-    ).toEqual(["b.ts", "a.ts"]);
+    expect(pathsOf(change({ path: "b.ts", oldPath: "a.ts", status: "renamed" }))).toEqual(["b.ts", "a.ts"]);
   });
 });
 
 describe("commitBlockReason", () => {
   it("asks for staged files first, then for a message", () => {
-    expect(commitBlockReason("fix", 0)).toBe(
-      "Stage at least one file to commit it.",
-    );
+    expect(commitBlockReason("fix", 0)).toBe("Stage at least one file to commit it.");
     expect(commitBlockReason("   ", 2)).toBe("Write a commit message.");
     expect(commitBlockReason("fix", 2)).toBeNull();
   });
@@ -58,5 +49,15 @@ describe("partitionStaged", () => {
     expect(staged.map((row) => row.id)).toEqual(["b", "d"]);
     expect(unstaged.map((row) => row.id)).toEqual(["a", "c"]);
     expect(partitionStaged([])).toEqual({ staged: [], unstaged: [] });
+  });
+});
+
+describe("pushLabel", () => {
+  it("offers a push only when there is a remote and something to send", () => {
+    expect(pushLabel({ hasRemote: false, hasUpstream: false, ahead: 2 })).toBeNull();
+    expect(pushLabel({ hasRemote: true, hasUpstream: true, ahead: 0 })).toBeNull();
+    expect(pushLabel({ hasRemote: true, hasUpstream: true, ahead: 1 })).toBe("Push 1 commit");
+    expect(pushLabel({ hasRemote: true, hasUpstream: true, ahead: 3 })).toBe("Push 3 commits");
+    expect(pushLabel({ hasRemote: true, hasUpstream: false, ahead: 3 })).toBe("Publish branch");
   });
 });

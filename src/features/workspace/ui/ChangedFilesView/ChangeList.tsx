@@ -6,6 +6,7 @@ import { useGitActions } from "@/features/workspace/model/useGitActions";
 import { useGitStatus } from "@/features/workspace/model/useGitStatus";
 import { useProjectChanges } from "@/features/workspace/model/useProjectChanges";
 import { CommitBox } from "@/features/workspace/ui/CommitBox";
+import { BranchBar } from "@/features/workspace/ui/ChangedFilesView/BranchBar";
 import { ChangeGroup } from "@/features/workspace/ui/ChangedFilesView/ChangeGroup";
 import type { ChangeRowItem } from "@/features/workspace/ui/ChangedFilesView/ChangeRowParts";
 import type { FileChange, LocalProject } from "@/shared/types";
@@ -24,7 +25,7 @@ export type ChangeListProps = {
 /** The project's changed files with their stage switches, and the commit box under them. */
 export function ChangeList({ folder, currentFilePath, onOpenFile, onCurrentFileRemoved }: ChangeListProps) {
   const { state, refresh } = useProjectChanges(folder.path);
-  const { branch, staged } = useGitStatus(folder.path);
+  const { branch, staged, sync } = useGitStatus(folder.path);
   const git = useGitActions(folder.path);
   // The change waiting for the user's confirmation to be discarded.
   const [reverting, setReverting] = useState<FileChange | null>(null);
@@ -90,12 +91,7 @@ export function ChangeList({ folder, currentFilePath, onOpenFile, onCurrentFileR
 
   return (
     <>
-      {branch !== null && (
-        <p className="flex items-center gap-1.5 px-3 pt-2 text-xs font-medium">
-          <GitBranch aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
-          <span className="truncate">{branch}</span>
-        </p>
-      )}
+      {branch !== null && <BranchBar branch={branch} sync={sync} isPushing={git.isPushing} onPush={git.push} />}
       {header(
         `${String(totals.files)} ${totals.files === 1 ? "file" : "files"} · +${String(totals.additions)} −${String(totals.deletions)}`,
       )}

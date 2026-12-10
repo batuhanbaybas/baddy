@@ -42,12 +42,11 @@ const diffTheme = EditorView.theme({
 /**
  * Shows the agent's changes inside the editable document: lines that differ from `original` are
  * highlighted as added, removed lines appear as read-only blocks above where they were. The diff
- * follows edits; nothing is accepted or reverted from here. With `inlineDiffs`, a small change inside one
- * line is marked in that line instead of the old line showing as a block above it.
+ * follows edits; nothing is accepted or reverted from here.
  */
-export function diffView(original: string, keys: DiffKeys, inlineDiffs = false): Extension {
+export function diffView(original: string, keys: DiffKeys): Extension {
   return [
-    unifiedMergeView({ original, mergeControls: false, gutter: true, allowInlineDiffs: inlineDiffs }),
+    unifiedMergeView({ original, mergeControls: false, gutter: true }),
     diffTheme,
     Prec.high(
       keymap.of([

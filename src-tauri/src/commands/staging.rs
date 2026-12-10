@@ -1,5 +1,5 @@
 //! The git panel: the branch, which changes are staged, and staging and committing them. Everything
-//! happens on an explicit user action; nothing is pushed.
+//! happens on an explicit user action.
 
 use std::sync::{Arc, Mutex};
 
@@ -13,7 +13,7 @@ use crate::error::{AppError, AppResult};
 use crate::projects::ProjectRegistry;
 use crate::staging::{
     CommitSummary, GitStatus, clean_commit_message, commit_prompt, commit_staged, git_status,
-    revert_files, stage_files, staged_diff, unstage_files,
+    push_branch, revert_files, stage_files, staged_diff, unstage_files,
 };
 
 /// The checked-out branch and the staged paths of a registered project.
@@ -57,6 +57,19 @@ pub async fn commit_staged_of_project(
 ) -> AppResult<CommitSummary> {
     let root = registered_root(&registry, &project_path)?;
     commit_staged(&root, &message)
+}
+
+/// Pushes the checked-out branch to its remote (publishing it the first time). Never forces. Runs off the
+/// async threads because the network can be slow.
+#[tauri::command]
+pub async fn push_project(
+    project_path: String,
+    registry: State<'_, ProjectRegistry>,
+) -> AppResult<()> {
+    let root = registered_root(&registry, &project_path)?;
+    tauri::async_runtime::spawn_blocking(move || push_branch(&root))
+        .await
+        .map_err(|error| AppError::Internal(error.to_string()))?
 }
 
 /// Asks the agent to write a commit message for what is staged. It runs in its own short-lived session

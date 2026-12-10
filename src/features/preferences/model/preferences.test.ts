@@ -19,13 +19,15 @@ describe("mergePersistedPreferences", () => {
     }
   });
 
-  it("takes valid color scheme, text size and diff style, and drops invalid ones", () => {
-    expect(
-      mergePersistedPreferences({ colorScheme: "dark", editorFontSize: 15, diffStyle: "inline" }, defaultPreferences),
-    ).toEqual({ ...defaultPreferences, colorScheme: "dark", editorFontSize: 15, diffStyle: "inline" });
-    expect(
-      mergePersistedPreferences({ colorScheme: "sepia", editorFontSize: 14, diffStyle: "split" }, defaultPreferences),
-    ).toEqual(defaultPreferences);
+  it("takes valid color scheme and text size, and drops invalid ones", () => {
+    expect(mergePersistedPreferences({ colorScheme: "dark", editorFontSize: 15 }, defaultPreferences)).toEqual({
+      ...defaultPreferences,
+      colorScheme: "dark",
+      editorFontSize: 15,
+    });
+    expect(mergePersistedPreferences({ colorScheme: "sepia", editorFontSize: 14 }, defaultPreferences)).toEqual(
+      defaultPreferences,
+    );
   });
 
   it("keeps valid fields when others are invalid", () => {

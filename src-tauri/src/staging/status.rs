@@ -4,7 +4,8 @@ use std::path::Path;
 
 use git2::{ErrorCode, Repository, Status, StatusOptions};
 
-use super::types::GitStatus;
+use super::sync::sync_state;
+use super::types::{GitStatus, SyncState};
 use crate::error::AppResult;
 use crate::files::to_slash_path;
 
@@ -23,6 +24,7 @@ pub fn git_status(root: &Path) -> AppResult<GitStatus> {
                 is_git_repo: false,
                 branch: None,
                 staged: Vec::new(),
+                sync: SyncState::NONE,
             });
         }
         Err(error) => return Err(error.into()),
@@ -40,10 +42,13 @@ pub fn git_status(root: &Path) -> AppResult<GitStatus> {
         })
         .collect();
     staged.sort();
+    let branch = branch_name(&repository)?;
+    let sync = sync_state(&repository, branch.as_deref())?;
     Ok(GitStatus {
         is_git_repo: true,
-        branch: branch_name(&repository)?,
+        branch,
         staged,
+        sync,
     })
 }
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { FileMinus, FileQuestion, FileWarning, LoaderCircle } from "lucide-react";
 import { queryKeys } from "@/lib/tauri";
@@ -19,6 +19,8 @@ export type FileReviewPanelProps = {
   commentKey: string;
   nextChangeKey: string;
   previousChangeKey: string;
+  /** Extra controls next to Save in the header (the host decides, e.g. a "reviewed" switch). */
+  headerActions?: ReactNode;
 };
 
 /**
@@ -51,6 +53,7 @@ function FileBody({
   commentKey,
   nextChangeKey,
   previousChangeKey,
+  headerActions,
   onReload,
 }: FileReviewPanelProps & { onReload: () => void }) {
   const state = useFileContent(projectPath, filePath);
@@ -72,6 +75,7 @@ function FileBody({
         diffNotice={notice}
         nextChangeKey={nextChangeKey}
         previousChangeKey={previousChangeKey}
+        headerActions={headerActions}
       />
     );
   }

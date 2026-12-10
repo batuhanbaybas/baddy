@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { FolderX } from "lucide-react";
 import { FileReviewPanel } from "@/features/review";
-import { useWorkspaceProject } from "@/features/workspace";
+import { ReviewedButton, useWorkspaceProject } from "@/features/workspace";
 import { shortcuts } from "@/app/shortcuts";
 import { EmptyState, Panel } from "@/shared/ui";
 
@@ -37,6 +37,7 @@ function WorkspaceFileRoute() {
       commentKey={shortcuts.addComment.key}
       nextChangeKey={shortcuts.nextChange.key}
       previousChangeKey={shortcuts.previousChange.key}
+      headerActions={<ReviewedButton workspaceId={workspaceId} projectPath={folder.path} path={filePath} />}
     />
   );
 }

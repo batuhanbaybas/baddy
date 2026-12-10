@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/tauri";
-import { commitStaged, revertFiles, stageFiles, suggestCommitMessage, unstageFiles } from "@/features/workspace/api/git";
+import { commitStaged, pushProject, revertFiles, stageFiles, suggestCommitMessage, unstageFiles } from "@/features/workspace/api/git";
 import { useRemoveOpenFiles } from "@/features/workspace/model/openFilesStore";
 import { useActiveWorkspaceId } from "@/features/workspace/model/store";
 import { toast } from "@/shared/ui";
@@ -9,7 +9,7 @@ import { toast } from "@/shared/ui";
 const COMMIT_MESSAGE_MODEL = "haiku";
 
 /**
- * Staging and committing the project's changes. Each is an explicit user action (a click); the staged
+ * Staging, committing and pushing the project's changes. Each is an explicit user action (a click); the staged
  * marks and the changes list are read again afterwards. A failure is a toast, since nothing was changed.
  */
 export function useGitActions(projectPath: string) {
@@ -48,6 +48,14 @@ export function useGitActions(projectPath: string) {
     onError,
   });
 
+  const push = useMutation({
+    mutationFn: () => pushProject(projectPath),
+    onSuccess: async () => {
+      await refresh();
+      toast.info("Pushed to the remote.");
+    },
+    onError,
+  });
   const revert = useMutation({
     mutationFn: (paths: string[]) => revertFiles(projectPath, paths),
     // The files changed on disk behind any open editor, so their tabs close (the editor would show stale text).
@@ -81,6 +89,11 @@ export function useGitActions(projectPath: string) {
         () => true,
         () => false,
       ),
+    /** Pushes the branch (publishing it the first time); a failure is a toast. */
+    push: () => {
+      push.mutate();
+    },
+    isPushing: push.isPending,
     /** Discards these paths' changes (after the user confirmed); rejects with the reason. */
     revert: (paths: string[]) => revert.mutateAsync(paths),
     /** Asks the agent for a commit message for what is staged; resolves it, or `null` when it could not. */
