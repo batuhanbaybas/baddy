@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   NAME_MAX_LENGTH,
+  copyWorkspaceName,
   normalizeName,
   removeWorkspaces,
   renameWorkspaceIn,
@@ -144,5 +145,20 @@ describe("renameWorkspaceIn", () => {
 
   it("leaves the list alone for an unknown id", () => {
     expect(renameWorkspaceIn(list, "zzz", "x")).toEqual(list);
+  });
+});
+
+describe("copyWorkspaceName", () => {
+  it("adds copy, then a number once taken", () => {
+    expect(copyWorkspaceName("lisbon", ["lisbon"])).toBe("lisbon copy");
+    expect(copyWorkspaceName("lisbon", ["lisbon", "Lisbon Copy"])).toBe("lisbon copy 2");
+    expect(copyWorkspaceName("lisbon", ["lisbon", "lisbon copy", "lisbon copy 2"])).toBe("lisbon copy 3");
+  });
+
+  it("stays within the name limit", () => {
+    const long = "x".repeat(NAME_MAX_LENGTH);
+    const copy = copyWorkspaceName(long, [long]);
+    expect(copy.length).toBeLessThanOrEqual(NAME_MAX_LENGTH);
+    expect(copy.endsWith(" copy")).toBe(true);
   });
 });

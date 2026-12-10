@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import {
   CloudDownload,
+  Copy,
   FolderGit2,
   FolderOpen,
   FolderMinus,
@@ -51,6 +52,7 @@ export function WorkspacesPanel() {
     openAddProject,
     openNewWorkspace,
     openRenameWorkspace,
+    duplicateWorkspace,
     confirmDeleteWorkspace,
     confirmRemoveProject,
   } = useWorkspaceActions();
@@ -62,6 +64,14 @@ export function WorkspacesPanel() {
       icon: <Pencil aria-hidden />,
       onAction: () => {
         openRenameWorkspace(id);
+      },
+    },
+    {
+      id: "duplicate",
+      label: "Duplicate workspace",
+      icon: <Copy aria-hidden />,
+      onAction: () => {
+        duplicateWorkspace(id);
       },
     },
     {

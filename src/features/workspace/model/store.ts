@@ -3,6 +3,7 @@ import { forgetProject } from "@/features/workspace/api/projects";
 import { isDesktopApp } from "@/lib/tauri";
 import type { LocalProject } from "@/shared/types";
 import {
+  copyWorkspaceName,
   normalizeName,
   removeWorkspaces,
   renameWorkspaceIn,
@@ -29,6 +30,8 @@ type WorkspacesState = {
   /** Adds a project and returns its id. */
   addProject: (name: string, source: ProjectSource, folder: LocalProject | null) => string;
   addWorkspace: (projectId: string, name: string) => void;
+  /** Adds a new workspace named like `<name> copy` in the same project and selects it. */
+  duplicateWorkspace: (workspaceId: string) => void;
   selectWorkspace: (id: string) => void;
   openAddProject: () => void;
   /** Opens "New workspace" for a project; without one, for the current project (or "Add project" if none). */
@@ -77,6 +80,14 @@ export const useWorkspacesStore = create<WorkspacesState>()((set, get) => ({
       workspaces: [...state.workspaces, workspace],
       activeWorkspaceId: workspace.id,
     }));
+  },
+  duplicateWorkspace: (workspaceId) => {
+    const original = get().workspaces.find((workspace) => workspace.id === workspaceId);
+    if (!original) return;
+    const names = get()
+      .workspaces.filter((workspace) => workspace.projectId === original.projectId)
+      .map((workspace) => workspace.name);
+    get().addWorkspace(original.projectId, copyWorkspaceName(original.name, names));
   },
   selectWorkspace: (id) => {
     set({ activeWorkspaceId: id });
@@ -139,6 +150,7 @@ export function useWorkspaceDialog(): WorkspaceDialog {
 export function useWorkspaceActions() {
   const addProject = useWorkspacesStore((state) => state.addProject);
   const addWorkspace = useWorkspacesStore((state) => state.addWorkspace);
+  const duplicateWorkspace = useWorkspacesStore((state) => state.duplicateWorkspace);
   const selectWorkspace = useWorkspacesStore((state) => state.selectWorkspace);
   const openAddProject = useWorkspacesStore((state) => state.openAddProject);
   const openNewWorkspace = useWorkspacesStore((state) => state.openNewWorkspace);
@@ -152,6 +164,7 @@ export function useWorkspaceActions() {
   return {
     addProject,
     addWorkspace,
+    duplicateWorkspace,
     selectWorkspace,
     openAddProject,
     openNewWorkspace,

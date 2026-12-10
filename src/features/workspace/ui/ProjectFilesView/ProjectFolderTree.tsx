@@ -37,6 +37,9 @@ export function ProjectFolderTree({
     onRename: (path, kind) => {
       setPending({ type: "rename", kind, path });
     },
+    onDuplicate: (path, kind) => {
+      void duplicate(path, kind);
+    },
     onDelete: (path, kind) => {
       setPending({ type: "delete", kind: kind === "file" ? "file" : "folder", path });
     },
@@ -48,6 +51,15 @@ export function ProjectFolderTree({
     if (parentDir !== "") setExpandedPaths(new Set([...expandedPaths, parentDir]));
     setPending(null);
     if (kind === "file") onOpenFile(path);
+  }
+
+  async function duplicate(path: string, kind: EntryKind) {
+    const copy = await actions.duplicateEntry(path).catch(() => null);
+    if (copy === null) return;
+    // Show the copy: open its folder, and a copied file in the editor.
+    const parent = parentDir(copy);
+    if (parent !== "") setExpandedPaths(new Set([...expandedPaths, parent]));
+    if (kind === "file") onOpenFile(copy);
   }
 
   const parentOfPending =

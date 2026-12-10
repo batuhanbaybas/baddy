@@ -3,6 +3,7 @@
 
 mod create;
 mod directory;
+mod duplicate;
 mod paths;
 mod read;
 mod relocate;
@@ -15,6 +16,7 @@ mod write;
 
 pub use create::{create_file, create_folder};
 pub use directory::{DirectoryEntry, list_directory};
+pub use duplicate::duplicate_entry;
 pub use paths::{ensure_plain_relative, resolve_inside, to_slash_path};
 pub use read::{FileContent, MAX_VIEWABLE_FILE_BYTES, is_probably_binary, read_file};
 pub use relocate::move_entry;

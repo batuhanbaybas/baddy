@@ -62,6 +62,7 @@ pub fn run() {
             commands::entries::create_project_folder,
             commands::entries::move_project_entry,
             commands::entries::rename_project_entry,
+            commands::entries::duplicate_project_entry,
             commands::entries::delete_project_entry,
         ])
         .run(tauri::generate_context!())

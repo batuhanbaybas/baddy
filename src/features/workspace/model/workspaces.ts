@@ -162,3 +162,15 @@ export function removeWorkspaces(
 export function renameWorkspaceIn(workspaces: readonly Workspace[], id: string, name: string): Workspace[] {
   return workspaces.map((workspace) => (workspace.id === id ? { ...workspace, name: normalizeName(name) } : workspace));
 }
+
+/** A free name for a copy of a workspace: `lisbon copy`, then `lisbon copy 2`… (cut to fit the name limit). */
+export function copyWorkspaceName(name: string, existingNames: readonly string[]): string {
+  const taken = new Set(existingNames.map((existing) => normalizeName(existing).toLocaleLowerCase()));
+  for (let number = 1; ; number++) {
+    const suffix = number === 1 ? " copy" : ` copy ${String(number)}`;
+    const candidate = `${normalizeName(name)
+      .slice(0, NAME_MAX_LENGTH - suffix.length)
+      .trimEnd()}${suffix}`;
+    if (!taken.has(candidate.toLocaleLowerCase())) return candidate;
+  }
+}

@@ -60,6 +60,11 @@ export function renameProjectEntry(projectPath: string, path: string, newName: s
   return call<string>("rename_project_entry", { projectPath, path, newName });
 }
 
+/** Copies a file or folder next to itself as "<name> copy"; resolves with the copy's path. Never replaces anything. */
+export function duplicateProjectEntry(projectPath: string, path: string): Promise<string> {
+  return call<string>("duplicate_project_entry", { projectPath, path });
+}
+
 /** Moves a file or folder to the system Trash (the user confirmed it); it can be restored from there. */
 export async function deleteProjectEntry(projectPath: string, path: string): Promise<void> {
   await call<null>("delete_project_entry", { projectPath, path });

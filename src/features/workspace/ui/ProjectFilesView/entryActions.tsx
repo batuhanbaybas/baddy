@@ -1,4 +1,4 @@
-import { FilePlus, FolderPlus, Pencil, Trash2 } from "lucide-react";
+import { Copy, FilePlus, FolderPlus, Pencil, Trash2 } from "lucide-react";
 import type { FileTreeTarget } from "@/shared/ui";
 import type { ActionMenuAction } from "@/shared/ui";
 
@@ -6,6 +6,7 @@ export type EntryHandlers = {
   onNewFile: (parentDir: string) => void;
   onNewFolder: (parentDir: string) => void;
   onRename: (path: string, kind: "file" | "folder") => void;
+  onDuplicate: (path: string, kind: "file" | "folder") => void;
   onDelete: (path: string, kind: "file" | "folder") => void;
 };
 
@@ -44,6 +45,14 @@ export function entryActions(target: FileTreeTarget, handlers: EntryHandlers): A
       icon: <Pencil aria-hidden />,
       onAction: () => {
         handlers.onRename(target.path, kind);
+      },
+    },
+    {
+      id: "duplicate",
+      label: "Duplicate",
+      icon: <Copy aria-hidden />,
+      onAction: () => {
+        handlers.onDuplicate(target.path, kind);
       },
     },
     {

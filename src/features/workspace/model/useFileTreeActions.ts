@@ -4,6 +4,7 @@ import {
   createProjectFile,
   createProjectFolder,
   deleteProjectEntry,
+  duplicateProjectEntry,
   moveProjectEntry,
   renameProjectEntry,
 } from "@/features/workspace/api/projects";
@@ -22,7 +23,7 @@ export type FileTreeActionsOptions = {
 };
 
 /**
- * What the file tree can do to the project folder: new file, new folder, rename, move, delete (to the Trash). Each is an explicit
+ * What the file tree can do to the project folder: new file, new folder, rename, duplicate, move, delete (to the Trash). Each is an explicit
  * user action; the tree and the changes list are read again afterwards. A failed move is a toast
  * (the entry did not move); creating reports its error to the form, which shows it by the name field.
  */
@@ -87,6 +88,14 @@ export function useFileTreeActions(
     },
   });
 
+  const duplicate = useMutation({
+    mutationFn: (path: string) => duplicateProjectEntry(projectPath, path),
+    onSuccess: refresh,
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
   const remove = useMutation({
     mutationFn: (path: string) => deleteProjectEntry(projectPath, path),
     onSuccess: async (_, path) => {
@@ -105,6 +114,8 @@ export function useFileTreeActions(
     createFolder: (parentDir: string, name: string) => createFolder.mutateAsync({ parentDir, name }),
     /** Resolves with the new path; rejects with the reason (e.g. the name is taken), which the form shows. */
     renameEntry: (path: string, newName: string) => rename.mutateAsync({ path, newName }),
+    /** Resolves with the copy's path (rejects after showing a toast). */
+    duplicateEntry: (path: string) => duplicate.mutateAsync(path),
     moveEntry: (from: string, toDir: string) => {
       move.mutate({ from, toDir });
     },
