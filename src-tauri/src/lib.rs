@@ -54,6 +54,7 @@ pub fn run() {
             commands::staging::unstage_files_of_project,
             commands::staging::commit_staged_of_project,
             commands::staging::suggest_commit_message,
+            commands::staging::revert_project_files,
             commands::entries::create_project_file,
             commands::entries::create_project_folder,
             commands::entries::move_project_entry,

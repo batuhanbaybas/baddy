@@ -13,7 +13,7 @@ use crate::error::{AppError, AppResult};
 use crate::projects::ProjectRegistry;
 use crate::staging::{
     CommitSummary, GitStatus, clean_commit_message, commit_prompt, commit_staged, git_status,
-    stage_files, staged_diff, unstage_files,
+    revert_files, stage_files, staged_diff, unstage_files,
 };
 
 /// The checked-out branch and the staged paths of a registered project.
@@ -126,4 +126,16 @@ pub async fn suggest_commit_message(
         ));
     }
     Ok(message)
+}
+
+/// Discards these files' changes after the user confirmed it: a file in the last commit gets its committed
+/// content back (a copy of what is discarded is kept in `.baddy/reverted/`); a new file goes to the Trash.
+#[tauri::command]
+pub async fn revert_project_files(
+    project_path: String,
+    paths: Vec<String>,
+    registry: State<'_, ProjectRegistry>,
+) -> AppResult<()> {
+    let root = registered_root(&registry, &project_path)?;
+    revert_files(&root, &paths)
 }
