@@ -1,6 +1,10 @@
 import { queryOptions } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/tauri";
-import { listProjectChanges, listProjectDirectory } from "@/features/workspace/api/projects";
+import { gitStatusOfProject } from "@/features/workspace/api/git";
+import {
+  listProjectChanges,
+  listProjectDirectory,
+} from "@/features/workspace/api/projects";
 
 /** How often the changed-files list is re-read while the window is visible: the agent may be changing files. */
 export const CHANGES_POLL_MS = 4000;
@@ -16,9 +20,21 @@ export function projectChangesQueryOptions(projectPath: string) {
 }
 
 /** The direct children of one folder of a project (`""` is the root). */
-export function directoryQueryOptions(projectPath: string, relativeDir: string) {
+export function directoryQueryOptions(
+  projectPath: string,
+  relativeDir: string,
+) {
   return queryOptions({
     queryKey: queryKeys.directory(projectPath, relativeDir),
     queryFn: () => listProjectDirectory(projectPath, relativeDir),
+  });
+}
+
+/** The branch and the staged paths. Polled with the changes: staging can also happen in a terminal. */
+export function gitStatusQueryOptions(projectPath: string) {
+  return queryOptions({
+    queryKey: queryKeys.gitStatus(projectPath),
+    queryFn: () => gitStatusOfProject(projectPath),
+    refetchInterval: CHANGES_POLL_MS,
   });
 }

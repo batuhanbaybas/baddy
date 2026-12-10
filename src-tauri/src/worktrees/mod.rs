@@ -14,6 +14,7 @@ mod test_support;
 mod types;
 
 pub use create::create_worktree;
+pub(crate) use git::git as run_git;
 pub use manage::{remove_worktree, worktree_status};
 pub use naming::{BRANCH_PREFIX, slug};
 pub use types::{WorkspaceFolder, WorkspaceFolderStatus};

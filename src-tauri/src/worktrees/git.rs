@@ -11,7 +11,7 @@ fn git_program() -> PathBuf {
 }
 
 /// Runs `git -C <dir> <args>` and returns its trimmed stdout; a failure carries git's own message.
-pub(super) fn git(dir: &Path, args: &[&str]) -> AppResult<String> {
+pub(crate) fn git(dir: &Path, args: &[&str]) -> AppResult<String> {
     let output = Command::new(git_program())
         .arg("-C")
         .arg(dir)

@@ -23,7 +23,7 @@ paths:
 - `csp: null` in `tauri.conf.json` is for development; a real CSP must be defined before release.
 
 ## Git
-- Use the `git2` crate for git operations (never shell out to `git`). Read-only: status, diff, reading blobs. Do not add writing operations such as commit/push/reset without asking first.
+- Reading uses the `git2` crate (status, diff, reading blobs). Writing runs the user's own `git` through `worktrees::run_git` (hooks, LFS and config apply as in a terminal). The writes that exist are the workspace worktrees and, in `staging/`, stage / unstage / commit (`stage_files_of_project`, `unstage_files_of_project`, `commit_staged_of_project`: paths checked with `ensure_plain_relative` and passed with `--literal-pathspecs`; a commit needs a non-empty message and something staged). `suggest_commit_message` runs the agent in a throwaway session (`<workspaceId>:commit-message`, plan mode) on the staged diff and refuses its tool requests; it never commits. Do not add other writing operations (push, reset, branch switching) without asking first.
 
 ## Quality
 - After a change: `cargo clippy --all-targets -- -D warnings` and `cargo test`.

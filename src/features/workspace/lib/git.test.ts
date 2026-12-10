@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import type { FileChange } from "@/shared/types";
+import {
+  commitBlockReason,
+  commitLabel,
+  partitionStaged,
+  pathsOf,
+} from "./git";
+
+function change(overrides: Partial<FileChange>): FileChange {
+  return {
+    path: "a.ts",
+    oldPath: null,
+    status: "modified",
+    additions: 0,
+    deletions: 0,
+    isBinary: false,
+    ...overrides,
+  };
+}
+
+describe("pathsOf", () => {
+  it("includes the old path of a renamed file", () => {
+    expect(pathsOf(change({ path: "b.ts" }))).toEqual(["b.ts"]);
+    expect(
+      pathsOf(change({ path: "b.ts", oldPath: "a.ts", status: "renamed" })),
+    ).toEqual(["b.ts", "a.ts"]);
+  });
+});
+
+describe("commitBlockReason", () => {
+  it("asks for staged files first, then for a message", () => {
+    expect(commitBlockReason("fix", 0)).toBe(
+      "Stage at least one file to commit it.",
+    );
+    expect(commitBlockReason("   ", 2)).toBe("Write a commit message.");
+    expect(commitBlockReason("fix", 2)).toBeNull();
+  });
+});
+
+describe("commitLabel", () => {
+  it("names the number of files", () => {
+    expect(commitLabel(0)).toBe("Commit");
+    expect(commitLabel(1)).toBe("Commit 1 file");
+    expect(commitLabel(3)).toBe("Commit 3 files");
+  });
+});
+
+describe("partitionStaged", () => {
+  it("separates staged rows from the rest and keeps their order", () => {
+    const rows = [
+      { id: "a", isStaged: false },
+      { id: "b", isStaged: true },
+      { id: "c", isStaged: false },
+      { id: "d", isStaged: true },
+    ];
+    const { staged, unstaged } = partitionStaged(rows);
+    expect(staged.map((row) => row.id)).toEqual(["b", "d"]);
+    expect(unstaged.map((row) => row.id)).toEqual(["a", "c"]);
+    expect(partitionStaged([])).toEqual({ staged: [], unstaged: [] });
+  });
+});

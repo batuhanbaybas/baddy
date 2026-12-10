@@ -10,6 +10,7 @@ pub mod executables;
 pub mod files;
 pub mod persistence;
 pub mod projects;
+pub mod staging;
 pub mod worktrees;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -48,6 +49,11 @@ pub fn run() {
             commands::project::write_project_file,
             commands::project::list_project_changes,
             commands::project::read_base_file,
+            commands::staging::git_status_of_project,
+            commands::staging::stage_files_of_project,
+            commands::staging::unstage_files_of_project,
+            commands::staging::commit_staged_of_project,
+            commands::staging::suggest_commit_message,
             commands::entries::create_project_file,
             commands::entries::create_project_folder,
             commands::entries::move_project_entry,

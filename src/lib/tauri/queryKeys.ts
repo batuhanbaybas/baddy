@@ -8,6 +8,7 @@ export const queryKeys = {
   agentModels: (agentId: string) => ["agentModels", agentId] as const,
   claudeAccount: () => ["claudeAccount"] as const,
   projectChanges: (projectPath: string) => ["projectChanges", projectPath] as const,
+  gitStatus: (projectPath: string) => ["gitStatus", projectPath] as const,
   directories: (projectPath: string) => ["directory", projectPath] as const,
   directory: (projectPath: string, relativeDir: string) => ["directory", projectPath, relativeDir] as const,
   file: (projectPath: string, relativePath: string) => ["file", projectPath, relativePath] as const,
