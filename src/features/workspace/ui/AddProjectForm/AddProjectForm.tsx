@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { CloudDownload, FolderGit2, Rocket } from "lucide-react";
 import { pickProjectFolder } from "@/features/workspace/api/projects";
+import { validateRepoUrl } from "@/features/workspace/lib/clone";
+import { useCloneProject } from "@/features/workspace/model/useCloneProject";
+import { folderSummary, quickStartNote, sourceOptions } from "@/features/workspace/ui/AddProjectForm/sourceOptions";
+import { CloneFields } from "@/features/workspace/ui/AddProjectForm/CloneFields";
 import { useProjects, useWorkspaceActions } from "@/features/workspace/model/store";
 import {
   NAME_MAX_LENGTH,
@@ -11,40 +14,7 @@ import {
 } from "@/features/workspace/model/workspaces";
 import { isDesktopApp } from "@/lib/tauri";
 import type { LocalProject } from "@/shared/types";
-import { DialogForm, FolderPickerField, OptionCardGroup, TextInputField, type OptionCard } from "@/shared/ui";
-
-const sourceOptions: readonly OptionCard<ProjectSource>[] = [
-  {
-    id: "local",
-    title: "Open project",
-    description: "Use a repository that is already on this computer.",
-    icon: <FolderGit2 aria-hidden />,
-  },
-  {
-    id: "github",
-    title: "Open GitHub project",
-    description: "Clone a repository from GitHub.",
-    icon: <CloudDownload aria-hidden />,
-  },
-  {
-    id: "quickStart",
-    title: "Quick start",
-    description: "Start a new, empty project.",
-    icon: <Rocket aria-hidden />,
-  },
-];
-
-const notConnectedYet: Record<Exclude<ProjectSource, "local">, string> = {
-  github: "Cloning from GitHub is not connected yet; for now the project is added by name.",
-  quickStart: "Creating the repository is not connected yet; for now the project is added by name.",
-};
-
-/** Describes a picked folder for the user: its git branch and remote, if any. */
-function folderSummary(folder: LocalProject): string | null {
-  if (!folder.isGitRepo) return null;
-  const parts = [folder.branch ? `Git repository on ${folder.branch}` : "Git repository", folder.remoteUrl];
-  return parts.filter(Boolean).join(" · ");
-}
+import { DialogForm, FolderPickerField, OptionCardGroup, TextInputField } from "@/shared/ui";
 
 /** "Add project" step: pick the source (and, for "Open project", the folder) and name the project. */
 export function AddProjectForm() {
@@ -65,6 +35,9 @@ export function AddProjectForm() {
       setPickError(error.message);
     },
   });
+  const { pickDestination, clone } = useCloneProject();
+  const [url, setUrl] = useState("");
+  const [destination, setDestination] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [isNameEdited, setIsNameEdited] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
@@ -75,6 +48,34 @@ export function AddProjectForm() {
     "project",
   );
   const folderError = validateProjectFolder(source, folder, projects);
+
+  const urlError = source === "github" ? validateRepoUrl(url) : null;
+  const destinationError = source === "github" && destination === null ? "Choose where to save the repository." : null;
+
+  function chooseDestination() {
+    pickDestination.mutate(undefined, {
+      onSuccess: (picked) => {
+        if (picked !== null) setDestination(picked);
+      },
+    });
+  }
+
+  function submitClone() {
+    if (clone.isPending) return;
+    if (nameError ?? urlError ?? destinationError ?? null) {
+      setShowErrors(true);
+      return;
+    }
+    if (destination === null) return;
+    clone.mutate(
+      { url, destination },
+      {
+        onSuccess: (project) => {
+          openNewWorkspace(addProject(name, "github", project));
+        },
+      },
+    );
+  }
 
   function chooseFolder() {
     setPickError(null);
@@ -91,6 +92,10 @@ export function AddProjectForm() {
       description="A project is one codebase. You create workspaces inside it, one per task."
       submitLabel="Add project"
       onSubmit={() => {
+        if (source === "github") {
+          submitClone();
+          return;
+        }
         if (nameError ?? folderError) {
           setShowErrors(true);
           return;
@@ -115,6 +120,26 @@ export function AddProjectForm() {
           errorMessage={pickError ?? (showErrors ? folderError : null)}
         />
       )}
+      {source === "github" && (
+        <CloneFields
+          url={url}
+          onUrlChange={(value, suggestedName) => {
+            setUrl(value);
+            if (!isNameEdited && suggestedName !== null) setName(suggestedName);
+          }}
+          destination={destination}
+          onChooseDestination={chooseDestination}
+          isChoosing={pickDestination.isPending}
+          isCloning={clone.isPending}
+          urlError={showErrors ? urlError : null}
+          destinationError={pickDestination.error?.message ?? (showErrors ? destinationError : null)}
+        />
+      )}
+      {clone.error && (
+        <p role="alert" className="text-sm text-destructive">
+          {clone.error.message}
+        </p>
+      )}
       <TextInputField
         label="Project name"
         placeholder="e.g. Landing page"
@@ -124,9 +149,9 @@ export function AddProjectForm() {
           setIsNameEdited(true);
         }}
         maxLength={NAME_MAX_LENGTH}
-        {...(source === "local" ? {} : { description: notConnectedYet[source] })}
+        {...(source === "quickStart" ? { description: quickStartNote } : {})}
         errorMessage={showErrors ? nameError : null}
-        autoFocus={source !== "local"}
+        autoFocus={source === "quickStart"}
         isRequired
       />
     </DialogForm>

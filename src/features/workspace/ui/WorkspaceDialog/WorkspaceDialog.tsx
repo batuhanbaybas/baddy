@@ -2,6 +2,7 @@ import { useProjects, useWorkspaceActions, useWorkspaceDialog, useWorkspaces } f
 import { AddProjectForm } from "@/features/workspace/ui/AddProjectForm";
 import { DeleteWorkspaceConfirm } from "@/features/workspace/ui/DeleteWorkspaceConfirm";
 import { NewWorkspaceForm } from "@/features/workspace/ui/NewWorkspaceForm";
+import { RenameWorkspaceForm } from "@/features/workspace/ui/RenameWorkspaceForm";
 import { RemoveProjectConfirm } from "@/features/workspace/ui/RemoveProjectConfirm";
 import { Dialog } from "@/shared/ui";
 
@@ -22,6 +23,10 @@ export function WorkspaceDialog() {
       case "newWorkspace": {
         const project = projects.find((candidate) => candidate.id === dialog.projectId);
         return project && <NewWorkspaceForm key={project.id} project={project} />;
+      }
+      case "renameWorkspace": {
+        const workspace = workspaces.find((candidate) => candidate.id === dialog.workspaceId);
+        return workspace && <RenameWorkspaceForm key={workspace.id} workspace={workspace} />;
       }
       case "deleteWorkspace": {
         const workspace = workspaces.find((candidate) => candidate.id === dialog.workspaceId);

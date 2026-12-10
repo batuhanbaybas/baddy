@@ -157,3 +157,8 @@ export function removeWorkspaces(
   const sibling = active && remaining.find((workspace) => workspace.projectId === active.projectId);
   return { workspaces: remaining, activeWorkspaceId: sibling?.id ?? null };
 }
+
+/** The workspaces with one renamed (its name is normalized); the others are left as they are. */
+export function renameWorkspaceIn(workspaces: readonly Workspace[], id: string, name: string): Workspace[] {
+  return workspaces.map((workspace) => (workspace.id === id ? { ...workspace, name: normalizeName(name) } : workspace));
+}

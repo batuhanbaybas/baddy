@@ -3,6 +3,7 @@ import {
   NAME_MAX_LENGTH,
   normalizeName,
   removeWorkspaces,
+  renameWorkspaceIn,
   resolveNewWorkspaceProjectId,
   suggestWorkspaceName,
   validateName,
@@ -125,5 +126,23 @@ describe("removeWorkspaces", () => {
     const result = removeWorkspaces(workspaces, "w3", (workspace) => workspace.projectId === "p2");
     expect(result.workspaces.map((workspace) => workspace.id)).toEqual(["w1", "w2"]);
     expect(result.activeWorkspaceId).toBeNull();
+  });
+});
+
+describe("renameWorkspaceIn", () => {
+  const list: Workspace[] = [
+    { id: "a", projectId: "p", name: "lisbon" },
+    { id: "b", projectId: "p", name: "oslo" },
+  ];
+
+  it("renames only the chosen workspace and tidies the name", () => {
+    expect(renameWorkspaceIn(list, "b", "  new   task ")).toEqual([
+      list[0],
+      { id: "b", projectId: "p", name: "new task" },
+    ]);
+  });
+
+  it("leaves the list alone for an unknown id", () => {
+    expect(renameWorkspaceIn(list, "zzz", "x")).toEqual(list);
   });
 });

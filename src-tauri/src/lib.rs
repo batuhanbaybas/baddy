@@ -43,6 +43,8 @@ pub fn run() {
             commands::persistence::load_review,
             commands::persistence::save_review,
             commands::project::pick_project_folder,
+            commands::project::pick_clone_destination,
+            commands::project::clone_project,
             commands::project::forget_project,
             commands::project::list_project_directory,
             commands::project::read_project_file,

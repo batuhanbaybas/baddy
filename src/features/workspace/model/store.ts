@@ -5,6 +5,7 @@ import type { LocalProject } from "@/shared/types";
 import {
   normalizeName,
   removeWorkspaces,
+  renameWorkspaceIn,
   resolveNewWorkspaceProjectId,
   type Project,
   type ProjectSource,
@@ -15,6 +16,7 @@ import {
 export type WorkspaceDialog =
   | { kind: "addProject" }
   | { kind: "newWorkspace"; projectId: string }
+  | { kind: "renameWorkspace"; workspaceId: string }
   | { kind: "deleteWorkspace"; workspaceId: string }
   | { kind: "removeProject"; projectId: string }
   | null;
@@ -31,6 +33,10 @@ type WorkspacesState = {
   openAddProject: () => void;
   /** Opens "New workspace" for a project; without one, for the current project (or "Add project" if none). */
   openNewWorkspace: (projectId?: string) => void;
+  /** Opens the dialog that renames a workspace. */
+  openRenameWorkspace: (workspaceId: string) => void;
+  /** Renames a workspace; validate with `validateName` first. */
+  renameWorkspace: (workspaceId: string, name: string) => void;
   /** Asks for confirmation before `deleteWorkspace` / `removeProject`. */
   confirmDeleteWorkspace: (workspaceId: string) => void;
   confirmRemoveProject: (projectId: string) => void;
@@ -85,6 +91,12 @@ export const useWorkspacesStore = create<WorkspacesState>()((set, get) => ({
       dialog: target === null ? { kind: "addProject" } : { kind: "newWorkspace", projectId: target },
     });
   },
+  openRenameWorkspace: (workspaceId) => {
+    set({ dialog: { kind: "renameWorkspace", workspaceId } });
+  },
+  renameWorkspace: (workspaceId, name) => {
+    set((state) => ({ workspaces: renameWorkspaceIn(state.workspaces, workspaceId, name) }));
+  },
   confirmDeleteWorkspace: (workspaceId) => {
     set({ dialog: { kind: "deleteWorkspace", workspaceId } });
   },
@@ -130,6 +142,8 @@ export function useWorkspaceActions() {
   const selectWorkspace = useWorkspacesStore((state) => state.selectWorkspace);
   const openAddProject = useWorkspacesStore((state) => state.openAddProject);
   const openNewWorkspace = useWorkspacesStore((state) => state.openNewWorkspace);
+  const openRenameWorkspace = useWorkspacesStore((state) => state.openRenameWorkspace);
+  const renameWorkspace = useWorkspacesStore((state) => state.renameWorkspace);
   const confirmDeleteWorkspace = useWorkspacesStore((state) => state.confirmDeleteWorkspace);
   const confirmRemoveProject = useWorkspacesStore((state) => state.confirmRemoveProject);
   const deleteWorkspace = useWorkspacesStore((state) => state.deleteWorkspace);
@@ -141,6 +155,8 @@ export function useWorkspaceActions() {
     selectWorkspace,
     openAddProject,
     openNewWorkspace,
+    openRenameWorkspace,
+    renameWorkspace,
     confirmDeleteWorkspace,
     confirmRemoveProject,
     deleteWorkspace,

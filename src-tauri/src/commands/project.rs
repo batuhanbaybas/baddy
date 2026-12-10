@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use crate::changes::{BaseFile, ProjectChanges, base_file, changed_files};
 use crate::error::{AppError, AppResult};
 use crate::files::{DirectoryEntry, FileContent, list_directory, read_file, write_text_file};
-use crate::projects::{LocalProject, ProjectRegistry, inspect_folder};
+use crate::projects::{LocalProject, ProjectRegistry, clone_repository, inspect_folder};
 
 /// Shows the OS folder picker; returns `None` when the user cancels. The picked folder (its git root,
 /// if inside a repository) is registered as a project, which allows later commands to read inside it.
@@ -33,6 +33,42 @@ pub async fn pick_project_folder(
     let project = inspect_folder(&folder)?;
     registry.register(project.path.clone().into())?;
     Ok(Some(project))
+}
+
+/// Shows the OS folder picker for where a clone should go; returns the folder, or `None` when cancelled.
+/// Nothing is registered: the folder only becomes a project once the clone into it succeeded.
+#[tauri::command]
+pub async fn pick_clone_destination(app: AppHandle) -> AppResult<Option<String>> {
+    let Some(picked) = app
+        .dialog()
+        .file()
+        .set_title("Choose where to save the repository")
+        .blocking_pick_folder()
+    else {
+        return Ok(None);
+    };
+    let folder = picked
+        .into_path()
+        .map_err(|error| AppError::InvalidPath(error.to_string()))?;
+    Ok(Some(folder.display().to_string()))
+}
+
+/// Clones a repository into a new folder inside `destination` (explicit user action) and registers the
+/// result as a project. Never overwrites: an existing folder with that name is refused.
+#[tauri::command]
+pub async fn clone_project(
+    url: String,
+    destination: String,
+    registry: State<'_, ProjectRegistry>,
+) -> AppResult<LocalProject> {
+    let cloned = tauri::async_runtime::spawn_blocking(move || {
+        clone_repository(&url, Path::new(&destination))
+    })
+    .await
+    .map_err(|error| AppError::Internal(error.to_string()))??;
+    let project = inspect_folder(&cloned)?;
+    registry.register(project.path.clone().into())?;
+    Ok(project)
 }
 
 /// Stops access to a project's folder after the user removed the project. Nothing on disk changes.

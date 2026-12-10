@@ -1,5 +1,15 @@
 import type { ReactNode } from "react";
-import { CloudDownload, FolderGit2, FolderOpen, FolderMinus, GitBranch, Plus, Rocket, Trash2 } from "lucide-react";
+import {
+  CloudDownload,
+  FolderGit2,
+  FolderOpen,
+  FolderMinus,
+  GitBranch,
+  Pencil,
+  Plus,
+  Rocket,
+  Trash2,
+} from "lucide-react";
 import {
   useActiveWorkspaceId,
   useProjects,
@@ -13,6 +23,7 @@ import { CompactWorkspaces } from "@/features/workspace/ui/CompactWorkspaces";
 import { WorkspaceDialog } from "@/features/workspace/ui/WorkspaceDialog";
 import {
   ActionMenu,
+  type ActionMenuAction,
   Button,
   EmptyState,
   NavMenuItem,
@@ -35,8 +46,34 @@ export function WorkspacesPanel() {
   const workspaces = useWorkspaces();
   const activeWorkspaceId = useActiveWorkspaceId();
   const activities = useAgentActivities();
-  const { selectWorkspace, openAddProject, openNewWorkspace, confirmDeleteWorkspace, confirmRemoveProject } =
-    useWorkspaceActions();
+  const {
+    selectWorkspace,
+    openAddProject,
+    openNewWorkspace,
+    openRenameWorkspace,
+    confirmDeleteWorkspace,
+    confirmRemoveProject,
+  } = useWorkspaceActions();
+
+  const workspaceActions = (id: string): ActionMenuAction[] => [
+    {
+      id: "rename",
+      label: "Rename workspace",
+      icon: <Pencil aria-hidden />,
+      onAction: () => {
+        openRenameWorkspace(id);
+      },
+    },
+    {
+      id: "delete",
+      label: "Delete workspace",
+      icon: <Trash2 aria-hidden />,
+      variant: "destructive",
+      onAction: () => {
+        confirmDeleteWorkspace(id);
+      },
+    },
+  ];
 
   // Collapsed to a rail: just badges (the dialogs stay available).
   if (compact) {
@@ -108,21 +145,9 @@ export function WorkspacesPanel() {
                     onSelect={selectWorkspace}
                     renderEnd={(item) => <AgentActivityDot activity={activities[item.id]} />}
                     renderActions={(item) => (
-                      <ActionMenu
-                        label={`Workspace actions for ${item.label}`}
-                        actions={[
-                          {
-                            id: "delete",
-                            label: "Delete workspace",
-                            icon: <Trash2 aria-hidden />,
-                            variant: "destructive",
-                            onAction: () => {
-                              confirmDeleteWorkspace(item.id);
-                            },
-                          },
-                        ]}
-                      />
+                      <ActionMenu label={`Workspace actions for ${item.label}`} actions={workspaceActions(item.id)} />
                     )}
+                    contextActions={(item) => workspaceActions(item.id)}
                     className="p-0"
                   />
                 )}

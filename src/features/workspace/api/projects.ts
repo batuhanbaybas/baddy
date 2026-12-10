@@ -9,6 +9,19 @@ export function pickProjectFolder(): Promise<LocalProject | null> {
   return call<LocalProject | null>("pick_project_folder");
 }
 
+/** Opens the OS folder picker for where a clone should go; `null` if cancelled. Nothing is registered yet. */
+export function pickCloneDestination(): Promise<string | null> {
+  return call<string | null>("pick_clone_destination");
+}
+
+/**
+ * Clones a repository into a new folder inside `destination` and returns it as a project folder. Rust accepts
+ * only network addresses and never overwrites an existing folder. Can take a while.
+ */
+export function cloneProject(url: string, destination: string): Promise<LocalProject> {
+  return call<LocalProject>("clone_project", { url, destination });
+}
+
 /** The direct children of `relativeDir` ("" for the root) in a project opened with `pickProjectFolder`. */
 export function listProjectDirectory(projectPath: string, relativeDir: string): Promise<DirectoryEntry[]> {
   return call<DirectoryEntry[]>("list_project_directory", {

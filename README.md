@@ -12,7 +12,7 @@ want to understand it and stay in control.
 
 ## The review loop
 
-1. **Open a project** (any folder; git repositories get the full experience). Make a **workspace** for each task.
+1. **Open a project** (a folder on your computer, or clone one from GitHub or any git address). Make a **workspace** for each task.
 2. **See what changed.** The right pane lists the files the agent added, edited, renamed or deleted, with
    `+added / −removed` counts.
 3. **Read the diff** inside the editor: added lines are highlighted, removed lines appear above where they were.
