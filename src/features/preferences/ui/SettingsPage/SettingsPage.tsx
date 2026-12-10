@@ -1,4 +1,5 @@
 import { Monitor, Moon, Sun } from "lucide-react";
+import { LanguageServersSection } from "@/features/lsp";
 import {
   useAccentColor,
   useColorSchemePreference,
@@ -66,6 +67,7 @@ export function SettingsPage({ onBack }: { onBack: () => void }) {
           }}
         />
       </SettingsSection>
+      <LanguageServersSection />
     </PageLayout>
   );
 }

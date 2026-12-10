@@ -7,6 +7,7 @@ pub mod claude;
 pub mod clipboard;
 pub mod conversation;
 pub mod entries;
+pub mod lsp;
 pub mod persistence;
 pub mod project;
 pub mod staging;

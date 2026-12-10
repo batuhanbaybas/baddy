@@ -6,6 +6,7 @@
 export const queryKeys = {
   agents: () => ["agents"] as const,
   agentModels: (agentId: string) => ["agentModels", agentId] as const,
+  languageServers: () => ["languageServers"] as const,
   claudeAccount: () => ["claudeAccount"] as const,
   projectChanges: (projectPath: string) => ["projectChanges", projectPath] as const,
   gitStatus: (projectPath: string) => ["gitStatus", projectPath] as const,

@@ -17,5 +17,6 @@ export type { BaseFile, ChangeStatus, FileChange, ProjectChanges } from "./chang
 export type { AppError, AppErrorKind } from "./error";
 export type { DirectoryEntry, FileContent } from "./files";
 export type { CommitSummary, GitStatus, SyncState } from "./git";
+export type { LanguageServer, LanguageServerEntry, LanguageServerEvent, ServerLanguage } from "./lsp";
 export type { LocalProject } from "./project";
 export type { Anchor, Comment, CommentKind, CommentStatus, DiffSide, ReviewFileV1, ReviewSession } from "./review";

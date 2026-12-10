@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
+import type { Extension } from "@codemirror/state";
 import { useBlocker } from "@tanstack/react-router";
 import { CircleAlert, CloudAlert, LoaderCircle, Save } from "lucide-react";
 import { toAppError } from "@/lib/tauri";
@@ -30,6 +31,8 @@ export type FileEditorProps = {
   previousChangeKey: string;
   /** Extra controls next to Save in the header. */
   headerActions?: ReactNode;
+  /** What a language server adds to the editor; `null` until one is connected. */
+  languageServer?: Extension | null;
 };
 
 type SaveState =
@@ -53,6 +56,7 @@ export function FileEditor({
   nextChangeKey,
   previousChangeKey,
   headerActions,
+  languageServer = null,
 }: FileEditorProps) {
   const editorRef = useRef<CodeEditorHandle>(null);
   const versionRef = useRef(initialVersion);
@@ -252,6 +256,7 @@ export function FileEditor({
             nextChangeKey={nextChangeKey}
             previousChangeKey={previousChangeKey}
             annotations={annotations}
+            languageServer={languageServer}
             renderAnnotation={renderAnnotation}
             annotateKey={commentKey}
             onRequestAnnotation={(fromLine, toLine) => {

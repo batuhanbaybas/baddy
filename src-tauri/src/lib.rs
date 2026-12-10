@@ -8,6 +8,7 @@ pub mod commands;
 pub mod error;
 pub mod executables;
 pub mod files;
+pub mod lsp;
 pub mod persistence;
 pub mod projects;
 pub mod staging;
@@ -23,6 +24,7 @@ pub fn run() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .manage(projects::ProjectRegistry::default())
         .manage(commands::claude::SignInControl::default())
+        .manage(lsp::LspSessions::default())
         .manage(agent_session::AgentSessions::new(
             claude_agent::claude_launch(),
         ))
@@ -38,6 +40,11 @@ pub fn run() {
             commands::conversation::reset_agent_conversation,
             commands::conversation::send_agent_message,
             commands::clipboard::copy_to_clipboard,
+            commands::lsp::list_language_servers,
+            commands::lsp::save_language_server_settings,
+            commands::lsp::start_language_server,
+            commands::lsp::send_language_server_message,
+            commands::lsp::stop_language_server,
             commands::persistence::load_app_state,
             commands::persistence::save_app_state,
             commands::persistence::load_review,

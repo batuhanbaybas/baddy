@@ -12,3 +12,4 @@ pub use app_state::{
 };
 pub use review::{ReviewFile, ReviewSession, ensure_session_id, read_review, write_review};
 pub use store::FORMAT_VERSION;
+pub(crate) use store::{read_versioned, write_atomic};

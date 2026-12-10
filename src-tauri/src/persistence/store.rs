@@ -13,7 +13,7 @@ pub const FORMAT_VERSION: u32 = 1;
 
 /// Reads `path`; `None` when it does not exist. A file written by a newer version is refused
 /// (`unsupported`) instead of being overwritten later; an unreadable one is set aside as `*.corrupt`.
-pub(super) fn read_versioned<T: for<'de> Deserialize<'de>>(
+pub(crate) fn read_versioned<T: for<'de> Deserialize<'de>>(
     path: &Path,
     version_of: fn(&T) -> u32,
 ) -> AppResult<Option<T>> {
@@ -38,7 +38,7 @@ pub(super) fn read_versioned<T: for<'de> Deserialize<'de>>(
 }
 
 /// Writes `bytes` to `path` through a temporary file in the same folder, creating the folder if needed.
-pub(super) fn write_atomic(path: &Path, bytes: &[u8]) -> AppResult<()> {
+pub(crate) fn write_atomic(path: &Path, bytes: &[u8]) -> AppResult<()> {
     let folder = path
         .parent()
         .ok_or_else(|| AppError::InvalidPath(path.display().to_string()))?;
