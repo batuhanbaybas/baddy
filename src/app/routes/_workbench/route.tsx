@@ -14,6 +14,7 @@ import {
 import { FeedbackBar, useFeedbackPrompt } from "@/features/export";
 import { useReviewPersistence } from "@/features/review";
 import {
+  ActiveBranch,
   closeFile,
   OpenFileTabs,
   restoreAppState,
@@ -137,6 +138,7 @@ function WorkbenchRoute() {
           />
         ) : undefined
       }
+      mainActions={<ActiveBranch />}
       primaryToggle={
         <PaneToggleButton
           side="left"

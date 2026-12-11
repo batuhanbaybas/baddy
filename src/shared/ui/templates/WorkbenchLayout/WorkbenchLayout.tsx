@@ -23,6 +23,8 @@ export type WorkbenchLayoutProps = {
   panes: WorkbenchPanes;
   /** In the center's title row, e.g. the tabs of the open files. */
   mainTitle?: ReactNode;
+  /** At the right of the center's title row, before `secondaryToggle`: always in sight (e.g. the current branch). */
+  mainActions?: ReactNode;
   /** Button that shows or hides the left pane; sits at the top of the left pane, or after the window buttons when it is hidden. */
   primaryToggle?: ReactNode;
   /** Button that shows or hides the right pane; sits at the top right of the center, next to the right pane. */
@@ -56,6 +58,7 @@ export function WorkbenchLayout({
   secondarySidebarName,
   panes,
   mainTitle,
+  mainActions,
   primaryToggle,
   secondaryToggle,
   layoutId = "workbench-2",
@@ -92,7 +95,18 @@ export function WorkbenchLayout({
       <ResizablePanel id="main" defaultSize={MAIN_SIZE} minSize={MAIN_MIN_SIZE}>
         <div className="flex h-full flex-col">
           {/* While the left pane is a rail its button moves here (the rail covers the window buttons). */}
-          <TitleBar bordered start={panes.collapsed.primary ? primaryToggle : undefined} end={secondaryToggle}>
+          <TitleBar
+            bordered
+            start={panes.collapsed.primary ? primaryToggle : undefined}
+            end={
+              mainActions || secondaryToggle ? (
+                <>
+                  {mainActions}
+                  {secondaryToggle}
+                </>
+              ) : undefined
+            }
+          >
             {mainTitle}
           </TitleBar>
           <div className="min-h-0 flex-1">{main}</div>

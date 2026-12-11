@@ -34,7 +34,7 @@ export function TitleBar({ start, children, end, leadingInset = false, bordered 
       <div className="flex min-w-0 flex-1 items-center" data-tauri-drag-region>
         {children}
       </div>
-      {end && <div className="ml-2 flex shrink-0 items-center">{end}</div>}
+      {end && <div className="ml-2 flex shrink-0 items-center gap-1.5">{end}</div>}
     </header>
   );
 }

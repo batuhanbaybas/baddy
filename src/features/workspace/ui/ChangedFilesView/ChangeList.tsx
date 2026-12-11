@@ -6,7 +6,6 @@ import { useGitActions } from "@/features/workspace/model/useGitActions";
 import { useGitStatus } from "@/features/workspace/model/useGitStatus";
 import { useProjectChanges } from "@/features/workspace/model/useProjectChanges";
 import { CommitBox } from "@/features/workspace/ui/CommitBox";
-import { BranchBar } from "@/features/workspace/ui/ChangedFilesView/BranchBar";
 import { ChangeGroup } from "@/features/workspace/ui/ChangedFilesView/ChangeGroup";
 import type { ChangeRowItem } from "@/features/workspace/ui/ChangedFilesView/ChangeRowParts";
 import type { FileChange, LocalProject } from "@/shared/types";
@@ -25,22 +24,18 @@ export type ChangeListProps = {
 /** The project's changed files with their stage switches, and the commit box under them. */
 export function ChangeList({ folder, currentFilePath, onOpenFile, onCurrentFileRemoved }: ChangeListProps) {
   const { state, refresh } = useProjectChanges(folder.path);
-  const { branch, staged, sync } = useGitStatus(folder.path);
+  const { staged } = useGitStatus(folder.path);
   const git = useGitActions(folder.path);
   // The change waiting for the user's confirmation to be discarded.
   const [reverting, setReverting] = useState<FileChange | null>(null);
 
-  // Shown in every state: right after everything is committed the list is empty, and that is when Push is needed.
   const header = (summary: string) => (
-    <>
-      {branch !== null && <BranchBar branch={branch} sync={sync} isPushing={git.isPushing} onPush={git.push} />}
-      <div className="flex h-8 items-center gap-2 pt-2 pr-2 pl-3">
-        <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{summary}</span>
-        <Button variant="ghost" size="icon-xs" aria-label="Refresh changes" onPress={refresh}>
-          <RefreshCw aria-hidden />
-        </Button>
-      </div>
-    </>
+    <div className="flex h-8 items-center gap-2 pt-2 pr-2 pl-3">
+      <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{summary}</span>
+      <Button variant="ghost" size="icon-xs" aria-label="Refresh changes" onPress={refresh}>
+        <RefreshCw aria-hidden />
+      </Button>
+    </div>
   );
 
   if (state.status === "loading") return header("Looking for changes…");

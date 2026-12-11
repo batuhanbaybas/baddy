@@ -15,9 +15,13 @@ export type BranchBarProps = {
 export function BranchBar({ branch, sync, isPushing, onPush }: BranchBarProps) {
   const label = sync === null ? null : pushLabel(sync);
   return (
-    <div className="flex h-8 items-center gap-2 pt-2 pr-2 pl-3">
-      <p className="flex min-w-0 flex-1 items-center gap-1.5 text-xs font-medium">
+    <div className="flex min-w-0 items-center gap-1.5">
+      <p
+        title={`Current branch: ${branch}`}
+        className="flex h-6 max-w-48 min-w-0 items-center gap-1.5 rounded-md border bg-muted px-2 text-xs font-medium"
+      >
         <GitBranch aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+        <span className="sr-only">Current branch: </span>
         <span className="truncate">{branch}</span>
       </p>
       {label !== null && (
