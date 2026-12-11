@@ -1,6 +1,6 @@
 import { LoaderCircle, ShieldQuestion, Square } from "lucide-react";
 import { isAllowing, pendingPermission } from "@/features/agent/lib/conversation";
-import { useConversation } from "@/features/agent/model/conversations";
+import { useActiveChatId, useConversation } from "@/features/agent/model/chats";
 import { useAnswerPermission, useCancelTurn } from "@/features/agent/model/useSendAgentMessage";
 import { Button } from "@/shared/ui";
 
@@ -10,8 +10,9 @@ import { Button } from "@/shared/ui";
  */
 export function AgentActivity({ workspaceId }: { workspaceId: string | null }) {
   const conversation = useConversation(workspaceId);
-  const answer = useAnswerPermission(workspaceId ?? "");
-  const cancel = useCancelTurn(workspaceId ?? "");
+  const chatId = useActiveChatId(workspaceId) ?? "";
+  const answer = useAnswerPermission(chatId);
+  const cancel = useCancelTurn(chatId);
   if (workspaceId === null || conversation.status !== "running") return null;
   const request = pendingPermission(conversation);
 

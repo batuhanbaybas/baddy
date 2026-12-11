@@ -28,8 +28,8 @@ export type Agent = {
 };
 
 export type AgentMessage = {
-  /** The workspace whose conversation this message belongs to. */
-  workspaceId: string;
+  /** The chat this message belongs to; every chat has its own agent session. */
+  chatId: string;
   /** The project folder the agent works in. */
   projectPath: string;
   agentId: string;

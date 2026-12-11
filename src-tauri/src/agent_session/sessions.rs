@@ -76,11 +76,11 @@ impl AgentSessions {
 
     fn handle_for(
         &self,
-        workspace_id: &str,
+        chat_id: &str,
         project_path: &PathBuf,
     ) -> AppResult<(mpsc::Sender<Command>, Arc<Shared>)> {
         let mut sessions = self.lock()?;
-        if let Some(handle) = sessions.get(workspace_id)
+        if let Some(handle) = sessions.get(chat_id)
             && handle.project_path == *project_path
             && !handle.commands.is_closed()
         {
@@ -97,7 +97,7 @@ impl AgentSessions {
             receiver,
         ));
         sessions.insert(
-            workspace_id.to_owned(),
+            chat_id.to_owned(),
             SessionHandle {
                 project_path: project_path.clone(),
                 commands: commands.clone(),
@@ -110,12 +110,12 @@ impl AgentSessions {
     /// Sends one message and waits for the turn to end, streaming events to `sink` meanwhile.
     pub async fn send(
         &self,
-        workspace_id: &str,
+        chat_id: &str,
         project_path: PathBuf,
         turn: Turn,
         sink: EventSink,
     ) -> AppResult<TurnResult> {
-        let (commands, shared) = self.handle_for(workspace_id, &project_path)?;
+        let (commands, shared) = self.handle_for(chat_id, &project_path)?;
         let (reply, answer) = oneshot::channel();
         commands
             .send(Command { turn, sink, reply })
@@ -126,31 +126,31 @@ impl AgentSessions {
             .unwrap_or_else(|_| Err(AppError::Internal("the agent stopped unexpectedly".into())));
         if result.is_err() {
             // The session is over (it failed to start or died); the next message starts a new one.
-            self.forget(workspace_id, &shared);
+            self.forget(chat_id, &shared);
         }
         result
     }
 
-    fn forget(&self, workspace_id: &str, shared: &Arc<Shared>) {
+    fn forget(&self, chat_id: &str, shared: &Arc<Shared>) {
         if let Ok(mut sessions) = self.sessions.lock()
             && sessions
-                .get(workspace_id)
+                .get(chat_id)
                 .is_some_and(|handle| Arc::ptr_eq(&handle.shared, shared))
         {
-            sessions.remove(workspace_id);
+            sessions.remove(chat_id);
         }
     }
 
     /// The user's answer to a permission request: the chosen option, or `None` to refuse the whole thing.
     pub fn answer_permission(
         &self,
-        workspace_id: &str,
+        chat_id: &str,
         request_id: &str,
         option_id: Option<String>,
     ) -> AppResult<()> {
         let shared = self
             .lock()?
-            .get(workspace_id)
+            .get(chat_id)
             .map(|handle| handle.shared.clone());
         let answer = shared
             .and_then(|shared| {
@@ -166,8 +166,8 @@ impl AgentSessions {
     }
 
     /// Asks the agent to stop the turn that is running; no effect when none is.
-    pub fn cancel(&self, workspace_id: &str) -> AppResult<()> {
-        if let Some(handle) = self.lock()?.get(workspace_id)
+    pub fn cancel(&self, chat_id: &str) -> AppResult<()> {
+        if let Some(handle) = self.lock()?.get(chat_id)
             && handle.shared.turn_active.load(Ordering::SeqCst)
         {
             handle.shared.cancel.notify_one();
@@ -176,8 +176,8 @@ impl AgentSessions {
     }
 
     /// Ends the workspace's conversation: the agent stops and the next message starts from scratch.
-    pub fn reset(&self, workspace_id: &str) -> AppResult<()> {
-        if let Some(handle) = self.lock()?.remove(workspace_id) {
+    pub fn reset(&self, chat_id: &str) -> AppResult<()> {
+        if let Some(handle) = self.lock()?.remove(chat_id) {
             handle.shared.cancel_pending();
         }
         Ok(())

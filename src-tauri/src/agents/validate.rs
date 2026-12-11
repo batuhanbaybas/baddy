@@ -44,7 +44,7 @@ mod tests {
 
     fn request(agent_id: &str, model_id: &str, message: &str) -> AgentMessage {
         AgentMessage {
-            workspace_id: "w1".into(),
+            chat_id: "w1".into(),
             project_path: "/tmp/project".into(),
             agent_id: agent_id.into(),
             model_id: model_id.into(),

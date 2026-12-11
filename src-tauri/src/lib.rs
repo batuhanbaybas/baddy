@@ -42,6 +42,8 @@ pub fn run() {
             commands::persistence::save_app_state,
             commands::persistence::load_review,
             commands::persistence::save_review,
+            commands::persistence::load_chats,
+            commands::persistence::save_chats,
             commands::project::pick_project_folder,
             commands::project::pick_clone_destination,
             commands::project::clone_project,

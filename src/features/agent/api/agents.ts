@@ -35,18 +35,18 @@ export function sendAgentMessage(request: AgentMessage, onEvent: (event: AgentEv
 }
 
 /** The user's answer to a permission request: an offered option, or `null` to refuse. */
-export function answerAgentPermission(workspaceId: string, requestId: string, optionId: string | null): Promise<void> {
-  return call<undefined>("answer_agent_permission", { workspaceId, requestId, optionId });
+export function answerAgentPermission(chatId: string, requestId: string, optionId: string | null): Promise<void> {
+  return call<undefined>("answer_agent_permission", { chatId, requestId, optionId });
 }
 
-/** Asks the agent to stop what it is doing in this workspace. */
-export function cancelAgentTurn(workspaceId: string): Promise<void> {
-  return call<undefined>("cancel_agent_turn", { workspaceId });
+/** Asks the agent to stop what it is doing in this chat. */
+export function cancelAgentTurn(chatId: string): Promise<void> {
+  return call<undefined>("cancel_agent_turn", { chatId });
 }
 
-/** Ends the workspace's conversation; the next message starts a new one. */
-export function resetAgentConversation(workspaceId: string): Promise<void> {
-  return call<undefined>("reset_agent_conversation", { workspaceId });
+/** Ends the chat's agent session; the next message in it starts a new one. */
+export function resetAgentConversation(chatId: string): Promise<void> {
+  return call<undefined>("reset_agent_conversation", { chatId });
 }
 
 /** The user's Claude account (`claude_account`). */

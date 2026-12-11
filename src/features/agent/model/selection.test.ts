@@ -69,8 +69,8 @@ describe("buildAgentMessage", () => {
   const target = { workspaceId: "w1", projectPath: "/p" };
 
   it("trims the draft into a request", () => {
-    expect(buildAgentMessage(selection, "  Fix the test \n", target)).toEqual({
-      workspaceId: "w1",
+    expect(buildAgentMessage(selection, "  Fix the test \n", target, "c1")).toEqual({
+      chatId: "c1",
       projectPath: "/p",
       agentId: "codex",
       modelId: "default",
@@ -80,9 +80,9 @@ describe("buildAgentMessage", () => {
   });
 
   it("returns null for a blank draft, a missing selection or no workspace", () => {
-    expect(buildAgentMessage(selection, "   ", target)).toBeNull();
-    expect(buildAgentMessage(null, "Fix it", target)).toBeNull();
-    expect(buildAgentMessage(selection, "Fix it", null)).toBeNull();
+    expect(buildAgentMessage(selection, "   ", target, "c1")).toBeNull();
+    expect(buildAgentMessage(null, "Fix it", target, "c1")).toBeNull();
+    expect(buildAgentMessage(selection, "Fix it", null, "c1")).toBeNull();
   });
 });
 

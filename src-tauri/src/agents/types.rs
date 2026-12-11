@@ -40,8 +40,8 @@ pub struct Agent {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AgentMessage {
-    /// The workspace whose conversation this message belongs to.
-    pub workspace_id: String,
+    /// The chat this message belongs to; one agent session per chat (a workspace can have several).
+    pub chat_id: String,
     /// The project folder the agent works in; must be a registered project root.
     pub project_path: String,
     pub agent_id: String,
@@ -56,7 +56,7 @@ mod tests {
 
     #[test]
     fn message_deserializes_from_camel_case() {
-        let json = serde_json::json!({ "workspaceId": "w1", "projectPath": "/p", "agentId": "claude-code", "modelId": "default", "modeId": "plan", "message": "hi" });
+        let json = serde_json::json!({ "chatId": "w1", "projectPath": "/p", "agentId": "claude-code", "modelId": "default", "modeId": "plan", "message": "hi" });
         let message: AgentMessage = serde_json::from_value(json).unwrap();
         assert_eq!(message.agent_id, "claude-code");
         assert_eq!(message.model_id, "default");

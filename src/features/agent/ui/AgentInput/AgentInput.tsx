@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Cpu, ListChecks, Plug } from "lucide-react";
-import { useConversation } from "@/features/agent/model/conversations";
+import { useActiveChatId, useConversation } from "@/features/agent/model/chats";
 import { useAgentDraft } from "@/features/agent/model/draft";
 import {
   buildAgentMessage,
@@ -49,19 +49,24 @@ export function AgentInput({ target, onConnectAgent }: AgentInputProps) {
     ...picked,
     ...(selectedAgentId === null ? {} : { agentId: selectedAgentId }),
   });
-  const request = isConnected ? buildAgentMessage(selection, draft, target) : null;
+  // A workspace without a chat yet starts one with the first message; its id is fixed per workspace.
+  const chatId = useActiveChatId(target?.workspaceId ?? null) ?? `first-${target?.workspaceId ?? "none"}`;
+  const request = isConnected ? buildAgentMessage(selection, draft, target, chatId) : null;
   const models = selection?.agent.models ?? [];
   const modes = selection?.agent.modes ?? [];
 
   function send() {
-    if (!request) return;
+    if (!request || !target) return;
     // The turn can take minutes: the message leaves the box now, and comes back if it could not be sent.
     setDraft("");
-    sendMessage.mutate(request, {
-      onError: () => {
-        setDraft(request.message);
+    sendMessage.mutate(
+      { workspaceId: target.workspaceId, request },
+      {
+        onError: () => {
+          setDraft(request.message);
+        },
       },
-    });
+    );
   }
 
   const placeholder = !isConnected

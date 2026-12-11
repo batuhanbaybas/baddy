@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { create } from "zustand";
 import { attentionMarker, closedDrawer, syncDrawer, toggleDrawer, type DrawerState } from "@/features/agent/lib/drawer";
-import { useConversation } from "@/features/agent/model/conversations";
+import { useConversation } from "@/features/agent/model/chats";
 
 type DrawerStore = {
   /** Whether each workspace's conversation drawer is open; kept while the app runs. */

@@ -37,6 +37,16 @@ pub(super) fn read_versioned<T: for<'de> Deserialize<'de>>(
     Ok(Some(value))
 }
 
+/// Gives `<project>/.baddy/` its own `.gitignore` (`*`) the first time, so it never shows up as an agent change or
+/// pollutes the user's `git status`; the user's own `.gitignore` is not touched.
+pub(super) fn ensure_baddy_ignore(root: &Path) -> AppResult<()> {
+    let ignore = root.join(".baddy").join(".gitignore");
+    if !ignore.exists() {
+        write_atomic(&ignore, b"*\n")?;
+    }
+    Ok(())
+}
+
 /// Writes `bytes` to `path` through a temporary file in the same folder, creating the folder if needed.
 pub(super) fn write_atomic(path: &Path, bytes: &[u8]) -> AppResult<()> {
     let folder = path

@@ -1,5 +1,5 @@
 //! Commands for the conversation with the agent: send a message, answer a permission request, stop a turn,
-//! start over. One long-lived session per workspace lives in `agent_session.rs`.
+//! start over. One long-lived session per chat lives in `agent_session.rs`.
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -13,7 +13,7 @@ use crate::claude_account::{self, AccountState};
 use crate::error::{AppError, AppResult};
 use crate::projects::ProjectRegistry;
 
-/// Sends a message to the agent in the workspace's conversation and waits until the turn ends. What the agent
+/// Sends a message to the agent in the chat's conversation and waits until the turn ends. What the agent
 /// does meanwhile (text, tool calls, permission requests) arrives on `on_event`.
 #[tauri::command]
 pub async fn send_agent_message(
@@ -43,7 +43,7 @@ pub async fn send_agent_message(
         model_id: request.model_id,
     };
     sessions
-        .send(&request.workspace_id, project_path, turn, sink)
+        .send(&request.chat_id, project_path, turn, sink)
         .await
 }
 
@@ -52,27 +52,24 @@ pub async fn send_agent_message(
 #[tauri::command]
 pub fn answer_agent_permission(
     sessions: State<'_, AgentSessions>,
-    workspace_id: String,
+    chat_id: String,
     request_id: String,
     option_id: Option<String>,
 ) -> AppResult<()> {
-    sessions.answer_permission(&workspace_id, &request_id, option_id)
+    sessions.answer_permission(&chat_id, &request_id, option_id)
 }
 
-/// Asks the agent to stop what it is doing in this workspace.
+/// Asks the agent to stop what it is doing in this chat.
 #[tauri::command]
-pub fn cancel_agent_turn(
-    sessions: State<'_, AgentSessions>,
-    workspace_id: String,
-) -> AppResult<()> {
-    sessions.cancel(&workspace_id)
+pub fn cancel_agent_turn(sessions: State<'_, AgentSessions>, chat_id: String) -> AppResult<()> {
+    sessions.cancel(&chat_id)
 }
 
-/// Ends the workspace's conversation; the next message starts a new one.
+/// Ends the chat's agent session; the next message starts a new one.
 #[tauri::command]
 pub fn reset_agent_conversation(
     sessions: State<'_, AgentSessions>,
-    workspace_id: String,
+    chat_id: String,
 ) -> AppResult<()> {
-    sessions.reset(&workspace_id)
+    sessions.reset(&chat_id)
 }

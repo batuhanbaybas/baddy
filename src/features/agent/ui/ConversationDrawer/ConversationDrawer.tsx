@@ -1,8 +1,9 @@
 import { ChevronDown, ChevronUp, MessageSquare } from "lucide-react";
 import { lastAgentLine } from "@/features/agent/lib/drawer";
-import { useConversation } from "@/features/agent/model/conversations";
+import { useConversation, useWorkspaceChats } from "@/features/agent/model/chats";
 import { useConversationDrawer } from "@/features/agent/model/drawer";
 import { AgentActivity } from "@/features/agent/ui/AgentActivity";
+import { ChatTabs } from "@/features/agent/ui/ChatTabs";
 import { ConversationView } from "@/features/agent/ui/ConversationView";
 import { Button } from "@/shared/ui";
 
@@ -19,8 +20,10 @@ export type ConversationDrawerProps = {
  */
 export function ConversationDrawer({ workspaceId, keyShortcuts }: ConversationDrawerProps) {
   const conversation = useConversation(workspaceId);
+  const hasOtherChats = useWorkspaceChats(workspaceId).chats.length > 1;
   const { isOpen, toggle } = useConversationDrawer(workspaceId);
-  if (conversation.entries.length === 0) return <AgentActivity workspaceId={workspaceId} />;
+  // An empty chat has nothing to show, unless there are other chats to go back to.
+  if (conversation.entries.length === 0 && !hasOtherChats) return <AgentActivity workspaceId={workspaceId} />;
   const Chevron = isOpen ? ChevronDown : ChevronUp;
   const summary = lastAgentLine(conversation);
 
@@ -44,6 +47,7 @@ export function ConversationDrawer({ workspaceId, keyShortcuts }: ConversationDr
         </Button>
         {isOpen && (
           <div className="flex max-h-[40vh] flex-col border-t">
+            {workspaceId !== null && <ChatTabs workspaceId={workspaceId} />}
             <ConversationView conversation={conversation} />
           </div>
         )}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activitiesOf, activityLabel, agentActivity } from "./activity";
+import { activityLabel, agentActivity } from "./activity";
 import { applyEvent, emptyConversation, startTurn } from "./conversation";
 
 const working = startTurn(emptyConversation, "do it");
@@ -22,9 +22,8 @@ describe("agentActivity", () => {
   });
 });
 
-describe("activitiesOf and activityLabel", () => {
-  it("maps every workspace and words only the busy states", () => {
-    expect(activitiesOf({ a: working, b: emptyConversation })).toEqual({ a: "working", b: "idle" });
+describe("activityLabel", () => {
+  it("words only the busy states", () => {
     expect(activityLabel("idle")).toBeNull();
     expect(activityLabel("working")).toBe("Agent is working");
     expect(activityLabel("asking")).toContain("waiting");

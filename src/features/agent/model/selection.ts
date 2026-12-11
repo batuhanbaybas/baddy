@@ -33,7 +33,7 @@ export function resolveSelection(agents: readonly Agent[], input: AgentSelection
   return { agent, modelId: model.id, modeId: mode.id };
 }
 
-/** Where a message goes: the workspace's conversation, with the agent working in its project folder. */
+/** Where a message goes: a workspace's chat, with the agent working in its project folder. */
 export type AgentTarget = { workspaceId: string; projectPath: string };
 
 /** Builds the request for `send_agent_message`, or `null` when there is nothing valid to send. */
@@ -41,11 +41,12 @@ export function buildAgentMessage(
   selection: AgentSelection | null,
   draft: string,
   target: AgentTarget | null,
+  chatId: string,
 ): AgentMessage | null {
   const message = draft.trim();
   if (!selection || !target || message.length === 0) return null;
   return {
-    workspaceId: target.workspaceId,
+    chatId,
     projectPath: target.projectPath,
     agentId: selection.agent.id,
     modelId: selection.modelId,

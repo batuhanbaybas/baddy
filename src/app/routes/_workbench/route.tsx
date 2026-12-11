@@ -7,6 +7,8 @@ import {
   agentsQueryOptions,
   ConversationDrawer,
   useAppendToAgentDraft,
+  useChatsPersistence,
+  useNewChat,
   useToggleConversationDrawer,
 } from "@/features/agent";
 import { FeedbackBar, useFeedbackPrompt } from "@/features/export";
@@ -70,6 +72,8 @@ function WorkbenchRoute() {
   });
   const toggleConversation = useToggleConversationDrawer(activeWorkspaceId);
   useHotkey(shortcuts.toggleConversation.key, toggleConversation);
+  const newChat = useNewChat(activeWorkspaceId);
+  useHotkey(shortcuts.newChat.key, newChat);
   const panes = useWorkbenchPanes();
   useHotkey(shortcuts.togglePrimarySidebar.key, () => {
     panes.toggle("primary");
@@ -82,8 +86,9 @@ function WorkbenchRoute() {
   const router = useRouter();
   const projectPath = useWorkspaceProject(activeWorkspaceId ?? "")?.folder?.path ?? null;
   const reviewError = useReviewPersistence(activeWorkspaceId, projectPath);
+  const chatsError = useChatsPersistence(activeWorkspaceId, projectPath);
   const stateError = usePersistenceError();
-  const saveError = stateError ?? reviewError;
+  const saveError = stateError ?? reviewError ?? chatsError;
   const closeTab = useCloseFile();
   const openPath = fileWorkspaceId === activeWorkspaceId ? currentFilePath : null;
   const openFiles = useOpenFiles(activeWorkspaceId, openPath);

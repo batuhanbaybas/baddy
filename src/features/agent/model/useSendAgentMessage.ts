@@ -5,56 +5,60 @@ import {
   resetAgentConversation,
   sendAgentMessage,
 } from "@/features/agent/api/agents";
-import { useConversationActions } from "@/features/agent/model/conversations";
+import { useChatActions } from "@/features/agent/model/chats";
 import type { AgentMessage } from "@/shared/types";
+
+/** A message and the workspace whose chat it belongs to. */
+export type OutgoingMessage = { workspaceId: string; request: AgentMessage };
 
 /**
  * Sends a message to the agent. The turn runs until the agent is done (resolves) or fails (rejects with the
- * `AppError` Rust gave); what the agent does meanwhile is applied to the workspace's conversation.
+ * `AppError` Rust gave); what the agent does meanwhile is applied to the chat the message belongs to, even when
+ * the user looks at another chat or workspace by then.
  */
 export function useSendAgentMessage() {
-  const { start, apply, finish } = useConversationActions();
+  const { start, apply, finish } = useChatActions();
   return useMutation({
-    mutationFn: (request: AgentMessage) =>
+    mutationFn: ({ request }: OutgoingMessage) =>
       sendAgentMessage(request, (event) => {
-        apply(request.workspaceId, event);
+        apply(request.chatId, event);
       }),
-    onMutate: (request) => {
-      start(request.workspaceId, request.message);
+    onMutate: ({ workspaceId, request }) => {
+      start(workspaceId, request.chatId, request.message);
     },
-    onSuccess: (result, request) => {
-      finish(request.workspaceId, result);
+    onSuccess: (result, { request }) => {
+      finish(request.chatId, result);
     },
-    onError: (error, request) => {
-      finish(request.workspaceId, { error: error.message });
+    onError: (error, { request }) => {
+      finish(request.chatId, { error: error.message });
     },
   });
 }
 
-/** Answers the permission request the agent is waiting on (`null` = refuse). */
-export function useAnswerPermission(workspaceId: string) {
-  const { answer } = useConversationActions();
+/** Answers the permission request the agent is waiting on in a chat (`null` = refuse). */
+export function useAnswerPermission(chatId: string) {
+  const { answer } = useChatActions();
   return useMutation({
     mutationFn: ({ requestId, optionId }: { requestId: string; optionId: string | null }) =>
-      answerAgentPermission(workspaceId, requestId, optionId),
+      answerAgentPermission(chatId, requestId, optionId),
     onMutate: ({ requestId, optionId }) => {
-      answer(workspaceId, requestId, optionId);
+      answer(chatId, requestId, optionId);
     },
   });
 }
 
-/** Asks the agent to stop what it is doing. */
-export function useCancelTurn(workspaceId: string) {
-  return useMutation({ mutationFn: () => cancelAgentTurn(workspaceId) });
+/** Asks the agent to stop what it is doing in a chat. */
+export function useCancelTurn(chatId: string) {
+  return useMutation({ mutationFn: () => cancelAgentTurn(chatId) });
 }
 
-/** Ends the conversation: the history is cleared and the agent starts from scratch. */
-export function useNewConversation(workspaceId: string) {
-  const { clear } = useConversationActions();
+/** Deletes a chat: its agent stops and its history is removed from the list (and from disk on the next save). */
+export function useDeleteChat(workspaceId: string) {
+  const { remove } = useChatActions();
   return useMutation({
-    mutationFn: () => resetAgentConversation(workspaceId),
-    onSuccess: () => {
-      clear(workspaceId);
+    mutationFn: (chatId: string) => resetAgentConversation(chatId),
+    onSuccess: (_, chatId) => {
+      remove(workspaceId, chatId);
     },
   });
 }

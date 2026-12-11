@@ -11,6 +11,7 @@ export const shortcuts = {
     group: "Review",
     description: "Add review comments to the agent message",
   },
+  newChat: { key: "Mod-t", group: "Workspace", description: "Start a new chat with the agent" },
   toggleConversation: { key: "Mod-j", group: "Workspace", description: "Show or hide the conversation with the agent" },
   togglePrimarySidebar: { key: "Mod-b", group: "Workspace", description: "Show or hide the workspaces pane" },
   toggleSecondarySidebar: {

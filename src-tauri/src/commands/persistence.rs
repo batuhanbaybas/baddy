@@ -9,7 +9,8 @@ use tauri::{AppHandle, Manager, State};
 use crate::commands::project::registered_root;
 use crate::error::{AppError, AppResult};
 use crate::persistence::{
-    AppStateFile, ReviewFile, read_app_state, read_review, write_app_state, write_review,
+    AppStateFile, ChatsFile, ReviewFile, read_app_state, read_chats, read_review, write_app_state,
+    write_chats, write_review,
 };
 use crate::projects::ProjectRegistry;
 
@@ -102,4 +103,27 @@ pub async fn save_review(
 ) -> AppResult<()> {
     let root = registered_root(&registry, &project_path)?;
     write_review(&root, &session_id, &review)
+}
+
+/// The saved chats of a workspace, or `None` when it has none yet.
+#[tauri::command]
+pub async fn load_chats(
+    project_path: String,
+    workspace_id: String,
+    registry: State<'_, ProjectRegistry>,
+) -> AppResult<Option<ChatsFile>> {
+    let root = registered_root(&registry, &project_path)?;
+    read_chats(&root, &workspace_id)
+}
+
+/// Saves a workspace's chats to `<project>/.baddy/chats/<workspaceId>.json`.
+#[tauri::command]
+pub async fn save_chats(
+    project_path: String,
+    workspace_id: String,
+    chats: ChatsFile,
+    registry: State<'_, ProjectRegistry>,
+) -> AppResult<()> {
+    let root = registered_root(&registry, &project_path)?;
+    write_chats(&root, &workspace_id, &chats)
 }

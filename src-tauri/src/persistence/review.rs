@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use super::store::{FORMAT_VERSION, read_versioned, write_atomic};
+use super::store::{FORMAT_VERSION, ensure_baddy_ignore, read_versioned, write_atomic};
 use crate::error::{AppError, AppResult};
 
 /// One review round of a workspace (`ReviewSession` in src/shared/types/review.ts). The comments are
@@ -66,10 +66,7 @@ pub fn write_review(root: &Path, session_id: &str, file: &ReviewFile) -> AppResu
             "review does not match its session".into(),
         ));
     }
-    let ignore = root.join(".baddy").join(".gitignore");
-    if !ignore.exists() {
-        write_atomic(&ignore, b"*\n")?;
-    }
+    ensure_baddy_ignore(root)?;
     write_atomic(
         &path,
         &serde_json::to_vec_pretty(file).map_err(|e| AppError::Internal(e.to_string()))?,

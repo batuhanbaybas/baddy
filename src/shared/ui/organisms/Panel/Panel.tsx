@@ -47,7 +47,7 @@ export function Panel({ title, actions, titleStyle = "section", surface, classNa
         >
           {title}
         </h2>
-        {actions && <div className="flex shrink-0 items-center gap-1">{actions}</div>}
+        {actions && <div className="flex min-w-0 items-center gap-1">{actions}</div>}
       </header>
       <div className="min-h-0 flex-1 overflow-auto">{children}</div>
     </section>

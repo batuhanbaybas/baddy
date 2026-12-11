@@ -49,6 +49,7 @@ want to understand it and stay in control.
 ### Talking to the agent
 - **Parallel agents:** every workspace has its own git worktree, branch and agent session, so several agents can work on
   different tasks at once. A dot beside each workspace shows who is working or waiting for your answer.
+- Several chats per workspace (tabs, ⌘T for a new one), saved with the project in `.baddy/chats/` so you can read what the agent did earlier.
 - A message box with model and mode pickers; the agent's conversation streams in, with tool calls and plans.
 - Permissions are always yours: when the agent asks to do something, you answer with the agent's own options.
 - Connects to your own Claude Code login (baddy never sees a password or token). Agents run over the
