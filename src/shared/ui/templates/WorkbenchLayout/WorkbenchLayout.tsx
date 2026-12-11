@@ -22,6 +22,8 @@ export type WorkbenchLayoutProps = {
   secondarySidebar: ReactNode;
   /** What the right pane holds, in words ("changed files"). */
   secondarySidebarName: string;
+  /** Docked under all three columns, at the bottom of the window (e.g. the terminal); keeps its own height. */
+  bottomPanel?: ReactNode;
   /** Collapse state of the side panes, from `useWorkbenchPanes()`. */
   panes: WorkbenchPanes;
   /** In the center's title row, e.g. the tabs of the open files. */
@@ -60,6 +62,7 @@ export function WorkbenchLayout({
   mainFooterFills = false,
   secondarySidebar,
   secondarySidebarName,
+  bottomPanel,
   panes,
   mainTitle,
   mainActions,
@@ -70,74 +73,79 @@ export function WorkbenchLayout({
   const { defaultLayout, onLayoutChanged } = useDefaultLayout({ id: layoutId });
 
   return (
-    <ResizablePanelGroup
-      id={layoutId}
-      orientation="horizontal"
-      defaultLayout={defaultLayout}
-      onLayoutChanged={onLayoutChanged}
-    >
-      <ResizablePanel
-        id="primary-sidebar"
-        panelRef={panes.refs.primary}
-        defaultSize={SIDEBAR_SIZE}
-        minSize={SIDEBAR_MIN_SIZE}
-        maxSize={SIDEBAR_MAX_SIZE}
-        collapsible
-        collapsedSize={PRIMARY_COLLAPSED_SIZE}
-        onResize={() => {
-          panes.sync("primary");
-        }}
-      >
-        <CompactNavProvider compact={panes.collapsed.primary}>
-          <div className="flex h-full min-h-0 flex-col bg-sidebar">
-            <TitleBar bordered leadingInset start={panes.collapsed.primary ? undefined : primaryToggle} />
-            <div className="min-h-0 flex-1">{primarySidebar}</div>
-          </div>
-        </CompactNavProvider>
-      </ResizablePanel>
-      <ResizableHandle aria-label={`Resize ${primarySidebarName} pane`} />
-      <ResizablePanel id="main" defaultSize={MAIN_SIZE} minSize={MAIN_MIN_SIZE}>
-        <div className="flex h-full flex-col">
-          {/* While the left pane is a rail its button moves here (the rail covers the window buttons). */}
-          <TitleBar
-            bordered
-            start={panes.collapsed.primary ? primaryToggle : undefined}
-            end={
-              mainActions || secondaryToggle ? (
-                <>
-                  {mainActions}
-                  {secondaryToggle}
-                </>
-              ) : undefined
-            }
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="min-h-0 flex-1">
+        <ResizablePanelGroup
+          id={layoutId}
+          orientation="horizontal"
+          defaultLayout={defaultLayout}
+          onLayoutChanged={onLayoutChanged}
+        >
+          <ResizablePanel
+            id="primary-sidebar"
+            panelRef={panes.refs.primary}
+            defaultSize={SIDEBAR_SIZE}
+            minSize={SIDEBAR_MIN_SIZE}
+            maxSize={SIDEBAR_MAX_SIZE}
+            collapsible
+            collapsedSize={PRIMARY_COLLAPSED_SIZE}
+            onResize={() => {
+              panes.sync("primary");
+            }}
           >
-            {mainTitle}
-          </TitleBar>
-          <div className={cn("min-h-0 flex-1", mainFooterFills && "hidden")}>{main}</div>
-          {mainFooter && (
-            <div className={cn("px-3 pb-3", mainFooterFills ? "flex min-h-0 flex-1 flex-col" : "shrink-0")}>
-              {mainFooter}
+            <CompactNavProvider compact={panes.collapsed.primary}>
+              <div className="flex h-full min-h-0 flex-col bg-sidebar">
+                <TitleBar bordered leadingInset start={panes.collapsed.primary ? undefined : primaryToggle} />
+                <div className="min-h-0 flex-1">{primarySidebar}</div>
+              </div>
+            </CompactNavProvider>
+          </ResizablePanel>
+          <ResizableHandle aria-label={`Resize ${primarySidebarName} pane`} />
+          <ResizablePanel id="main" defaultSize={MAIN_SIZE} minSize={MAIN_MIN_SIZE}>
+            <div className="flex h-full flex-col">
+              {/* While the left pane is a rail its button moves here (the rail covers the window buttons). */}
+              <TitleBar
+                bordered
+                start={panes.collapsed.primary ? primaryToggle : undefined}
+                end={
+                  mainActions || secondaryToggle ? (
+                    <>
+                      {mainActions}
+                      {secondaryToggle}
+                    </>
+                  ) : undefined
+                }
+              >
+                {mainTitle}
+              </TitleBar>
+              <div className={cn("min-h-0 flex-1", mainFooterFills && "hidden")}>{main}</div>
+              {mainFooter && (
+                <div className={cn("px-3 pb-3", mainFooterFills ? "flex min-h-0 flex-1 flex-col" : "shrink-0")}>
+                  {mainFooter}
+                </div>
+              )}
             </div>
-          )}
-        </div>
-      </ResizablePanel>
-      <ResizableHandle aria-label={`Resize ${secondarySidebarName} pane`} />
-      <ResizablePanel
-        id="secondary-sidebar"
-        panelRef={panes.refs.secondary}
-        defaultSize={SIDEBAR_SIZE}
-        minSize={SIDEBAR_MIN_SIZE}
-        maxSize={SIDEBAR_MAX_SIZE}
-        collapsible
-        collapsedSize={SECONDARY_COLLAPSED_SIZE}
-        onResize={() => {
-          panes.sync("secondary");
-        }}
-      >
-        <div className="flex h-full min-h-0 flex-col bg-sidebar">
-          <div className="min-h-0 flex-1">{secondarySidebar}</div>
-        </div>
-      </ResizablePanel>
-    </ResizablePanelGroup>
+          </ResizablePanel>
+          <ResizableHandle aria-label={`Resize ${secondarySidebarName} pane`} />
+          <ResizablePanel
+            id="secondary-sidebar"
+            panelRef={panes.refs.secondary}
+            defaultSize={SIDEBAR_SIZE}
+            minSize={SIDEBAR_MIN_SIZE}
+            maxSize={SIDEBAR_MAX_SIZE}
+            collapsible
+            collapsedSize={SECONDARY_COLLAPSED_SIZE}
+            onResize={() => {
+              panes.sync("secondary");
+            }}
+          >
+            <div className="flex h-full min-h-0 flex-col bg-sidebar">
+              <div className="min-h-0 flex-1">{secondarySidebar}</div>
+            </div>
+          </ResizablePanel>
+        </ResizablePanelGroup>
+      </div>
+      {bottomPanel}
+    </div>
   );
 }

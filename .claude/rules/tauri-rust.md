@@ -65,6 +65,9 @@ paths:
   - **Review** — `<project>/.baddy/reviews/<sessionId>.json` (`load_review` / `save_review`, `sessionId` = the workspace id, restricted to letters, digits, `-`, `_` so it cannot leave the folder). The first write also creates `.baddy/.gitignore` containing `*`, so `.baddy/` never shows up in `git status` or the changes list, and the user's own `.gitignore` is untouched. Comments are kept as opaque JSON in Rust; the frontend owns and validates their shape.
 - A file that does not parse is renamed to `*.corrupt` (and treated as empty); a file with another `version` is refused with `unsupported` and left alone. When a schema changes, bump `FORMAT_VERSION` and migrate in `read_versioned`.
 
+## Terminal
+- `terminal/` + `commands/terminal.rs`: one pseudo-terminal per workspace (`portable-pty`), keyed by the workspace id (letters, digits, `-`, `_` only). `open_terminal` requires the project path to be a registered root, starts the user's `$SHELL` (login shell, `TERM=xterm-256color`) in it and streams `TerminalEvent`s (`output` text, `exited`) over a `Channel`; a reader thread turns bytes into text through `Utf8Chunker` so a character is never cut in half. `write_terminal`, `resize_terminal`, `close_terminal` (kills the shell). Starting a terminal with an id that exists replaces it. Nothing here runs a command by itself: only what the user types reaches the shell.
+
 ## Module size
 - **Non-negotiable:** no `.rs` file grows past ~200 lines (tests included). When an edit would cross it, split first. Check with `find src-tauri/src -name '*.rs' | xargs wc -l | sort -rn | head`.
 - A module over ~200 lines is a directory: `mod.rs` holds the doc comment and `pub use` re-exports (so paths like `crate::files::read_file` stay stable), one submodule per responsibility, tests next to the code they cover, shared test helpers in a `#[cfg(test)] mod test_support`. Use `pub(super)` for items only sibling submodules need.

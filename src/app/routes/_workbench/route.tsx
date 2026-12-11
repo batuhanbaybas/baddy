@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import { Bot, Keyboard, Settings, TriangleAlert } from "lucide-react";
-import { createFileRoute, Outlet, useNavigate, useParams, useRouter } from "@tanstack/react-router";
+import { Bot, FolderOpen, Keyboard, Settings, TriangleAlert } from "lucide-react";
+import { createFileRoute, Outlet, redirect, useNavigate, useParams, useRouter } from "@tanstack/react-router";
 import {
   AgentActivity,
   AgentInput,
@@ -19,15 +19,19 @@ import {
   closeFile,
   OpenFileTabs,
   restoreAppState,
+  takeLaunchWelcome,
   useActiveWorkspaceId,
   useCloseFile,
   useOpenFiles,
   useOpenNewWorkspace,
   usePersistenceError,
+  useWorkspaceFolders,
   useWorkspaceProject,
   WorkspaceSidebar,
   WorkspacesPanel,
 } from "@/features/workspace";
+import { TerminalPanel, TerminalToggle, useToggleTerminal } from "@/features/terminal";
+import { onCloseProjectMenu } from "@/lib/tauri";
 import { shortcuts } from "@/app/shortcuts";
 import { useHotkey } from "@/shared/hooks";
 import {
@@ -55,6 +59,8 @@ export const Route = createFileRoute("/_workbench")({
   // rarely changes, so it is not re-read on every navigation.
   loader: async ({ context }) => {
     await restoreAppState();
+    // The app opens on the welcome screen once per launch; every later visit goes straight to the workbench.
+    if (takeLaunchWelcome()) throw redirect({ to: "/welcome" });
     // A failed read is kept in the cache as the query's error and shown by the agent input, so it is not rethrown here.
     await context.queryClient.query(agentsQueryOptions()).catch(() => undefined);
   },
@@ -76,6 +82,9 @@ function WorkbenchRoute() {
   const toggleConversation = useToggleConversationDrawer(activeWorkspaceId);
   const conversationExpanded = useConversationExpanded(activeWorkspaceId);
   useHotkey(shortcuts.toggleConversation.key, toggleConversation);
+  const toggleTerminal = useToggleTerminal(activeWorkspaceId);
+  useHotkey(shortcuts.toggleTerminal.key, toggleTerminal);
+  const workspaceFolders = useWorkspaceFolders();
   const newChat = useNewChat(activeWorkspaceId);
   useHotkey(shortcuts.newChat.key, newChat);
   const panes = useWorkbenchPanes();
@@ -118,6 +127,15 @@ function WorkbenchRoute() {
     if (router.state.location.pathname !== stayedPut) closeTab(activeWorkspaceId, path);
   }
 
+  // File → Close Project (native menu) goes back to the welcome screen; unsaved edits still get their prompt.
+  useEffect(
+    () =>
+      onCloseProjectMenu(() => {
+        void navigate({ to: "/welcome" });
+      }),
+    [navigate],
+  );
+
   // An open file belongs to one workspace: switching or deleting that workspace closes it.
   useEffect(() => {
     if (fileWorkspaceId !== undefined && fileWorkspaceId !== activeWorkspaceId) void navigate({ to: "/" });
@@ -142,12 +160,15 @@ function WorkbenchRoute() {
         ) : undefined
       }
       mainActions={
-        <ActiveBranch
-          onSwitched={() => {
-            // The files on disk changed: leave the open file (unsaved edits still get their prompt).
-            void navigate({ to: "/" });
-          }}
-        />
+        <>
+          <ActiveBranch
+            onSwitched={() => {
+              // The files on disk changed: leave the open file (unsaved edits still get their prompt).
+              void navigate({ to: "/" });
+            }}
+          />
+          <TerminalToggle workspaceId={activeWorkspaceId} />
+        </>
       }
       primaryToggle={
         <PaneToggleButton
@@ -180,6 +201,13 @@ function WorkbenchRoute() {
           menu={
             // App menu: the items are still to be decided; add them here as NavMenuItem rows.
             <NavMenu label="App menu">
+              <NavMenuItem
+                icon={<FolderOpen aria-hidden />}
+                label="All projects"
+                onPress={() => {
+                  void navigate({ to: "/welcome" });
+                }}
+              />
               <NavMenuItem
                 icon={<Settings aria-hidden />}
                 label="Settings"
@@ -222,6 +250,7 @@ function WorkbenchRoute() {
           </div>
         </div>
       }
+      bottomPanel={<TerminalPanel workspaces={workspaceFolders} activeWorkspaceId={activeWorkspaceId} />}
       mainFooterFills={openPath !== null && conversationExpanded}
       mainFooter={
         <div className={cn("flex flex-col gap-2", openPath !== null && conversationExpanded && "min-h-0 flex-1")}>

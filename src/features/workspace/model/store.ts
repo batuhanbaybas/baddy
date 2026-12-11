@@ -193,3 +193,13 @@ export function useWorkspaceProject(workspaceId: string): Project | null {
     return state.projects.find((project) => project.id === workspace?.projectId) ?? null;
   });
 }
+
+/** Every workspace that has a folder on disk, with that folder (for things that run in it, like the terminal). */
+export function useWorkspaceFolders(): { id: string; path: string }[] {
+  const workspaces = useWorkspacesStore((state) => state.workspaces);
+  const projects = useWorkspacesStore((state) => state.projects);
+  return workspaces.flatMap((workspace) => {
+    const path = projects.find((project) => project.id === workspace.projectId)?.folder?.path;
+    return path === undefined ? [] : [{ id: workspace.id, path }];
+  });
+}

@@ -11,7 +11,7 @@ A desktop code editor for **reviewing AI-agent-written code line by line, leavin
 
 Baddy is for a single person, not a team, for now: no built-in merge, pull-request or collaboration features yet (stage, commit and push exist). That is a current focus, not a ban; ask before adding them.
 
-Every feature must serve this loop. Do not add general-purpose IDE features (terminal, debugger, plugin system) without asking first.
+Every feature must serve this loop. A terminal panel exists (the user asked for it; see `features/terminal`). Do not add other general-purpose IDE features (debugger, plugin system) without asking first.
 
 ## Stack
 
@@ -61,6 +61,7 @@ src/
     editor/            # CodeMirror setup, extensions, theme, language loading
     review/            # comments, threads, review state
     agent/             # agent input (composer + agent/model pickers); the Agents page (`/agents`, opened from the left menu) signs the user into their own Claude account (commands/claude.rs, claude_account.rs); the agent runs over ACP (acp.rs)
+    terminal/          # the terminal panel docked at the bottom of the window: the user's own shell per workspace (xterm.js + a pty in Rust)
     export/            # feedback output for the agent
     preferences/       # user preferences, persisted locally; the Settings page (`/settings`, theme color today)
     # every feature: ui/ model/ api/ lib/ index.ts (public API)

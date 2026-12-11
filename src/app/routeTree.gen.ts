@@ -13,6 +13,7 @@ import { Route as WorkbenchRouteRouteImport } from "./routes/_workbench/route";
 import { Route as AgentsRouteImport } from "./routes/agents";
 import { Route as SettingsRouteImport } from "./routes/settings";
 import { Route as ShortcutsRouteImport } from "./routes/shortcuts";
+import { Route as WelcomeRouteImport } from "./routes/welcome";
 import { Route as WorkbenchIndexRouteImport } from "./routes/_workbench/index";
 import { Route as WorkbenchWWorkspaceIdFilesSplatRouteImport } from "./routes/_workbench/w/$workspaceId/files/$";
 
@@ -35,6 +36,11 @@ const ShortcutsRoute = ShortcutsRouteImport.update({
   path: "/shortcuts",
   getParentRoute: () => rootRouteImport,
 } as any);
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: "/welcome",
+  path: "/welcome",
+  getParentRoute: () => rootRouteImport,
+} as any);
 const WorkbenchIndexRoute = WorkbenchIndexRouteImport.update({
   id: "/",
   path: "/",
@@ -52,12 +58,14 @@ export interface FileRoutesByFullPath {
   "/agents": typeof AgentsRoute;
   "/settings": typeof SettingsRoute;
   "/shortcuts": typeof ShortcutsRoute;
+  "/welcome": typeof WelcomeRoute;
   "/w/$workspaceId/files/$": typeof WorkbenchWWorkspaceIdFilesSplatRoute;
 }
 export interface FileRoutesByTo {
   "/agents": typeof AgentsRoute;
   "/settings": typeof SettingsRoute;
   "/shortcuts": typeof ShortcutsRoute;
+  "/welcome": typeof WelcomeRoute;
   "/": typeof WorkbenchIndexRoute;
   "/w/$workspaceId/files/$": typeof WorkbenchWWorkspaceIdFilesSplatRoute;
 }
@@ -67,21 +75,34 @@ export interface FileRoutesById {
   "/agents": typeof AgentsRoute;
   "/settings": typeof SettingsRoute;
   "/shortcuts": typeof ShortcutsRoute;
+  "/welcome": typeof WelcomeRoute;
   "/_workbench/": typeof WorkbenchIndexRoute;
   "/_workbench/w/$workspaceId/files/$": typeof WorkbenchWWorkspaceIdFilesSplatRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
   fullPaths:
-    "/" | "/agents" | "/settings" | "/shortcuts" | "/w/$workspaceId/files/$";
+    | "/"
+    | "/agents"
+    | "/settings"
+    | "/shortcuts"
+    | "/welcome"
+    | "/w/$workspaceId/files/$";
   fileRoutesByTo: FileRoutesByTo;
-  to: "/agents" | "/settings" | "/shortcuts" | "/" | "/w/$workspaceId/files/$";
+  to:
+    | "/agents"
+    | "/settings"
+    | "/shortcuts"
+    | "/welcome"
+    | "/"
+    | "/w/$workspaceId/files/$";
   id:
     | "__root__"
     | "/_workbench"
     | "/agents"
     | "/settings"
     | "/shortcuts"
+    | "/welcome"
     | "/_workbench/"
     | "/_workbench/w/$workspaceId/files/$";
   fileRoutesById: FileRoutesById;
@@ -91,6 +112,7 @@ export interface RootRouteChildren {
   AgentsRoute: typeof AgentsRoute;
   SettingsRoute: typeof SettingsRoute;
   ShortcutsRoute: typeof ShortcutsRoute;
+  WelcomeRoute: typeof WelcomeRoute;
 }
 
 declare module "@tanstack/react-router" {
@@ -121,6 +143,13 @@ declare module "@tanstack/react-router" {
       path: "/shortcuts";
       fullPath: "/shortcuts";
       preLoaderRoute: typeof ShortcutsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/welcome": {
+      id: "/welcome";
+      path: "/welcome";
+      fullPath: "/welcome";
+      preLoaderRoute: typeof WelcomeRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     "/_workbench/": {
@@ -159,6 +188,7 @@ const rootRouteChildren: RootRouteChildren = {
   AgentsRoute: AgentsRoute,
   SettingsRoute: SettingsRoute,
   ShortcutsRoute: ShortcutsRoute,
+  WelcomeRoute: WelcomeRoute,
 };
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -4,6 +4,8 @@ import { Input, Label } from "@/shared/ui/primitives";
 
 export type TextInputFieldProps = {
   label: string;
+  /** Keep the label for screen readers only (e.g. a search box whose placeholder says what it is). */
+  hideLabel?: boolean;
   value: string;
   onChange: (value: string) => void;
   /** Shown under the field and marks it invalid when set. */
@@ -22,6 +24,7 @@ export type TextInputFieldProps = {
 /** A labelled single-line text input with optional description and error message (React Aria TextField). */
 export function TextInputField({
   label,
+  hideLabel = false,
   value,
   onChange,
   errorMessage,
@@ -47,7 +50,7 @@ export function TextInputField({
       {...(maxLength === undefined ? {} : { maxLength })}
       className={cn("flex flex-col gap-2", className)}
     >
-      <Label>{label}</Label>
+      <Label className={cn(hideLabel && "sr-only")}>{label}</Label>
       <Input
         {...(placeholder === undefined ? {} : { placeholder })}
         {...(selectOnFocus

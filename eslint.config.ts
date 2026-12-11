@@ -76,10 +76,15 @@ export default defineConfig([
         { "ts-ignore": true, "ts-expect-error": "allow-with-description" },
       ],
       "@typescript-eslint/consistent-type-imports": "error",
-      // Tauri errors are thrown as typed AppError objects, not Error instances
+      // Tauri errors are thrown as typed AppError objects, and route loaders throw TanStack Router's `redirect(...)`
       "@typescript-eslint/only-throw-error": [
         "error",
-        { allow: [{ from: "file", name: "AppError", path: "src/shared/types/error.ts" }] },
+        {
+          allow: [
+            { from: "file", name: "AppError", path: "src/shared/types/error.ts" },
+            { from: "package", name: "Redirect", package: "@tanstack/router-core" },
+          ],
+        },
       ],
       "@typescript-eslint/consistent-type-definitions": ["error", "type"],
 

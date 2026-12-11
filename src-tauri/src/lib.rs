@@ -1,6 +1,7 @@
 pub mod acp;
 pub mod agent_session;
 pub mod agents;
+pub mod app_menu;
 pub mod changes;
 pub mod claude_account;
 pub mod claude_agent;
@@ -11,11 +12,14 @@ pub mod files;
 pub mod persistence;
 pub mod projects;
 pub mod staging;
+pub mod terminal;
 pub mod worktrees;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .menu(app_menu::build)
+        .on_menu_event(app_menu::on_event)
         .plugin(tauri_plugin_opener::init())
         // Used from Rust only (commands::project); the webview gets no dialog permission.
         .plugin(tauri_plugin_dialog::init())
@@ -23,6 +27,7 @@ pub fn run() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .manage(projects::ProjectRegistry::default())
         .manage(commands::claude::SignInControl::default())
+        .manage(terminal::TerminalSessions::default())
         .manage(agent_session::AgentSessions::new(
             claude_agent::claude_launch(),
         ))
@@ -59,6 +64,10 @@ pub fn run() {
             commands::staging::commit_staged_of_project,
             commands::staging::push_project,
             commands::branches::list_project_branches,
+            commands::terminal::open_terminal,
+            commands::terminal::write_terminal,
+            commands::terminal::resize_terminal,
+            commands::terminal::close_terminal,
             commands::branches::create_project_branch,
             commands::branches::switch_project_branch,
             commands::branches::delete_project_branch,

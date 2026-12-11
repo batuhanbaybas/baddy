@@ -13,6 +13,7 @@ export const shortcuts = {
   },
   newChat: { key: "Mod-t", group: "Workspace", description: "Start a new chat with the agent" },
   toggleConversation: { key: "Mod-j", group: "Workspace", description: "Show or hide the conversation with the agent" },
+  toggleTerminal: { key: "Ctrl-`", group: "Workspace", description: "Show or hide the terminal" },
   togglePrimarySidebar: { key: "Mod-b", group: "Workspace", description: "Show or hide the workspaces pane" },
   toggleSecondarySidebar: {
     key: "Mod-Shift-b",

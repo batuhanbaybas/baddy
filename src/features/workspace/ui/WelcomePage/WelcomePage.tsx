@@ -1,0 +1,146 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { CloudDownload, FolderOpen, SearchX } from "lucide-react";
+import { filterRecent, recentProjects } from "@/features/workspace/lib/welcome";
+import {
+  useActiveWorkspaceId,
+  useProjects,
+  useWorkspaceActions,
+  useWorkspaces,
+} from "@/features/workspace/model/store";
+import { ProjectCard } from "@/features/workspace/ui/WelcomePage/ProjectCard";
+import { WorkspaceDialog } from "@/features/workspace/ui/WorkspaceDialog";
+import { Button, EmptyState, Grid, GridItem, TextInputField, TitleBar } from "@/shared/ui";
+
+export type WelcomePageProps = {
+  /** Leave the welcome screen for the workbench (the active workspace is already chosen). */
+  onEnter: () => void;
+  /** Links to the app's other pages (a `NavMenu`), shown in the left column under the name. */
+  menu?: ReactNode;
+};
+
+/**
+ * The screen the app opens on, in the style of JetBrains' start window: the app's name and menu on the left, the
+ * user's projects on the right (searchable), with Open and Clone on top. Choosing a project (or creating its
+ * first workspace) goes straight into the workbench.
+ */
+export function WelcomePage({ onEnter, menu }: WelcomePageProps) {
+  const projects = useProjects();
+  const workspaces = useWorkspaces();
+  const activeWorkspaceId = useActiveWorkspaceId();
+  const { selectWorkspace, openAddProject, openNewWorkspace, confirmRemoveProject } = useWorkspaceActions();
+  const [query, setQuery] = useState("");
+  const all = recentProjects(projects, workspaces, activeWorkspaceId);
+  const entries = filterRecent(all, query);
+
+  // A workspace created from here (new project, or "New workspace") is the user's next step: go work in it.
+  const workspaceCount = useRef(workspaces.length);
+  useEffect(() => {
+    if (workspaces.length > workspaceCount.current) onEnter();
+    workspaceCount.current = workspaces.length;
+  }, [workspaces.length, onEnter]);
+
+  const addButtons = (
+    <>
+      <Button onPress={openAddProject}>
+        <FolderOpen aria-hidden />
+        Open project
+      </Button>
+      <Button variant="outline" onPress={openAddProject}>
+        <CloudDownload aria-hidden />
+        Clone a repository
+      </Button>
+    </>
+  );
+
+  return (
+    <div className="flex h-dvh min-h-0 bg-background text-foreground">
+      <aside className="flex w-60 shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground">
+        <TitleBar leadingInset />
+        <div className="flex flex-col gap-3 px-5 pt-4 pb-6">
+          <span
+            aria-hidden
+            className="grid size-14 place-items-center rounded-2xl bg-primary text-2xl font-bold text-primary-foreground"
+          >
+            b
+          </span>
+          <div className="flex flex-col gap-1">
+            <h1 className="text-xl font-semibold tracking-tight">baddy</h1>
+            <p className="text-xs text-muted-foreground">
+              Read what your agent changed, comment on any line, send feedback back.
+            </p>
+          </div>
+        </div>
+        {menu}
+      </aside>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <TitleBar />
+        <main className="min-h-0 flex-1 overflow-auto">
+          <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-8 pt-4 pb-12">
+            <header className="flex flex-col gap-1">
+              <h2 className="text-2xl font-semibold tracking-tight">Projects</h2>
+              <p className="text-sm text-muted-foreground">Pick up where you left off, or open something new.</p>
+            </header>
+            {all.length === 0 ? (
+              <div className="flex flex-col items-center gap-6 rounded-2xl border border-dashed px-6 py-14">
+                <EmptyState
+                  title="Open your first project"
+                  description="Choose a folder with your agent's code, or clone a repository, to start reviewing it."
+                  icon={<FolderOpen aria-hidden />}
+                />
+                <div className="flex gap-2">{addButtons}</div>
+              </div>
+            ) : (
+              <>
+                <div className="flex flex-wrap items-end gap-3">
+                  <TextInputField
+                    label="Search projects"
+                    hideLabel
+                    placeholder="Search projects"
+                    value={query}
+                    onChange={setQuery}
+                    className="min-w-48 flex-1"
+                  />
+                  <div className="flex gap-2">{addButtons}</div>
+                </div>
+                {entries.length === 0 ? (
+                  <div className="h-48 rounded-2xl border border-dashed">
+                    <EmptyState
+                      title="No project matches"
+                      description="Try another name, or clear the search."
+                      icon={<SearchX aria-hidden />}
+                    />
+                  </div>
+                ) : (
+                  <Grid gap="md" aria-label="Projects" role="list">
+                    {entries.map((entry) => (
+                      <GridItem key={entry.project.id} span={{ base: 12, md: 6 }} role="listitem">
+                        <ProjectCard
+                          entry={entry}
+                          onOpen={() => {
+                            if (entry.resumeWorkspaceId === null) {
+                              openNewWorkspace(entry.project.id);
+                              return;
+                            }
+                            selectWorkspace(entry.resumeWorkspaceId);
+                            onEnter();
+                          }}
+                          onNewWorkspace={() => {
+                            openNewWorkspace(entry.project.id);
+                          }}
+                          onRemove={() => {
+                            confirmRemoveProject(entry.project.id);
+                          }}
+                        />
+                      </GridItem>
+                    ))}
+                  </Grid>
+                )}
+              </>
+            )}
+          </div>
+        </main>
+      </div>
+      <WorkspaceDialog />
+    </div>
+  );
+}
