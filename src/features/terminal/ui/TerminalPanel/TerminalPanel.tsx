@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { RotateCcw, X } from "lucide-react";
 import { clampTerminalHeight } from "@/features/terminal/lib/height";
 import { useTerminalStore } from "@/features/terminal/model/store";
@@ -21,7 +22,13 @@ export function TerminalPanel({ workspaces, activeWorkspaceId }: TerminalPanelPr
   const height = useTerminalStore((state) => state.height);
   const started = useTerminalStore((state) => state.started);
   const ended = useTerminalStore((state) => state.ended);
-  const { hide, restart, setHeight } = useTerminalStore.getState();
+  const { hide, restart, setHeight, forget } = useTerminalStore.getState();
+  // A workspace that no longer exists takes its shell with it: shells outlive the screen, not the workspace.
+  useEffect(() => {
+    for (const id of started) {
+      if (!workspaces.some((workspace) => workspace.id === id)) forget(id);
+    }
+  }, [started, workspaces, forget]);
   const running = workspaces.filter((workspace) => started.includes(workspace.id));
   if (running.length === 0) return null;
   const isEnded = activeWorkspaceId !== null && ended.includes(activeWorkspaceId);

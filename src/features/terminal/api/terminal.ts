@@ -5,8 +5,9 @@ import { call } from "@/lib/tauri";
 export type TerminalEvent = { kind: "output"; text: string } | { kind: "exited" };
 
 /**
- * Starts the user's shell in the project folder (`open_terminal`); what it prints arrives through `onEvent`.
- * A terminal with the same id is replaced.
+ * Shows a workspace's terminal (`open_terminal`): starts the user's shell in the project folder, or, when one is
+ * already running for this id, shows it again. Either way `onEvent` first gets what it printed so far, then what
+ * comes next.
  */
 export function openTerminal(
   id: string,
@@ -27,6 +28,11 @@ export function writeTerminal(id: string, data: string): Promise<void> {
 /** Tells the shell the panel's size in characters. */
 export function resizeTerminal(id: string, cols: number, rows: number): Promise<void> {
   return call<undefined>("resize_terminal", { id, cols, rows });
+}
+
+/** The panel stopped showing the terminal; the shell keeps running and its output is kept for the next `openTerminal`. */
+export function detachTerminal(id: string): Promise<void> {
+  return call<undefined>("detach_terminal", { id });
 }
 
 /** Stops the terminal's shell. */

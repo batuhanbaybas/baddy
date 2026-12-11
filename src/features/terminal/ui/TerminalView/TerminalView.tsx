@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
 import "@xterm/xterm/css/xterm.css";
-import { closeTerminal, openTerminal, resizeTerminal, writeTerminal } from "@/features/terminal/api/terminal";
+import { detachTerminal, openTerminal, resizeTerminal, writeTerminal } from "@/features/terminal/api/terminal";
 import { useTerminalStore } from "@/features/terminal/model/store";
 import { terminalTheme } from "./xtermTheme";
 
@@ -77,7 +77,8 @@ export function TerminalView({ workspaceId, projectPath, active }: TerminalViewP
       themeWatcher.disconnect();
       fitRef.current = null;
       terminal.dispose();
-      void closeTerminal(workspaceId).catch(() => undefined);
+      // The shell keeps running (the user may only be visiting Settings); it is stopped when the workspace goes away.
+      void detachTerminal(workspaceId).catch(() => undefined);
     };
   }, [workspaceId, projectPath, restarts, setEnded]);
 

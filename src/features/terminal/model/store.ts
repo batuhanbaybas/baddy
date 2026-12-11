@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { closeTerminal } from "@/features/terminal/api/terminal";
 import { DEFAULT_TERMINAL_HEIGHT } from "@/features/terminal/lib/height";
 
 type TerminalState = {
@@ -51,12 +52,19 @@ export const useTerminalStore = create<TerminalState>()((set) => ({
     }));
   },
   restart: (workspaceId) => {
-    set((state) => ({
-      ended: without(state.ended, workspaceId),
-      restarts: { ...state.restarts, [workspaceId]: (state.restarts[workspaceId] ?? 0) + 1 },
-    }));
+    // The old shell must be gone before the view asks for one, or it would just show the old one again.
+    void closeTerminal(workspaceId)
+      .catch(() => undefined)
+      .then(() => {
+        set((state) => ({
+          ended: without(state.ended, workspaceId),
+          restarts: { ...state.restarts, [workspaceId]: (state.restarts[workspaceId] ?? 0) + 1 },
+        }));
+      });
   },
   forget: (workspaceId) => {
+    // The workspace is gone: its shell is stopped for good (leaving the screen only lets go of the view).
+    void closeTerminal(workspaceId).catch(() => undefined);
     set((state) => ({ started: without(state.started, workspaceId), ended: without(state.ended, workspaceId) }));
   },
 }));

@@ -3,6 +3,7 @@
 //! panel and the shell; the user types every command themselves.
 
 mod chunker;
+mod output;
 mod sessions;
 mod shell;
 

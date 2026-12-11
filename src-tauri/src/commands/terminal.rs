@@ -28,7 +28,8 @@ fn checked_id(id: &str) -> AppResult<()> {
     }
 }
 
-/// Starts a shell in the project folder (which must be a registered project); replaces the terminal of the same id.
+/// Shows a workspace's terminal: starts a shell in the project folder (which must be a registered project) or, when
+/// one is already running for this id, shows it again with what it printed meanwhile.
 #[tauri::command]
 pub async fn open_terminal(
     id: String,
@@ -77,6 +78,14 @@ pub fn resize_terminal(
 ) -> AppResult<()> {
     checked_id(&id)?;
     sessions.resize(&id, cols, rows)
+}
+
+/// The panel stopped showing the terminal (the user left the workbench); the shell keeps running.
+#[tauri::command]
+pub fn detach_terminal(id: String, sessions: State<'_, TerminalSessions>) -> AppResult<()> {
+    checked_id(&id)?;
+    sessions.detach(&id);
+    Ok(())
 }
 
 /// Stops the terminal's shell.

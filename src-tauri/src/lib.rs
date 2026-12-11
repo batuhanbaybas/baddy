@@ -68,6 +68,7 @@ pub fn run() {
             commands::terminal::write_terminal,
             commands::terminal::resize_terminal,
             commands::terminal::close_terminal,
+            commands::terminal::detach_terminal,
             commands::branches::create_project_branch,
             commands::branches::switch_project_branch,
             commands::branches::delete_project_branch,
