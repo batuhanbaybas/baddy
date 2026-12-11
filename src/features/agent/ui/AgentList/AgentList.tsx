@@ -1,5 +1,5 @@
 import { Bot } from "lucide-react";
-import { agentProvider, agentStatus, UPCOMING_AGENTS } from "@/features/agent/lib/agentStatus";
+import { agentProvider, agentStatus } from "@/features/agent/lib/agentStatus";
 import { useClaudeAccount } from "@/features/agent/model/useClaudeAccount";
 import { OptionCardGroup, StatusBadge } from "@/shared/ui";
 import type { Agent } from "@/shared/types";
@@ -11,7 +11,7 @@ export type AgentListProps = {
 };
 
 /**
- * Every agent as a card with its state: the ones baddy can talk to, then the planned ones ("Coming soon").
+ * Every agent as a card with its state.
  * The selected card is the one shown on the right.
  */
 export function AgentList({ agents, selectedId, onSelect }: AgentListProps) {
@@ -31,13 +31,6 @@ export function AgentList({ agents, selectedId, onSelect }: AgentListProps) {
             end: <StatusBadge tone={status.tone} label={status.label} />,
           };
         }),
-        ...UPCOMING_AGENTS.map((agent) => ({
-          id: agent.id,
-          title: agent.name,
-          description: agent.maker,
-          icon: <Bot aria-hidden />,
-          end: <StatusBadge tone="neutral" label="Coming soon" />,
-        })),
       ]}
       value={selectedId}
       onChange={onSelect}
