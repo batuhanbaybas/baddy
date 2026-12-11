@@ -30,13 +30,17 @@ export function ChangeList({ folder, currentFilePath, onOpenFile, onCurrentFileR
   // The change waiting for the user's confirmation to be discarded.
   const [reverting, setReverting] = useState<FileChange | null>(null);
 
+  // Shown in every state: right after everything is committed the list is empty, and that is when Push is needed.
   const header = (summary: string) => (
-    <div className="flex h-8 items-center gap-2 pt-2 pr-2 pl-3">
-      <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{summary}</span>
-      <Button variant="ghost" size="icon-xs" aria-label="Refresh changes" onPress={refresh}>
-        <RefreshCw aria-hidden />
-      </Button>
-    </div>
+    <>
+      {branch !== null && <BranchBar branch={branch} sync={sync} isPushing={git.isPushing} onPush={git.push} />}
+      <div className="flex h-8 items-center gap-2 pt-2 pr-2 pl-3">
+        <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{summary}</span>
+        <Button variant="ghost" size="icon-xs" aria-label="Refresh changes" onPress={refresh}>
+          <RefreshCw aria-hidden />
+        </Button>
+      </div>
+    </>
   );
 
   if (state.status === "loading") return header("Looking for changes…");
@@ -91,7 +95,6 @@ export function ChangeList({ folder, currentFilePath, onOpenFile, onCurrentFileR
 
   return (
     <>
-      {branch !== null && <BranchBar branch={branch} sync={sync} isPushing={git.isPushing} onPush={git.push} />}
       {header(
         `${String(totals.files)} ${totals.files === 1 ? "file" : "files"} · +${String(totals.additions)} −${String(totals.deletions)}`,
       )}
