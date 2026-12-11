@@ -14,3 +14,4 @@ export type { AgentTarget } from "./model/selection";
 export { useAgentActivities } from "./model/chats";
 export { activityLabel } from "./lib/activity";
 export type { AgentWorkState } from "./lib/activity";
+export { ChatList } from "./ui/ChatList";

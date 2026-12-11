@@ -17,7 +17,7 @@ import {
   useWorkspaces,
 } from "@/features/workspace/model/store";
 import type { ProjectSource } from "@/features/workspace/model/workspaces";
-import { useAgentActivities } from "@/features/agent";
+import { ChatList, useAgentActivities } from "@/features/agent";
 import { AgentActivityDot } from "@/features/workspace/ui/AgentActivityDot";
 import { CompactWorkspaces } from "@/features/workspace/ui/CompactWorkspaces";
 import { WorkspaceDialog } from "@/features/workspace/ui/WorkspaceDialog";
@@ -98,7 +98,12 @@ export function WorkspacesPanel() {
       title="Workspaces"
       surface="sidebar"
       actions={
-        <Button variant="ghost" size="icon-xs" aria-label="Add project" onPress={openAddProject}>
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          aria-label="Add project"
+          onPress={openAddProject}
+        >
           <Plus aria-hidden />
         </Button>
       }
@@ -118,7 +123,9 @@ export function WorkspacesPanel() {
       ) : (
         <div className="flex flex-col gap-3 p-2">
           {projects.map((project) => {
-            const projectWorkspaces = workspaces.filter((workspace) => workspace.projectId === project.id);
+            const projectWorkspaces = workspaces.filter(
+              (workspace) => workspace.projectId === project.id,
+            );
             return (
               <SidebarGroup
                 key={project.id}
@@ -151,14 +158,23 @@ export function WorkspacesPanel() {
                     }))}
                     selectedId={activeWorkspaceId}
                     onSelect={selectWorkspace}
-                    renderEnd={(item) => <AgentActivityDot activity={activities[item.id]} />}
+                    renderEnd={(item) => (
+                      <AgentActivityDot activity={activities[item.id]} />
+                    )}
                     renderActions={(item) => (
-                      <ActionMenu label={`Workspace actions for ${item.label}`} actions={workspaceActions(item.id)} />
+                      <ActionMenu
+                        label={`Workspace actions for ${item.label}`}
+                        actions={workspaceActions(item.id)}
+                      />
                     )}
                     contextActions={(item) => workspaceActions(item.id)}
                     className="p-0"
                   />
                 )}
+                {activeWorkspaceId !== null &&
+                  projectWorkspaces.some((w) => w.id === activeWorkspaceId) && (
+                    <ChatList workspaceId={activeWorkspaceId} />
+                  )}
                 <NavMenuItem
                   icon={<Plus aria-hidden />}
                   label="New workspace"

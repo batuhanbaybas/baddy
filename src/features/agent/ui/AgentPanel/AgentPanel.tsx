@@ -1,6 +1,5 @@
 import { Sparkles } from "lucide-react";
 import { useConversation } from "@/features/agent/model/chats";
-import { ChatTabs } from "@/features/agent/ui/ChatTabs";
 import { ConversationView } from "@/features/agent/ui/ConversationView";
 import { EmptyState, Panel } from "@/shared/ui";
 
@@ -10,7 +9,7 @@ export function AgentPanel({ workspaceId }: { workspaceId: string | null }) {
   const hasConversation = conversation.entries.length > 0;
 
   return (
-    <Panel title="Agent" actions={workspaceId !== null && <ChatTabs workspaceId={workspaceId} />}>
+    <Panel title="Agent">
       {hasConversation ? (
         <ConversationView conversation={conversation} />
       ) : (
