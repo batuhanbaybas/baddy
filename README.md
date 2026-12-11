@@ -57,8 +57,8 @@ want to understand it and stay in control.
 - **Write with agent** drafts a commit message from your staged changes; you read and edit it before committing.
 
 ### Git, minimal on purpose
-Stage and unstage, commit, push (never forced). No branch switching, merging or history browsing: those are not part
-of the review loop.
+Stage and unstage, commit, push (never forced), and create, switch and delete local branches (git refuses anything
+that would lose work). No merging or history browsing: those are not part of the review loop.
 
 ## Keyboard shortcuts
 

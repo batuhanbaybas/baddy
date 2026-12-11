@@ -138,7 +138,14 @@ function WorkbenchRoute() {
           />
         ) : undefined
       }
-      mainActions={<ActiveBranch />}
+      mainActions={
+        <ActiveBranch
+          onSwitched={() => {
+            // The files on disk changed: leave the open file (unsaved edits still get their prompt).
+            void navigate({ to: "/" });
+          }}
+        />
+      }
       primaryToggle={
         <PaneToggleButton
           side="left"

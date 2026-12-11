@@ -7,26 +7,17 @@ export function gitStatusOfProject(projectPath: string): Promise<GitStatus> {
 }
 
 /** Stages these project-relative paths (explicit user action). */
-export async function stageFiles(
-  projectPath: string,
-  paths: string[],
-): Promise<void> {
+export async function stageFiles(projectPath: string, paths: string[]): Promise<void> {
   await call<null>("stage_files_of_project", { projectPath, paths });
 }
 
 /** Unstages these paths; the files keep their edits. */
-export async function unstageFiles(
-  projectPath: string,
-  paths: string[],
-): Promise<void> {
+export async function unstageFiles(projectPath: string, paths: string[]): Promise<void> {
   await call<null>("unstage_files_of_project", { projectPath, paths });
 }
 
 /** Commits what is staged (explicit user action). Rejects for an empty message or when nothing is staged. */
-export function commitStaged(
-  projectPath: string,
-  message: string,
-): Promise<CommitSummary> {
+export function commitStaged(projectPath: string, message: string): Promise<CommitSummary> {
   return call<CommitSummary>("commit_staged_of_project", {
     projectPath,
     message,
@@ -53,4 +44,24 @@ export async function revertFiles(projectPath: string, paths: string[]): Promise
 /** Pushes the checked-out branch to its remote, publishing it the first time (explicit user action; never forces). */
 export async function pushProject(projectPath: string): Promise<void> {
   await call<null>("push_project", { projectPath });
+}
+
+/** The project's local branch names, sorted. */
+export function listBranches(projectPath: string): Promise<string[]> {
+  return call<string[]>("list_project_branches", { projectPath });
+}
+
+/** Creates a branch from the current commit and switches to it (explicit user action). */
+export async function createBranch(projectPath: string, name: string): Promise<void> {
+  await call<null>("create_project_branch", { projectPath, name });
+}
+
+/** Switches to a local branch; git refuses when uncommitted changes would be overwritten. */
+export async function switchBranch(projectPath: string, name: string): Promise<void> {
+  await call<null>("switch_project_branch", { projectPath, name });
+}
+
+/** Deletes a local branch that is not checked out and whose commits are on another branch too. */
+export async function deleteBranch(projectPath: string, name: string): Promise<void> {
+  await call<null>("delete_project_branch", { projectPath, name });
 }

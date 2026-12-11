@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { FileDiff, GitBranch, RefreshCw } from "lucide-react";
 import { changeTotals, splitPath } from "@/features/workspace/lib/changes";
 import { partitionStaged, pathsOf } from "@/features/workspace/lib/git";
@@ -6,6 +6,7 @@ import { useGitActions } from "@/features/workspace/model/useGitActions";
 import { useGitStatus } from "@/features/workspace/model/useGitStatus";
 import { useProjectChanges } from "@/features/workspace/model/useProjectChanges";
 import { CommitBox } from "@/features/workspace/ui/CommitBox";
+import { PushBar } from "@/features/workspace/ui/PushBar";
 import { ChangeGroup } from "@/features/workspace/ui/ChangedFilesView/ChangeGroup";
 import type { ChangeRowItem } from "@/features/workspace/ui/ChangedFilesView/ChangeRowParts";
 import type { FileChange, LocalProject } from "@/shared/types";
@@ -24,10 +25,18 @@ export type ChangeListProps = {
 /** The project's changed files with their stage switches, and the commit box under them. */
 export function ChangeList({ folder, currentFilePath, onOpenFile, onCurrentFileRemoved }: ChangeListProps) {
   const { state, refresh } = useProjectChanges(folder.path);
-  const { staged } = useGitStatus(folder.path);
+  const { staged, sync } = useGitStatus(folder.path);
   const git = useGitActions(folder.path);
   // The change waiting for the user's confirmation to be discarded.
   const [reverting, setReverting] = useState<FileChange | null>(null);
+
+  // Pinned under the list: the commit box when something changed, and Push when commits wait to be sent.
+  const bottom = (commit?: ReactNode) => (
+    <div className="sticky bottom-0 mt-auto bg-sidebar">
+      {commit}
+      <PushBar sync={sync} isPushing={git.isPushing} onPush={git.push} />
+    </div>
+  );
 
   const header = (summary: string) => (
     <div className="flex h-8 items-center gap-2 pt-2 pr-2 pl-3">
@@ -67,6 +76,7 @@ export function ChangeList({ folder, currentFilePath, onOpenFile, onCurrentFileR
           title="No changes yet"
           description="Everything matches the last commit. Files the agent changes show up here automatically."
         />
+        {bottom()}
       </>
     );
   }
@@ -134,13 +144,15 @@ export function ChangeList({ folder, currentFilePath, onOpenFile, onCurrentFileR
           setReverting(null);
         }}
       />
-      <CommitBox
-        stagedCount={stagedRows.length}
-        isCommitting={git.isCommitting}
-        isWriting={git.isSuggesting}
-        onCommit={git.commit}
-        onSuggest={git.suggestMessage}
-      />
+      {bottom(
+        <CommitBox
+          stagedCount={stagedRows.length}
+          isCommitting={git.isCommitting}
+          isWriting={git.isSuggesting}
+          onCommit={git.commit}
+          onSuggest={git.suggestMessage}
+        />,
+      )}
     </>
   );
 }

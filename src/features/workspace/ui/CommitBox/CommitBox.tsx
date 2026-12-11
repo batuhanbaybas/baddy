@@ -35,7 +35,7 @@ export function CommitBox({ stagedCount, isCommitting, isWriting, onCommit, onSu
   }
 
   return (
-    <div className="sticky bottom-0 mt-auto flex flex-col gap-2 border-t bg-sidebar p-2">
+    <div className="flex flex-col gap-2 border-t p-2">
       <Textarea
         aria-label="Commit message"
         placeholder={isWriting ? "The agent is writing a message…" : "Commit message"}

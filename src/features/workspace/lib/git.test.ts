@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FileChange } from "@/shared/types";
-import { commitBlockReason, commitLabel, partitionStaged, pathsOf, pushLabel } from "./git";
+import { commitBlockReason, commitLabel, partitionStaged, pathsOf, pushHint, pushLabel } from "./git";
 
 function change(overrides: Partial<FileChange>): FileChange {
   return {
@@ -59,5 +59,13 @@ describe("pushLabel", () => {
     expect(pushLabel({ hasRemote: true, hasUpstream: true, ahead: 1 })).toBe("Push 1 commit");
     expect(pushLabel({ hasRemote: true, hasUpstream: true, ahead: 3 })).toBe("Push 3 commits");
     expect(pushLabel({ hasRemote: true, hasUpstream: false, ahead: 3 })).toBe("Publish branch");
+  });
+});
+
+describe("pushHint", () => {
+  it("says what waits, or that the branch is unpublished", () => {
+    expect(pushHint({ hasRemote: true, hasUpstream: true, ahead: 1 })).toBe("1 commit is only on your computer.");
+    expect(pushHint({ hasRemote: true, hasUpstream: true, ahead: 3 })).toBe("3 commits are only on your computer.");
+    expect(pushHint({ hasRemote: true, hasUpstream: false, ahead: 3 })).toMatch(/only on your computer/);
   });
 });
