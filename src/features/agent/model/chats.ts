@@ -10,6 +10,7 @@ import {
   removeChat,
   renameChat,
   selectChat,
+  switchChat,
   titleFromMessage,
   updateConversation,
   type WorkspaceChats,
@@ -103,7 +104,7 @@ export const useChatsStore = create<ChatsState>()((set, get) => ({
     return id;
   },
   select: (workspaceId, chatId) => {
-    set((state) => change(state, workspaceId, (workspace) => selectChat(workspace, chatId)));
+    set((state) => change(state, workspaceId, (workspace) => switchChat(workspace, chatId)));
   },
   remove: (workspaceId, chatId) => {
     set((state) => change(state, workspaceId, (workspace) => removeChat(workspace, chatId)));

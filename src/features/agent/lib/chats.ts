@@ -45,6 +45,18 @@ export function selectChat(workspace: WorkspaceChats, id: string): WorkspaceChat
   return workspace.chats.some((chat) => chat.id === id) ? { ...workspace, activeId: id } : workspace;
 }
 
+/**
+ * Shows another chat. The chat that was shown is dropped when it never got a message, so leaving a blank "New chat"
+ * behind never piles up rows in the list.
+ */
+export function switchChat(workspace: WorkspaceChats, id: string): WorkspaceChats {
+  if (id === workspace.activeId || !workspace.chats.some((chat) => chat.id === id)) return workspace;
+  const left = activeChat(workspace);
+  const chats =
+    left?.conversation.entries.length === 0 ? workspace.chats.filter((chat) => chat.id !== left.id) : workspace.chats;
+  return { chats, activeId: id };
+}
+
 /** Removes a chat. When it was the shown one, its neighbour (the previous, else the next) is shown. */
 export function removeChat(workspace: WorkspaceChats, id: string): WorkspaceChats {
   const index = workspace.chats.findIndex((chat) => chat.id === id);
@@ -90,4 +102,15 @@ export function workspaceActivity(workspace: WorkspaceChats): AgentWorkState {
 /** The activity of every workspace that has chats. */
 export function activitiesOf(byWorkspace: Readonly<Record<string, WorkspaceChats>>): Record<string, AgentWorkState> {
   return Object.fromEntries(Object.entries(byWorkspace).map(([id, workspace]) => [id, workspaceActivity(workspace)]));
+}
+
+/**
+ * Why no new chat can be started right now, or `null` when one can: a chat that has no messages yet is already a
+ * blank page, so a second one would only add an empty row.
+ */
+export function newChatBlockedReason(workspace: WorkspaceChats): string | null {
+  const shown = activeChat(workspace);
+  return shown === undefined || shown.conversation.entries.length === 0
+    ? "This chat is still empty. Send a message first, then start a new chat."
+    : null;
 }

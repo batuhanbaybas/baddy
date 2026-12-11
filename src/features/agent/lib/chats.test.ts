@@ -4,14 +4,16 @@ import {
   addChat,
   emptyChats,
   newChat,
+  newChatBlockedReason,
   removeChat,
   renameChat,
   selectChat,
+  switchChat,
   titleFromMessage,
   updateConversation,
   workspaceActivity,
 } from "./chats";
-import { applyEvent, startTurn } from "./conversation";
+import { applyEvent, emptyConversation, startTurn } from "./conversation";
 
 const a = newChat("a", "2026-12-10T10:00:00Z");
 const b = newChat("b", "2026-12-10T11:00:00Z");
@@ -80,5 +82,39 @@ describe("activity", () => {
       }),
     );
     expect(activitiesOf({ w1: asking, w2: three })).toEqual({ w1: "asking", w2: "idle" });
+  });
+});
+
+describe("newChatBlockedReason", () => {
+  it("blocks a new chat while there is no chat or the shown one is empty", () => {
+    expect(newChatBlockedReason(emptyChats)).toMatch(/empty/);
+    expect(newChatBlockedReason(addChat(emptyChats, newChat("a", "2026-01-01")))).toMatch(/empty/);
+  });
+
+  it("allows a new chat once the shown chat has a message", () => {
+    const started = startTurn(emptyConversation, "hello");
+    const workspace = addChat(emptyChats, { ...newChat("a", "2026-01-01"), conversation: started });
+    expect(newChatBlockedReason(workspace)).toBeNull();
+  });
+});
+
+describe("switchChat", () => {
+  const talked = { ...newChat("a", "2026-01-01"), conversation: startTurn(emptyConversation, "hello") };
+  const blank = newChat("b", "2026-01-02");
+
+  it("drops the chat that was left when it never got a message", () => {
+    const workspace = addChat(addChat(emptyChats, talked), blank);
+    expect(switchChat(workspace, "a")).toEqual({ chats: [talked], activeId: "a" });
+  });
+
+  it("keeps the chat that was left when it has messages", () => {
+    const workspace = addChat(addChat(emptyChats, blank), talked);
+    expect(switchChat(workspace, "b").chats).toHaveLength(2);
+  });
+
+  it("changes nothing for the shown or an unknown chat", () => {
+    const workspace = addChat(emptyChats, talked);
+    expect(switchChat(workspace, "a")).toBe(workspace);
+    expect(switchChat(workspace, "zzz")).toBe(workspace);
   });
 });

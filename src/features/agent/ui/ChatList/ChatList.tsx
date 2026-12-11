@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { agentActivity } from "@/features/agent/lib/activity";
+import { newChatBlockedReason } from "@/features/agent/lib/chats";
 import { useChatActions, useWorkspaceChats } from "@/features/agent/model/chats";
 import { useDeleteChat } from "@/features/agent/model/useSendAgentMessage";
-import { ActionMenu, Dialog, DialogForm, NavMenuItem, SelectableList } from "@/shared/ui";
+import { ActionMenu, Dialog, DialogForm, IconTooltip, NavMenuItem, SelectableList } from "@/shared/ui";
 
 /**
  * The workspace's chats in the sidebar: a "New chat" row, and the list of chats once there is more than one
@@ -16,6 +17,19 @@ export function ChatList({ workspaceId }: { workspaceId: string }) {
   const { create, select } = useChatActions();
   const deleteChat = useDeleteChat(workspaceId);
   const [closing, setClosing] = useState<string | null>(null);
+  const blockedReason = newChatBlockedReason({ chats, activeId });
+  const newChatItem = (
+    <NavMenuItem
+      icon={<Plus aria-hidden />}
+      label="New chat"
+      aria-keyshortcuts="Meta+T Control+T"
+      isDisabled={blockedReason !== null}
+      onPress={() => {
+        create(workspaceId);
+      }}
+      className="text-muted-foreground"
+    />
+  );
   const closingChat = chats.find((chat) => chat.id === closing);
 
   const actionsFor = (id: string) => [
@@ -25,7 +39,9 @@ export function ChatList({ workspaceId }: { workspaceId: string }) {
       icon: <Trash2 aria-hidden />,
       variant: "destructive" as const,
       onAction: () => {
-        setClosing(id);
+        // A chat with nothing in it is not worth a question.
+        if (chats.find((chat) => chat.id === id)?.conversation.entries.length === 0) deleteChat.mutate(id);
+        else setClosing(id);
       },
     },
   ];
@@ -54,15 +70,14 @@ export function ChatList({ workspaceId }: { workspaceId: string }) {
           className="p-0"
         />
       )}
-      <NavMenuItem
-        icon={<Plus aria-hidden />}
-        label="New chat"
-        aria-keyshortcuts="Meta+T Control+T"
-        onPress={() => {
-          create(workspaceId);
-        }}
-        className="text-muted-foreground"
-      />
+      {blockedReason === null ? (
+        newChatItem
+      ) : (
+        // A disabled button gets no pointer events, so the tooltip hangs on a wrapper that explains why.
+        <IconTooltip label={blockedReason} placement="right">
+          <span className="block">{newChatItem}</span>
+        </IconTooltip>
+      )}
       <Dialog
         isOpen={closingChat !== undefined}
         onOpenChange={(open) => {
