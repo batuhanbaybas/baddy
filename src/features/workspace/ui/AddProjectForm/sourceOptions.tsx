@@ -1,4 +1,4 @@
-import { CloudDownload, FolderGit2, Rocket } from "lucide-react";
+import { CloudDownload, FolderGit2 } from "lucide-react";
 import type { ProjectSource } from "@/features/workspace/model/workspaces";
 import type { LocalProject } from "@/shared/types";
 import type { OptionCard } from "@/shared/ui";
@@ -16,15 +16,7 @@ export const sourceOptions: readonly OptionCard<ProjectSource>[] = [
     description: "Download a repository from GitHub or any git address.",
     icon: <CloudDownload aria-hidden />,
   },
-  {
-    id: "quickStart",
-    title: "Quick start",
-    description: "Start a new, empty project.",
-    icon: <Rocket aria-hidden />,
-  },
 ];
-
-export const quickStartNote = "Creating the repository is not connected yet; for now the project is added by name.";
 
 /** Describes a picked folder for the user: its git branch and remote, if any. */
 export function folderSummary(folder: LocalProject): string | null {

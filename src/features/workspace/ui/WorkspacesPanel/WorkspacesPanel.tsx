@@ -8,7 +8,6 @@ import {
   GitBranch,
   Pencil,
   Plus,
-  Rocket,
   Trash2,
 } from "lucide-react";
 import {
@@ -37,7 +36,6 @@ import {
 const sourceIcons: Record<ProjectSource, ReactNode> = {
   local: <FolderGit2 aria-hidden />,
   github: <CloudDownload aria-hidden />,
-  quickStart: <Rocket aria-hidden />,
 };
 
 /** Left pane: projects, each with its workspaces (one per task), plus the add-project / new-workspace dialogs. */

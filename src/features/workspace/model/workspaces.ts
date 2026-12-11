@@ -6,8 +6,8 @@
 
 import type { LocalProject } from "@/shared/types";
 
-/** How the project was added. "local" picks a folder (via Rust); GitHub cloning and quick start come later. */
-export const PROJECT_SOURCES = ["local", "github", "quickStart"] as const;
+/** How the project was added: "local" picks a folder, "github" clones a repository (both via Rust). */
+export const PROJECT_SOURCES = ["local", "github"] as const;
 export type ProjectSource = (typeof PROJECT_SOURCES)[number];
 
 export type Project = {

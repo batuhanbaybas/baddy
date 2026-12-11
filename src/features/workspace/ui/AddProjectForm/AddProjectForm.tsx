@@ -3,7 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { pickProjectFolder } from "@/features/workspace/api/projects";
 import { validateRepoUrl } from "@/features/workspace/lib/clone";
 import { useCloneProject } from "@/features/workspace/model/useCloneProject";
-import { folderSummary, quickStartNote, sourceOptions } from "@/features/workspace/ui/AddProjectForm/sourceOptions";
+import { folderSummary, sourceOptions } from "@/features/workspace/ui/AddProjectForm/sourceOptions";
 import { CloneFields } from "@/features/workspace/ui/AddProjectForm/CloneFields";
 import { useProjects, useWorkspaceActions } from "@/features/workspace/model/store";
 import {
@@ -101,7 +101,7 @@ export function AddProjectForm() {
           return;
         }
         // Like Conductor, adding a project goes straight on to its first workspace (same dialog, next step).
-        openNewWorkspace(addProject(name, source, source === "local" ? folder : null));
+        openNewWorkspace(addProject(name, source, folder));
       }}
     >
       <OptionCardGroup label="Source" options={sourceOptions} value={source} onChange={setSource} />
@@ -149,9 +149,7 @@ export function AddProjectForm() {
           setIsNameEdited(true);
         }}
         maxLength={NAME_MAX_LENGTH}
-        {...(source === "quickStart" ? { description: quickStartNote } : {})}
         errorMessage={showErrors ? nameError : null}
-        autoFocus={source === "quickStart"}
         isRequired
       />
     </DialogForm>
