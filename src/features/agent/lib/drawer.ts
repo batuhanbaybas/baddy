@@ -20,17 +20,23 @@ export function lastAgentLine(conversation: Conversation): string | null {
   return null;
 }
 
-export type DrawerState = { open: boolean; seen: number };
+/** `expanded`: the open drawer fills the whole center pane instead of a part of it. */
+export type DrawerState = { open: boolean; expanded: boolean; seen: number };
 
-export const closedDrawer: DrawerState = { open: false, seen: 0 };
+export const closedDrawer: DrawerState = { open: false, expanded: false, seen: 0 };
 
-/** The drawer after the user toggled it. */
+/** The drawer after the user toggled it; a closed drawer is never expanded. */
 export function toggleDrawer(state: DrawerState): DrawerState {
-  return { ...state, open: !state.open };
+  return { ...state, open: !state.open, expanded: false };
+}
+
+/** The drawer after the user pressed "full screen" (or "back"); it opens first when it was closed. */
+export function toggleExpanded(state: DrawerState): DrawerState {
+  return { ...state, open: true, expanded: state.open ? !state.expanded : true };
 }
 
 /** The drawer after the conversation changed: it opens when something new needs attention, else it stays as is. */
 export function syncDrawer(state: DrawerState, marker: number): DrawerState {
   if (marker === state.seen) return state;
-  return { open: marker > state.seen ? true : state.open, seen: marker };
+  return { ...state, open: marker > state.seen ? true : state.open, seen: marker };
 }

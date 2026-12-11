@@ -9,6 +9,7 @@ import {
   useAppendToAgentDraft,
   useChatsPersistence,
   useNewChat,
+  useConversationExpanded,
   useToggleConversationDrawer,
 } from "@/features/agent";
 import { FeedbackBar, useFeedbackPrompt } from "@/features/export";
@@ -38,6 +39,7 @@ import {
   useWorkbenchPanes,
   WorkbenchLayout,
 } from "@/shared/ui";
+import { cn } from "@/shared/lib";
 
 // `aria-keyshortcuts` for the pane toggles in `shortcuts.ts` (Mod = ⌘ on macOS, Ctrl elsewhere).
 const PANE_KEY_SHORTCUTS = { primary: "Meta+B Control+B", secondary: "Meta+Shift+B Control+Shift+B" } as const;
@@ -72,6 +74,7 @@ function WorkbenchRoute() {
     if (feedback.prompt !== "") appendToAgentDraft(feedback.prompt);
   });
   const toggleConversation = useToggleConversationDrawer(activeWorkspaceId);
+  const conversationExpanded = useConversationExpanded(activeWorkspaceId);
   useHotkey(shortcuts.toggleConversation.key, toggleConversation);
   const newChat = useNewChat(activeWorkspaceId);
   useHotkey(shortcuts.newChat.key, newChat);
@@ -219,8 +222,9 @@ function WorkbenchRoute() {
           </div>
         </div>
       }
+      mainFooterFills={openPath !== null && conversationExpanded}
       mainFooter={
-        <div className="flex flex-col gap-2">
+        <div className={cn("flex flex-col gap-2", openPath !== null && conversationExpanded && "min-h-0 flex-1")}>
           <FeedbackBar
             workspaceId={activeWorkspaceId}
             onAddToMessage={appendToAgentDraft}

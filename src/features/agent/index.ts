@@ -7,7 +7,7 @@ export { AgentPanel } from "./ui/AgentPanel";
 export { AgentsPage } from "./ui/AgentsPage";
 export { AgentActivity } from "./ui/AgentActivity";
 export { ConversationDrawer } from "./ui/ConversationDrawer";
-export { useToggleConversationDrawer } from "./model/drawer";
+export { useConversationExpanded, useToggleConversationDrawer } from "./model/drawer";
 export { useChatsPersistence } from "./model/useChatsPersistence";
 export { useNewChat } from "./model/useNewChat";
 export type { AgentTarget } from "./model/selection";

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useDefaultLayout } from "react-resizable-panels";
+import { cn } from "@/shared/lib";
 import { CompactNavProvider } from "@/shared/ui/organisms/NavMenu";
 import { TitleBar } from "@/shared/ui/organisms/TitleBar";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/shared/ui/primitives";
@@ -15,6 +16,8 @@ export type WorkbenchLayoutProps = {
   main: ReactNode;
   /** Pinned under the center content and kept mounted while `main` changes (e.g. the agent input). */
   mainFooter?: ReactNode;
+  /** The footer takes the whole center pane and `main` is hidden (but stays mounted, so nothing in it is lost). */
+  mainFooterFills?: boolean;
   /** Right pane (3/12 by default), e.g. the changed-files list. */
   secondarySidebar: ReactNode;
   /** What the right pane holds, in words ("changed files"). */
@@ -54,6 +57,7 @@ export function WorkbenchLayout({
   primarySidebarName,
   main,
   mainFooter,
+  mainFooterFills = false,
   secondarySidebar,
   secondarySidebarName,
   panes,
@@ -109,8 +113,12 @@ export function WorkbenchLayout({
           >
             {mainTitle}
           </TitleBar>
-          <div className="min-h-0 flex-1">{main}</div>
-          {mainFooter && <div className="shrink-0 px-3 pb-3">{mainFooter}</div>}
+          <div className={cn("min-h-0 flex-1", mainFooterFills && "hidden")}>{main}</div>
+          {mainFooter && (
+            <div className={cn("px-3 pb-3", mainFooterFills ? "flex min-h-0 flex-1 flex-col" : "shrink-0")}>
+              {mainFooter}
+            </div>
+          )}
         </div>
       </ResizablePanel>
       <ResizableHandle aria-label={`Resize ${secondarySidebarName} pane`} />
