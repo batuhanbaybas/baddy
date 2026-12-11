@@ -15,29 +15,6 @@ pub struct SignInControl {
     running: Mutex<Option<Arc<Notify>>>,
 }
 
-impl SignInControl {
-    /// Registers the sign-in that is about to wait for the browser; refuses a second one.
-    pub fn begin(&self, cancel: Arc<Notify>) -> AppResult<()> {
-        let mut running = self
-            .running
-            .lock()
-            .map_err(|_| AppError::Internal("sign-in lock poisoned".into()))?;
-        if running.is_some() {
-            return Err(AppError::Conflict(
-                "a sign-in is already waiting in the browser".into(),
-            ));
-        }
-        *running = Some(cancel);
-        Ok(())
-    }
-
-    pub fn end(&self) {
-        if let Ok(mut running) = self.running.lock() {
-            *running = None;
-        }
-    }
-}
-
 /// The user's Claude account: signed in (who and which plan), signed out, or Claude Code not installed.
 #[tauri::command]
 pub async fn claude_account() -> AppResult<ClaudeAccount> {
@@ -54,9 +31,22 @@ pub async fn claude_sign_in(
     let program = claude_account::claude_program()
         .ok_or_else(|| AppError::NotFound("Claude Code is not installed".into()))?;
     let cancel = Arc::new(Notify::new());
-    control.begin(cancel.clone())?;
+    {
+        let mut running = control
+            .running
+            .lock()
+            .map_err(|_| AppError::Internal("sign-in lock poisoned".into()))?;
+        if running.is_some() {
+            return Err(AppError::Conflict(
+                "a sign-in is already waiting in the browser".into(),
+            ));
+        }
+        *running = Some(cancel.clone());
+    }
     let result = claude_account::sign_in(&program, method, cancel, SIGN_IN_LIMIT).await;
-    control.end();
+    if let Ok(mut running) = control.running.lock() {
+        *running = None;
+    }
     result?;
     Ok(claude_account::status(Some(&program)).await)
 }

@@ -91,8 +91,6 @@ pub type EventSink = Arc<dyn Fn(AgentEvent) + Send + Sync>;
 /// What one turn needs.
 #[derive(Debug, Clone)]
 pub struct Turn {
-    /// Which agent runs this conversation; a workspace that switches agent starts a new session.
-    pub agent_id: String,
     pub text: String,
     pub mode_id: String,
     pub model_id: String,

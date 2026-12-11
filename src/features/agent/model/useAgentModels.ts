@@ -1,20 +1,14 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { agentModelsQueryOptions } from "@/features/agent/api/queries";
-import { agentReady } from "@/features/agent/lib/agentStatus";
 import { agentsForPicker, availableModels, shownModels } from "@/features/agent/lib/models";
 import { useModelPreferences } from "@/features/agent/model/modelPreferences";
 import { useClaudeAccount } from "@/features/agent/model/useClaudeAccount";
 import type { Agent, AgentModel, AppError } from "@/shared/types";
 
 /** The agents with the model lists the message box should offer (the agent's own, narrowed to the ones the user chose). */
-export function useAgentsForPicker(agents: readonly Agent[], selectedAgentId: string | null): Agent[] {
-  const claude = useClaudeAccount().data;
-  // Reading a list starts the agent, so only the agent the message box uses is asked.
-  const lists = useQueries({
-    queries: agents.map((agent) =>
-      agentModelsQueryOptions(agent.id, agentReady(agent, claude) && agent.id === (selectedAgentId ?? agents[0]?.id)),
-    ),
-  });
+export function useAgentsForPicker(agents: readonly Agent[]): Agent[] {
+  const isSignedIn = useClaudeAccount().data?.state === "signedIn";
+  const lists = useQueries({ queries: agents.map((agent) => agentModelsQueryOptions(agent.id, isSignedIn)) });
   const chosen = useModelPreferences((state) => state.chosen);
   const discovered: Record<string, AgentModel[] | undefined> = {};
   agents.forEach((agent, index) => {
@@ -39,8 +33,8 @@ export type AgentModelList = {
 
 /** What the Agents page needs to let the user choose the models: the full list and the selection. */
 export function useAgentModels(agent: Agent | undefined): AgentModelList {
-  const claude = useClaudeAccount().data;
-  const query = useQuery(agentModelsQueryOptions(agent?.id ?? "", agent !== undefined && agentReady(agent, claude)));
+  const isSignedIn = useClaudeAccount().data?.state === "signedIn";
+  const query = useQuery(agentModelsQueryOptions(agent?.id ?? "", isSignedIn && agent !== undefined));
   const chosen = useModelPreferences((state) => state.chosen[agent?.id ?? ""]);
   const choose = useModelPreferences((state) => state.choose);
   const models = availableModels(agent?.models ?? [], query.data);

@@ -10,7 +10,6 @@ import {
 } from "@/features/agent/model/selection";
 import { modelLabel } from "@/features/agent/lib/models";
 import { useModelPreferences, useSelectedAgentId } from "@/features/agent/model/modelPreferences";
-import { agentReady } from "@/features/agent/lib/agentStatus";
 import { useAgentsForPicker } from "@/features/agent/model/useAgentModels";
 import { useAgentCatalog } from "@/features/agent/model/useAgentCatalog";
 import { useClaudeAccount } from "@/features/agent/model/useClaudeAccount";
@@ -39,12 +38,11 @@ export function AgentInput({ target, onConnectAgent }: AgentInputProps) {
   const conversation = useConversation(target?.workspaceId ?? null);
   const isRunning = conversation.status === "running";
 
+  const isConnected = account.data?.state === "signedIn";
+  const isChecking = account.isPending;
+  const agents = useAgentsForPicker(catalog.status === "ready" ? catalog.agents : []);
   // The agent is chosen once on the Agents page, so the message box only offers its model and mode.
   const selectedAgentId = useSelectedAgentId();
-  const agents = useAgentsForPicker(catalog.status === "ready" ? catalog.agents : [], selectedAgentId);
-  const chosenAgent = agents.find((agent) => agent.id === selectedAgentId) ?? agents[0];
-  const isConnected = chosenAgent !== undefined && agentReady(chosenAgent, account.data);
-  const isChecking = chosenAgent?.connection.kind === "claude" && account.isPending;
   const defaultMode = useModelPreferences((state) => state.defaultModes[selectedAgentId ?? agents[0]?.id ?? ""]);
   const selection = resolveSelection(agents, {
     ...(defaultMode === undefined ? {} : { modeId: defaultMode }),

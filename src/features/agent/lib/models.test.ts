@@ -71,15 +71,7 @@ describe("normalizeChoice", () => {
 });
 
 describe("agentsForPicker", () => {
-  const agent: Agent = {
-    id: "claude-code",
-    name: "Claude Code",
-    maker: "M",
-    connection: { kind: "claude" },
-    installed: true,
-    models: [standard],
-    modes: [],
-  };
+  const agent: Agent = { id: "claude-code", name: "Claude Code", models: [standard], modes: [] };
 
   it("uses each agent's own models, narrowed to the chosen ones", () => {
     const [picked] = agentsForPicker([agent], { "claude-code": [opus, sonnet] }, { "claude-code": ["sonnet"] });

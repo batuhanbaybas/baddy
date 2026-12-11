@@ -5,9 +5,6 @@ import { defaultModeId } from "./modes";
 const agent: Agent = {
   id: "claude-code",
   name: "Claude Code",
-  maker: "M",
-  connection: { kind: "claude" },
-  installed: true,
   models: [],
   modes: [
     { id: "default", name: "Ask before edits", description: "" },

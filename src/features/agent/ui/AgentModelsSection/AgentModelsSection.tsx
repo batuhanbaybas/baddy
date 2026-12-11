@@ -1,5 +1,4 @@
 import { LoaderCircle, RefreshCw } from "lucide-react";
-import { agentReady } from "@/features/agent/lib/agentStatus";
 import { modelLabel } from "@/features/agent/lib/models";
 import { useAgentModels } from "@/features/agent/model/useAgentModels";
 import { useClaudeAccount } from "@/features/agent/model/useClaudeAccount";
@@ -11,12 +10,9 @@ import type { Agent } from "@/shared/types";
  * "Opus 5.5"); the user opens a select and ticks the ones to offer. Until they choose, the first three show.
  */
 export function AgentModelsSection({ agent }: { agent: Agent }) {
-  const isSignedIn = agentReady(agent, useClaudeAccount().data);
+  const isSignedIn = useClaudeAccount().data?.state === "signedIn";
   const { models, selectedIds, isFromAgent, isLoading, error, refresh, select } = useAgentModels(agent);
-  useErrorToast(
-    isLoading ? null : error,
-    `Could not read the models from ${agent.name}, so the standard list is shown.`,
-  );
+  useErrorToast(isLoading ? null : error, "Could not read the models from Claude, so the standard list is shown.");
 
   return (
     <SettingsSection
@@ -46,7 +42,7 @@ export function AgentModelsSection({ agent }: { agent: Agent }) {
       {isSignedIn && isLoading && !isFromAgent && (
         <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
           <LoaderCircle aria-hidden className="size-4 animate-spin" />
-          Asking {agent.name} which models you can use…
+          Asking Claude which models you can use…
         </p>
       )}
     </SettingsSection>

@@ -110,7 +110,6 @@ pub async fn suggest_commit_message(
         })
     };
     let turn = Turn {
-        agent_id: "claude-code".to_owned(),
         text: commit_prompt(&staged),
         mode_id: "plan".to_owned(),
         model_id,

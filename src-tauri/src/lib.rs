@@ -1,10 +1,9 @@
 pub mod acp;
-pub mod agent_launch;
-pub mod agent_login;
 pub mod agent_session;
 pub mod agents;
 pub mod changes;
 pub mod claude_account;
+pub mod claude_agent;
 pub mod commands;
 pub mod error;
 pub mod executables;
@@ -25,13 +24,11 @@ pub fn run() {
         .manage(projects::ProjectRegistry::default())
         .manage(commands::claude::SignInControl::default())
         .manage(agent_session::AgentSessions::new(
-            agent_launch::launch_for_id,
+            claude_agent::claude_launch(),
         ))
         .invoke_handler(tauri::generate_handler![
             commands::agent::list_agents,
             commands::agent::list_agent_models,
-            commands::agent_login::agent_login_status,
-            commands::agent_login::agent_sign_in,
             commands::claude::claude_account,
             commands::claude::claude_sign_in,
             commands::claude::cancel_claude_sign_in,

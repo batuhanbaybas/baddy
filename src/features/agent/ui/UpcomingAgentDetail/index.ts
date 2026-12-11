@@ -1,0 +1,1 @@
+export { UpcomingAgentDetail } from "./UpcomingAgentDetail";

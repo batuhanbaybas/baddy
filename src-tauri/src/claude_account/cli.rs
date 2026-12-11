@@ -35,19 +35,12 @@ pub fn claude_program() -> Option<std::path::PathBuf> {
     find_executable("claude", &search_dirs())
 }
 
-pub(crate) async fn run(
-    program: &Path,
-    args: &[&str],
-    limit: Duration,
-) -> AppResult<std::process::Output> {
+async fn run(program: &Path, args: &[&str], limit: Duration) -> AppResult<std::process::Output> {
     let child = claude_command(program, args).spawn()?;
     match tokio::time::timeout(limit, child.wait_with_output()).await {
         Ok(output) => Ok(output?),
         Err(_) => Err(AppError::Internal(format!(
-            "{} did not finish within {} seconds",
-            program
-                .file_name()
-                .map_or_else(|| "the program".into(), |name| name.to_string_lossy()),
+            "claude did not finish within {} seconds",
             limit.as_secs()
         ))),
     }
