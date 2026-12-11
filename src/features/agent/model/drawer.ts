@@ -77,7 +77,9 @@ export function useConversationExpanded(workspaceId: string | null): boolean {
     workspaceId === null ? false : (state.byWorkspace[workspaceId]?.expanded ?? false),
   );
   // The drawer shows nothing for an empty chat with no other chat to go to, so it cannot fill the pane then.
-  const hasContent = useConversation(workspaceId).entries.length > 0 || useWorkspaceChats(workspaceId).chats.length > 1;
+  const entryCount = useConversation(workspaceId).entries.length;
+  const chatCount = useWorkspaceChats(workspaceId).chats.length;
+  const hasContent = entryCount > 0 || chatCount > 1;
   return expanded && hasContent;
 }
 
