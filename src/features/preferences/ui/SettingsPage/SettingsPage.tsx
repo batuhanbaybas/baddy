@@ -34,7 +34,7 @@ export function SettingsPage({ onBack }: { onBack: () => void }) {
     <PageLayout
       title="Settings"
       description="Make baddy yours. Changes apply at once and are remembered."
-      backLabel="Back to workspace"
+      backLabel="Back"
       onBack={onBack}
     >
       <SettingsSection title="Appearance" description="Light or dark, and the color used across the app.">

@@ -21,7 +21,7 @@ export function AgentsPage({ onBack }: { onBack: () => void }) {
     <PageLayout
       title="Agents"
       description="Agents write the code you review. Choose the one the message box talks to, then connect it with your own account."
-      backLabel="Back to workspace"
+      backLabel="Back"
       onBack={onBack}
     >
       {agent ? (

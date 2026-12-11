@@ -7,7 +7,7 @@ export type PageLayoutProps = {
   title: string;
   /** One or two plain sentences under the title: what the page is for. */
   description?: string;
-  /** Where the back button goes, e.g. "Back to workspace". */
+  /** Where the back button goes, e.g. "Back". */
   backLabel: string;
   onBack: () => void;
   children: ReactNode;

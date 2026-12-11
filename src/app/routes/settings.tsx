@@ -1,4 +1,5 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { useGoBack } from "@/app/useGoBack";
 import { SettingsPage } from "@/features/preferences";
 
 /** A full-window page, outside the workbench layout. */
@@ -7,12 +8,6 @@ export const Route = createFileRoute("/settings")({
 });
 
 function SettingsRoute() {
-  const navigate = useNavigate();
-  return (
-    <SettingsPage
-      onBack={() => {
-        void navigate({ to: "/" });
-      }}
-    />
-  );
+  const goBack = useGoBack();
+  return <SettingsPage onBack={goBack} />;
 }

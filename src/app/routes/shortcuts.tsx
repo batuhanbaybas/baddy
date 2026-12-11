@@ -1,4 +1,5 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { useGoBack } from "@/app/useGoBack";
 import { groupedShortcuts } from "@/app/shortcuts";
 import { PageLayout, ShortcutList } from "@/shared/ui";
 
@@ -8,15 +9,13 @@ export const Route = createFileRoute("/shortcuts")({
 });
 
 function ShortcutsRoute() {
-  const navigate = useNavigate();
+  const goBack = useGoBack();
   return (
     <PageLayout
       title="Keyboard shortcuts"
       description="Everything you do often has a shortcut, so reviewing stays on the keyboard."
-      backLabel="Back to workspace"
-      onBack={() => {
-        void navigate({ to: "/" });
-      }}
+      backLabel="Back"
+      onBack={goBack}
     >
       <ShortcutList groups={groupedShortcuts()} />
     </PageLayout>
