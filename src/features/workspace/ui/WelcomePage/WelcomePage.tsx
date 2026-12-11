@@ -9,7 +9,7 @@ import {
 } from "@/features/workspace/model/store";
 import { ProjectCard } from "@/features/workspace/ui/WelcomePage/ProjectCard";
 import { WorkspaceDialog } from "@/features/workspace/ui/WorkspaceDialog";
-import { Button, EmptyState, Grid, GridItem, TextInputField, TitleBar } from "@/shared/ui";
+import { Button, EmptyState, Grid, GridItem, LogoMark, TextInputField, TitleBar, Wordmark } from "@/shared/ui";
 
 export type WelcomePageProps = {
   /** Leave the welcome screen for the workbench (the active workspace is already chosen). */
@@ -57,14 +57,11 @@ export function WelcomePage({ onEnter, menu }: WelcomePageProps) {
       <aside className="flex w-60 shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground">
         <TitleBar leadingInset />
         <div className="flex flex-col gap-3 px-5 pt-4 pb-6">
-          <span
-            aria-hidden
-            className="grid size-14 place-items-center rounded-2xl bg-primary text-2xl font-bold text-primary-foreground"
-          >
-            b
-          </span>
-          <div className="flex flex-col gap-1">
-            <h1 className="text-xl font-semibold tracking-tight">baddy</h1>
+          <LogoMark className="size-14" />
+          <div className="flex flex-col gap-1.5">
+            <h1 aria-label="baddy" className="pt-3 text-4xl">
+              <Wordmark />
+            </h1>
             <p className="text-xs text-muted-foreground">
               Read what your agent changed, comment on any line, send feedback back.
             </p>
