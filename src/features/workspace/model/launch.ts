@@ -6,3 +6,14 @@ export function takeLaunchWelcome(): boolean {
   welcomed = true;
   return true;
 }
+
+let introPlayed = false;
+
+/** `true` until the welcome screen has been shown once in this session: the wordmark's intro plays only at launch. */
+export function wasWelcomeIntroPlayed(): boolean {
+  return introPlayed;
+}
+
+export function markWelcomeIntroPlayed(): void {
+  introPlayed = true;
+}

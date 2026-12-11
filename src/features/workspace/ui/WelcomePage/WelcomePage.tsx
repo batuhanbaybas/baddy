@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CloudDownload, FolderOpen, SearchX } from "lucide-react";
+import { markWelcomeIntroPlayed, wasWelcomeIntroPlayed } from "@/features/workspace/model/launch";
 import { filterRecent, recentProjects } from "@/features/workspace/lib/welcome";
 import {
   useActiveWorkspaceId,
@@ -29,6 +30,11 @@ export function WelcomePage({ onEnter, menu }: WelcomePageProps) {
   const activeWorkspaceId = useActiveWorkspaceId();
   const { selectWorkspace, openAddProject, openNewWorkspace, confirmRemoveProject } = useWorkspaceActions();
   const [query, setQuery] = useState("");
+  // The wordmark plays its intro on the first visit of a session only, not when the user comes back to this screen.
+  const [playIntro] = useState(() => !wasWelcomeIntroPlayed());
+  useEffect(() => {
+    markWelcomeIntroPlayed();
+  }, []);
   const all = recentProjects(projects, workspaces, activeWorkspaceId);
   const entries = filterRecent(all, query);
 
@@ -60,7 +66,7 @@ export function WelcomePage({ onEnter, menu }: WelcomePageProps) {
           <LogoMark className="size-14" />
           <div className="flex flex-col gap-1.5">
             <h1 aria-label="baddy" className="pt-3 text-4xl">
-              <Wordmark />
+              <Wordmark animated={playIntro} />
             </h1>
             <p className="text-xs text-muted-foreground">
               Read what your agent changed, comment on any line, send feedback back.
