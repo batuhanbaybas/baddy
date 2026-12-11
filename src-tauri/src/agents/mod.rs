@@ -3,9 +3,11 @@
 //! logic, no process or UI; the Tauri commands are in `commands/agent.rs` and `commands/conversation.rs`.
 
 mod catalog;
+mod providers;
 mod types;
 mod validate;
 
 pub use catalog::agent_catalog;
-pub use types::{Agent, AgentMessage, AgentMode, AgentModel};
+pub use providers::{CliLogin, PROVIDERS, Provider, Runner, SignIn, provider};
+pub use types::{Agent, AgentMessage, AgentMode, AgentModel, Connection};
 pub use validate::validate_message;

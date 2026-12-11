@@ -137,11 +137,18 @@ pub(super) async fn run_session(
                 shared.turn_active.store(true, Ordering::SeqCst);
                 let result: AppResult<TurnResult> = async {
                     if applied_mode.as_deref() != Some(command.turn.mode_id.as_str()) {
-                        connection
-                            .send_request(SetSessionModeRequest::new(session_id.clone(), command.turn.mode_id.clone()))
-                            .block_task()
-                            .await
-                            .map_err(|error| failure(&error))?;
+                        // Modes belong to each agent: one that lists its modes is only asked for one it has, and
+                        // one that lists none keeps its own (a refusal to switch is not an error).
+                        let request = SetSessionModeRequest::new(session_id.clone(), command.turn.mode_id.clone());
+                        match session.modes.as_ref() {
+                            Some(state) if state.available_modes.iter().any(|mode| mode.id.0.as_ref() == command.turn.mode_id) => {
+                                connection.send_request(request).block_task().await.map_err(|error| failure(&error))?;
+                            }
+                            Some(_) => {}
+                            None => {
+                                let _ = connection.send_request(request).block_task().await;
+                            }
+                        }
                         applied_mode = Some(command.turn.mode_id.clone());
                     }
                     if applied_model.as_deref() != Some(command.turn.model_id.as_str()) {

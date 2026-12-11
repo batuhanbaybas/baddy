@@ -12,6 +12,8 @@ export type {
   AgentModel,
   ClaudeAccount,
   ClaudeSignInMethod,
+  Connection,
+  LoginState,
 } from "./agent";
 export type { BaseFile, ChangeStatus, FileChange, ProjectChanges } from "./changes";
 export type { AppError, AppErrorKind } from "./error";

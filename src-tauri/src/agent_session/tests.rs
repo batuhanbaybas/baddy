@@ -10,6 +10,7 @@ use super::*;
 
 fn turn(text: &str, mode: &str, model: &str) -> Turn {
     Turn {
+        agent_id: "claude-code".into(),
         text: text.into(),
         mode_id: mode.into(),
         model_id: model.into(),
@@ -47,7 +48,7 @@ fn texts(events: &[AgentEvent]) -> String {
 
 #[tokio::test]
 async fn a_turn_streams_events_and_waits_for_the_permission_answer() {
-    let sessions = Arc::new(AgentSessions::new(python(FAKE_AGENT)));
+    let sessions = Arc::new(AgentSessions::new(|_| Some(python(FAKE_AGENT))));
     let (sink, events) = sink(&sessions, Some("allow"));
     let result = sessions
         .send(
@@ -79,7 +80,7 @@ async fn a_turn_streams_events_and_waits_for_the_permission_answer() {
 
 #[tokio::test]
 async fn refusing_a_permission_tells_the_agent() {
-    let sessions = Arc::new(AgentSessions::new(python(FAKE_AGENT)));
+    let sessions = Arc::new(AgentSessions::new(|_| Some(python(FAKE_AGENT))));
     let (sink, events) = sink(&sessions, None);
     sessions
         .send(
@@ -95,7 +96,7 @@ async fn refusing_a_permission_tells_the_agent() {
 
 #[tokio::test]
 async fn later_messages_reuse_the_session_and_apply_changed_settings() {
-    let sessions = Arc::new(AgentSessions::new(python(FAKE_AGENT)));
+    let sessions = Arc::new(AgentSessions::new(|_| Some(python(FAKE_AGENT))));
     let (first, _) = sink(&sessions, Some("allow"));
     sessions
         .send(
@@ -124,7 +125,7 @@ async fn later_messages_reuse_the_session_and_apply_changed_settings() {
 
 #[tokio::test]
 async fn a_running_turn_can_be_cancelled() {
-    let sessions = Arc::new(AgentSessions::new(python(FAKE_AGENT)));
+    let sessions = Arc::new(AgentSessions::new(|_| Some(python(FAKE_AGENT))));
     let events = Arc::new(Mutex::new(Vec::new()));
     let log = events.clone();
     let canceller = sessions.clone();
@@ -149,7 +150,7 @@ async fn a_running_turn_can_be_cancelled() {
 
 #[tokio::test]
 async fn answering_an_unknown_request_is_an_error() {
-    let sessions = AgentSessions::new(python(FAKE_AGENT));
+    let sessions = AgentSessions::new(|_| Some(python(FAKE_AGENT)));
     assert_eq!(
         sessions
             .answer_permission("w1", "perm-9", None)
@@ -161,7 +162,9 @@ async fn answering_an_unknown_request_is_an_error() {
 
 #[tokio::test]
 async fn an_agent_that_does_not_start_is_an_error_and_the_next_message_tries_again() {
-    let sessions = Arc::new(AgentSessions::new(python("import sys; sys.exit(3)")));
+    let sessions = Arc::new(AgentSessions::new(|_| {
+        Some(python("import sys; sys.exit(3)"))
+    }));
     for _ in 0..2 {
         let (sink, _) = sink(&sessions, None);
         let result = tokio::time::timeout(

@@ -7,8 +7,9 @@ use std::sync::Arc;
 use tauri::State;
 use tauri::ipc::Channel;
 
+use crate::agent_launch::is_installed;
 use crate::agent_session::{AgentEvent, AgentSessions, EventSink, Turn, TurnResult};
-use crate::agents::{AgentMessage, agent_catalog, validate_message};
+use crate::agents::{AgentMessage, Connection, agent_catalog, provider, validate_message};
 use crate::claude_account::{self, AccountState};
 use crate::error::{AppError, AppResult};
 use crate::projects::ProjectRegistry;
@@ -27,17 +28,36 @@ pub async fn send_agent_message(
     if !registry.is_root(&project_path)? {
         return Err(AppError::OutsideWorkspace(request.project_path));
     }
-    let account = claude_account::status(claude_account::claude_program().as_deref()).await;
-    if account.state != AccountState::SignedIn {
-        return Err(AppError::InvalidInput(
-            "sign in to Claude first (Agents page)".into(),
-        ));
+    let catalog = agent_catalog();
+    let agent = catalog
+        .iter()
+        .find(|agent| agent.id == request.agent_id)
+        .ok_or_else(|| AppError::NotFound(format!("agent '{}'", request.agent_id)))?;
+    if !provider(&agent.id).is_some_and(is_installed) {
+        return Err(AppError::InvalidInput(match &agent.connection {
+            Connection::Terminal { install, .. } => {
+                format!(
+                    "{} is not installed. Install it with: {install}",
+                    agent.name
+                )
+            }
+            Connection::Claude => "Node.js is needed to run Claude Code".into(),
+        }));
+    }
+    if agent.connection == Connection::Claude {
+        let account = claude_account::status(claude_account::claude_program().as_deref()).await;
+        if account.state != AccountState::SignedIn {
+            return Err(AppError::InvalidInput(
+                "sign in to Claude first (Agents page)".into(),
+            ));
+        }
     }
     let sink: EventSink = Arc::new(move |event| {
         // A closed channel means the window went away; the turn still finishes on its own.
         let _ = on_event.send(event);
     });
     let turn = Turn {
+        agent_id: request.agent_id,
         text: request.message.trim().to_owned(),
         mode_id: request.mode_id,
         model_id: request.model_id,

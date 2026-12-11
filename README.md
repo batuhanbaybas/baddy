@@ -51,8 +51,9 @@ want to understand it and stay in control.
   different tasks at once. A dot beside each workspace shows who is working or waiting for your answer.
 - A message box with model and mode pickers; the agent's conversation streams in, with tool calls and plans.
 - Permissions are always yours: when the agent asks to do something, you answer with the agent's own options.
-- Connects to your own Claude Code login (baddy never sees a password or token). The Agents page is built for more
-  providers (Codex, Gemini CLI, Copilot, Cursor and OpenCode are listed as coming soon). Agents run over the
+- Works with Claude Code, Codex, Gemini CLI, GitHub Copilot, Cursor and OpenCode, each with your own account (baddy
+  never sees a password or token). Claude Code, Codex, Copilot and Cursor sign in from the Agents page (their own CLI opens the browser);
+  Gemini CLI and OpenCode sign in once in a terminal, and the page shows the commands. Agents run over the
   [Agent Client Protocol](https://agentclientprotocol.com).
 - **Write with agent** drafts a commit message from your staged changes; you read and edit it before committing.
 

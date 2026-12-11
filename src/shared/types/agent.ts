@@ -18,9 +18,31 @@ export type AgentMode = {
   description: string;
 };
 
+/** How the user connects an agent to their own account (baddy never sees a password or token). */
+export type Connection =
+  | { kind: "claude" }
+  | {
+      kind: "terminal";
+      install: string;
+      signIn: string;
+      docsUrl: string;
+      /** baddy can run the CLI's browser sign-in (a button on the Agents page). */
+      canSignIn: boolean;
+      /** baddy can ask the CLI whether the user is signed in. */
+      canCheck: boolean;
+    };
+
+/** What an agent's own CLI says about the login; `unknown` when it cannot tell. */
+export type LoginState = "signedIn" | "signedOut" | "unknown";
+
 export type Agent = {
   id: string;
   name: string;
+  /** Who makes it, e.g. "Anthropic". */
+  maker: string;
+  connection: Connection;
+  /** The program that runs it was found on this computer. */
+  installed: boolean;
   /** Never empty; the first model is the agent's default. */
   models: AgentModel[];
   /** Never empty; the first mode is the agent's default. */

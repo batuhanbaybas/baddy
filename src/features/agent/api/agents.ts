@@ -9,6 +9,7 @@ import type {
   TurnResult,
   ClaudeAccount,
   ClaudeSignInMethod,
+  LoginState,
 } from "@/shared/types";
 
 /** Agents the user can talk to, from Rust (`list_agents`). */
@@ -57,6 +58,16 @@ export function getClaudeAccount(): Promise<ClaudeAccount> {
 /** Signs in with the user's own account: opens the browser and resolves when they finished or cancelled. */
 export function claudeSignIn(method: ClaudeSignInMethod): Promise<ClaudeAccount> {
   return call<ClaudeAccount>("claude_sign_in", { method });
+}
+
+/** Whether the agent's own CLI says the user is signed in (`agent_login_status`). */
+export function getAgentLogin(agentId: string): Promise<LoginState> {
+  return call<LoginState>("agent_login_status", { agentId });
+}
+
+/** Runs the agent CLI's browser sign-in (`agent_sign_in`); resolves with the status afterwards. */
+export function agentSignIn(agentId: string): Promise<LoginState> {
+  return call<LoginState>("agent_sign_in", { agentId });
 }
 
 /** Stops a sign-in that is waiting for the browser. */

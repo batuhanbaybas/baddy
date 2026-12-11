@@ -49,21 +49,25 @@ pub(super) struct Command {
 }
 
 struct SessionHandle {
+    agent_id: String,
     project_path: PathBuf,
     commands: mpsc::Sender<Command>,
     shared: Arc<Shared>,
 }
 
 /// The conversations of every workspace, by workspace id.
+/// How to start the agent with a given id; `None` for an agent that is not known.
+pub type Launcher = Box<dyn Fn(&str) -> Option<LaunchSpec> + Send + Sync>;
+
 pub struct AgentSessions {
-    launch: LaunchSpec,
+    launcher: Launcher,
     sessions: Mutex<HashMap<String, SessionHandle>>,
 }
 
 impl AgentSessions {
-    pub fn new(launch: LaunchSpec) -> Self {
+    pub fn new(launcher: impl Fn(&str) -> Option<LaunchSpec> + Send + Sync + 'static) -> Self {
         Self {
-            launch,
+            launcher: Box::new(launcher),
             sessions: Mutex::new(HashMap::new()),
         }
     }
@@ -77,21 +81,25 @@ impl AgentSessions {
     fn handle_for(
         &self,
         workspace_id: &str,
+        agent_id: &str,
         project_path: &PathBuf,
     ) -> AppResult<(mpsc::Sender<Command>, Arc<Shared>)> {
         let mut sessions = self.lock()?;
         if let Some(handle) = sessions.get(workspace_id)
             && handle.project_path == *project_path
+            && handle.agent_id == agent_id
             && !handle.commands.is_closed()
         {
             return Ok((handle.commands.clone(), handle.shared.clone()));
         }
-        // A new workspace, another project folder or a finished session: start a fresh one. The old handle is
+        let launch = (self.launcher)(agent_id)
+            .ok_or_else(|| AppError::NotFound(format!("agent '{agent_id}'")))?;
+        // A new workspace, another agent or project folder, or a finished session: start a fresh one. The old handle is
         // dropped here, which ends its task and stops its agent process.
         let shared = Arc::new(Shared::default());
         let (commands, receiver) = mpsc::channel(8);
         tokio::spawn(run_session(
-            self.launch.clone(),
+            launch,
             project_path.clone(),
             shared.clone(),
             receiver,
@@ -99,6 +107,7 @@ impl AgentSessions {
         sessions.insert(
             workspace_id.to_owned(),
             SessionHandle {
+                agent_id: agent_id.to_owned(),
                 project_path: project_path.clone(),
                 commands: commands.clone(),
                 shared: shared.clone(),
@@ -115,7 +124,7 @@ impl AgentSessions {
         turn: Turn,
         sink: EventSink,
     ) -> AppResult<TurnResult> {
-        let (commands, shared) = self.handle_for(workspace_id, &project_path)?;
+        let (commands, shared) = self.handle_for(workspace_id, &turn.agent_id, &project_path)?;
         let (reply, answer) = oneshot::channel();
         commands
             .send(Command { turn, sink, reply })

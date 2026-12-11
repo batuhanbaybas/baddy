@@ -8,6 +8,9 @@ const modes = [
 ];
 const claudeCode: Agent = {
   modes,
+  maker: "M",
+  connection: { kind: "claude" },
+  installed: true,
   id: "claude-code",
   name: "Claude Code",
   models: [
@@ -17,6 +20,9 @@ const claudeCode: Agent = {
 };
 const codex: Agent = {
   modes,
+  maker: "M",
+  connection: { kind: "claude" },
+  installed: true,
   id: "codex",
   name: "Codex",
   models: [{ id: "default", name: "Default", description: null }],
@@ -54,8 +60,16 @@ describe("resolveSelection", () => {
     expect(
       resolveSelection(
         [
-          { id: "x", name: "X", models: [], modes },
-          { id: "y", name: "Y", models: [{ id: "default", name: "Default", description: null }], modes: [] },
+          { id: "x", name: "X", maker: "M", connection: { kind: "claude" }, installed: true, models: [], modes },
+          {
+            id: "y",
+            name: "Y",
+            maker: "M",
+            connection: { kind: "claude" },
+            installed: true,
+            models: [{ id: "default", name: "Default", description: null }],
+            modes: [],
+          },
         ],
         {},
       ),

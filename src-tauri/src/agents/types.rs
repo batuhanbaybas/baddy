@@ -26,11 +26,36 @@ pub struct AgentMode {
     pub description: String,
 }
 
+/// How the user connects an agent to their own account (`Connection` in src/shared/types/agent.ts).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum Connection {
+    /// baddy signs in through the Claude CLI.
+    #[serde(rename_all = "camelCase")]
+    Claude,
+    /// The user installs the agent's CLI and signs in once in a terminal.
+    #[serde(rename_all = "camelCase")]
+    Terminal {
+        install: String,
+        sign_in: String,
+        docs_url: String,
+        /// baddy can run the CLI's browser sign-in (a button on the Agents page).
+        can_sign_in: bool,
+        /// baddy can ask the CLI whether the user is signed in.
+        can_check: bool,
+    },
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Agent {
     pub id: String,
     pub name: String,
+    /// Who makes it ("Anthropic").
+    pub maker: String,
+    pub connection: Connection,
+    /// The program that runs it was found on this computer. Set by `list_agents`; `false` in the catalog.
+    pub installed: bool,
     /// Never empty; the first model is the agent's default.
     pub models: Vec<AgentModel>,
     /// Never empty; the first mode is the agent's default.

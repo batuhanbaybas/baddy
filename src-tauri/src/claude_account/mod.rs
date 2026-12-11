@@ -8,4 +8,5 @@ mod account;
 mod cli;
 
 pub use account::{AccountState, ClaudeAccount, SignInMethod, parse_status};
+pub(crate) use cli::run;
 pub use cli::{SIGN_IN_LIMIT, claude_program, sign_in, sign_out, status};
