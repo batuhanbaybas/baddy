@@ -15,7 +15,7 @@ import {
 
 /** Which workspace dialog is open (kept here so a keyboard shortcut can open it from anywhere). */
 export type WorkspaceDialog =
-  | { kind: "addProject" }
+  | { kind: "addProject"; source: ProjectSource | null }
   | { kind: "newWorkspace"; projectId: string }
   | { kind: "renameWorkspace"; workspaceId: string }
   | { kind: "deleteWorkspace"; workspaceId: string }
@@ -33,7 +33,8 @@ type WorkspacesState = {
   /** Adds a new workspace named like `<name> copy` in the same project and selects it. */
   duplicateWorkspace: (workspaceId: string) => void;
   selectWorkspace: (id: string) => void;
-  openAddProject: () => void;
+  /** Opens "Add project"; with a source the dialog offers only that way of adding (open or clone). */
+  openAddProject: (source?: ProjectSource) => void;
   /** Opens "New workspace" for a project; without one, for the current project (or "Add project" if none). */
   openNewWorkspace: (projectId?: string) => void;
   /** Opens the dialog that renames a workspace. */
@@ -92,21 +93,23 @@ export const useWorkspacesStore = create<WorkspacesState>()((set, get) => ({
   selectWorkspace: (id) => {
     set({ activeWorkspaceId: id });
   },
-  openAddProject: () => {
-    set({ dialog: { kind: "addProject" } });
+  openAddProject: (source) => {
+    set({ dialog: { kind: "addProject", source: source ?? null } });
   },
   openNewWorkspace: (projectId) => {
     const { projects, workspaces, activeWorkspaceId } = get();
     const target = projectId ?? resolveNewWorkspaceProjectId(projects, workspaces, activeWorkspaceId);
     set({
-      dialog: target === null ? { kind: "addProject" } : { kind: "newWorkspace", projectId: target },
+      dialog: target === null ? { kind: "addProject", source: null } : { kind: "newWorkspace", projectId: target },
     });
   },
   openRenameWorkspace: (workspaceId) => {
     set({ dialog: { kind: "renameWorkspace", workspaceId } });
   },
   renameWorkspace: (workspaceId, name) => {
-    set((state) => ({ workspaces: renameWorkspaceIn(state.workspaces, workspaceId, name) }));
+    set((state) => ({
+      workspaces: renameWorkspaceIn(state.workspaces, workspaceId, name),
+    }));
   },
   confirmDeleteWorkspace: (workspaceId) => {
     set({ dialog: { kind: "deleteWorkspace", workspaceId } });

@@ -70,7 +70,9 @@ export function CompactWorkspaces() {
           size="icon-lg"
           aria-label="Add project"
           className="text-muted-foreground"
-          onPress={openAddProject}
+          onPress={() => {
+            openAddProject();
+          }}
         >
           <Plus aria-hidden className="size-5" />
         </Button>

@@ -47,11 +47,20 @@ export function WelcomePage({ onEnter, menu }: WelcomePageProps) {
 
   const addButtons = (
     <>
-      <Button onPress={openAddProject}>
+      <Button
+        onPress={() => {
+          openAddProject("local");
+        }}
+      >
         <FolderOpen aria-hidden />
         Open project
       </Button>
-      <Button variant="outline" onPress={openAddProject}>
+      <Button
+        variant="outline"
+        onPress={() => {
+          openAddProject("github");
+        }}
+      >
         <CloudDownload aria-hidden />
         Clone a repository
       </Button>

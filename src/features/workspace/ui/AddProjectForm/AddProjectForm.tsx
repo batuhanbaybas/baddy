@@ -17,10 +17,15 @@ import type { LocalProject } from "@/shared/types";
 import { DialogForm, FolderPickerField, OptionCardGroup, TextInputField } from "@/shared/ui";
 
 /** "Add project" step: pick the source (and, for "Open project", the folder) and name the project. */
-export function AddProjectForm() {
+type AddProjectFormProps = {
+  /** When set, only this way of adding is offered (no source cards). */
+  fixedSource: ProjectSource | null;
+};
+
+export function AddProjectForm({ fixedSource }: AddProjectFormProps) {
   const projects = useProjects();
   const { addProject, openNewWorkspace } = useWorkspaceActions();
-  const [source, setSource] = useState<ProjectSource>("local");
+  const [source, setSource] = useState<ProjectSource>(fixedSource ?? "local");
   const [folder, setFolder] = useState<LocalProject | null>(null);
   const [pickError, setPickError] = useState<string | null>(null);
   const pick = useMutation({
@@ -88,9 +93,9 @@ export function AddProjectForm() {
 
   return (
     <DialogForm
-      title="Add project"
+      title={fixedSource === "github" ? "Clone a repository" : fixedSource === "local" ? "Open project" : "Add project"}
       description="A project is one codebase. You create workspaces inside it, one per task."
-      submitLabel="Add project"
+      submitLabel={fixedSource === "github" ? "Clone" : fixedSource === "local" ? "Open" : "Add project"}
       onSubmit={() => {
         if (source === "github") {
           submitClone();
@@ -104,7 +109,9 @@ export function AddProjectForm() {
         openNewWorkspace(addProject(name, source, folder));
       }}
     >
-      <OptionCardGroup label="Source" options={sourceOptions} value={source} onChange={setSource} />
+      {fixedSource === null && (
+        <OptionCardGroup label="Source" options={sourceOptions} value={source} onChange={setSource} />
+      )}
       {source === "local" && (
         <FolderPickerField
           label="Folder"

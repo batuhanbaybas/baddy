@@ -19,7 +19,7 @@ export function WorkspaceDialog() {
   const content = (() => {
     switch (dialog?.kind) {
       case "addProject":
-        return <AddProjectForm />;
+        return <AddProjectForm key={dialog.source ?? "any"} fixedSource={dialog.source} />;
       case "newWorkspace": {
         const project = projects.find((candidate) => candidate.id === dialog.projectId);
         return project && <NewWorkspaceForm key={project.id} project={project} />;
