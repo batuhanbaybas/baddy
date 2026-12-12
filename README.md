@@ -74,7 +74,32 @@ that would lose work). No merging or history browsing: those are not part of the
 | `Mod+B` / `Mod+Shift+B` | Show or hide the workspaces / changed files pane |
 | `Mod+Shift+N` | New workspace |
 
-## Getting started
+## Install
+
+Download the installer for your system from the [latest release](https://github.com/batuhanbaybas/baddy/releases/latest):
+
+| System | File |
+| --- | --- |
+| macOS (Intel and Apple Silicon) | `.dmg` |
+| Linux | `.deb`, `.rpm` or `.AppImage` |
+| Windows | `.msi` or `-setup.exe` |
+
+The builds are not signed or notarized yet, so your system may warn you the first time: on macOS right-click the app
+and choose **Open** (or run `xattr -dr com.apple.quarantine /Applications/baddy.app`); on Windows choose **More info →
+Run anyway**.
+
+### Homebrew (macOS)
+
+```bash
+brew tap batuhanbaybas/baddy https://github.com/batuhanbaybas/baddy
+brew trust batuhanbaybas/baddy
+brew install --cask baddy
+```
+
+`brew trust` is only needed (and only exists) in newer Homebrew versions, which refuse casks from third-party taps
+until you trust them. Update with `brew upgrade --cask baddy`.
+
+## Build from source
 
 ### Requirements
 - [Node.js](https://nodejs.org) and [Yarn](https://yarnpkg.com) (classic, v1): the project uses `yarn.lock`, so
