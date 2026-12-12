@@ -4,8 +4,11 @@ The cask lives in this repository (`Casks/baddy.rb`), so there is no separate ta
 
 ```bash
 brew tap batuhanbaybas/baddy https://github.com/batuhanbaybas/baddy
+brew trust batuhanbaybas/baddy
 brew install --cask baddy
 ```
+
+Newer Homebrew refuses casks from third-party taps until the user trusts them (`brew trust`).
 
 ## Releasing
 
