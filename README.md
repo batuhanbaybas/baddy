@@ -84,9 +84,33 @@ Download the installer for your system from the [latest release](https://github.
 | Linux | `.deb`, `.rpm` or `.AppImage` |
 | Windows | `.msi` or `-setup.exe` |
 
-The builds are not signed or notarized yet, so your system may warn you the first time: on macOS right-click the app
-and choose **Open** (or run `xattr -dr com.apple.quarantine /Applications/baddy.app`); on Windows choose **More info →
-Run anyway**.
+The builds are not signed or notarized yet (that needs paid developer accounts), so your system may warn you the
+first time you open baddy. The warning is expected; here is how to get past it.
+
+### macOS
+
+1. Open the `.dmg` and drag **baddy** into **Applications**.
+2. Open baddy. If macOS says it "cannot be opened" or is "damaged", do one of these:
+   - **System Settings → Privacy & Security**, scroll down to the message about baddy and click **Open Anyway**
+     (this is the way on macOS 15 and later; on older versions you can also right-click the app and choose **Open**), or
+   - run this once in Terminal, then open the app normally:
+
+     ```bash
+     xattr -dr com.apple.quarantine /Applications/baddy.app
+     ```
+
+Installing with Homebrew (below) does the second step for you.
+
+### Windows
+
+Run the installer. If Microsoft Defender SmartScreen shows "Windows protected your PC", click **More info**, then
+**Run anyway**.
+
+### Linux
+
+- `.deb` (Debian, Ubuntu): `sudo apt install ./baddy_*_amd64.deb`
+- `.rpm` (Fedora, openSUSE): `sudo dnf install ./baddy-*.rpm`
+- `.AppImage`: `chmod +x baddy_*.AppImage`, then run it.
 
 ### Homebrew (macOS)
 
