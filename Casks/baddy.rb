@@ -1,8 +1,8 @@
-# Template for the cask in the tap repository (batuhanbaybas/homebrew-baddy, file Casks/baddy.rb).
-# After each release: set `version` and `sha256` (shasum -a 256 baddy_<version>_universal.dmg).
+# Homebrew cask, tapped straight from this repository (see packaging/homebrew/README.md).
+# After each release: set `version` and `sha256` (shasum -a 256 of the .dmg attached to the release).
 cask "baddy" do
   version "0.5.0"
-  sha256 "REPLACE_WITH_DMG_SHA256"
+  sha256 "cd6b8c53fcb7050bad91db7755151e1ca2f0900738cfddfa6af0bde28be89efd"
 
   url "https://github.com/batuhanbaybas/baddy/releases/download/v#{version}/baddy_#{version}_universal.dmg"
   name "baddy"
