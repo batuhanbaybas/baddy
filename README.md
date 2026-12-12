@@ -7,7 +7,7 @@ see exactly what the agent changed, read it, leave feedback on the lines you hav
 hand, and send the feedback back to the agent. It is built for people who did not write the code themselves but still
 want to understand it and stay in control.
 
-> Status: early development (v0.1). macOS is the primary target; the app is built with Tauri 2, so Windows and Linux
+> Status: early development. macOS is the primary target; the app is built with Tauri 2, so Windows and Linux
 > should work but are less tested.
 
 ## The review loop
@@ -141,4 +141,9 @@ More detail lives in [CLAUDE.md](CLAUDE.md) and `.claude/rules/`.
 ## Contributing
 
 Issues and ideas are welcome. Keep changes aligned with the review loop above; general-purpose IDE features
-(terminal, debugger, plugins) are out of scope. Code, comments, docs and UI text are in English.
+(debugger, plugins and the like) are out of scope, so please open an issue before building one. Code, comments, docs
+and UI text are in English.
+
+## License
+
+[MIT](LICENSE)

@@ -2,7 +2,9 @@
 name = "baddy"
 version = "0.1.0"
 description = "A code editor for reviewing AI-agent-written code line by line"
-authors = ["you"]
+authors = ["baddy contributors"]
+license = "MIT"
+repository = "https://github.com/batuhanbaybas/baddy"
 edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
