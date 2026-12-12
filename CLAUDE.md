@@ -100,3 +100,5 @@ When something needs research (API usage, setup, architectural decisions, debugg
 - **Tests cover functions only.** No UI tests (component rendering, snapshots, styles); extract component logic into pure functions and test those (see `.claude/rules/testing.md`).
 
 Detailed per-area rules live in `.claude/rules/`, recurring workflows in `.claude/skills/`.
+
+Release: a `v*` tag runs `.github/workflows/release.yml` (universal macOS `.dmg`, draft release); Homebrew steps are in `packaging/homebrew/README.md`. The app version comes from `package.json`.
