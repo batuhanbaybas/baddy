@@ -101,4 +101,4 @@ When something needs research (API usage, setup, architectural decisions, debugg
 
 Detailed per-area rules live in `.claude/rules/`, recurring workflows in `.claude/skills/`.
 
-Release: a `v*` tag runs `.github/workflows/release.yml` (universal macOS `.dmg`, draft release); Homebrew steps are in `packaging/homebrew/README.md` (the cask is `Casks/baddy.rb`). The app version comes from `package.json`.
+Release: a `v*` tag runs `.github/workflows/release.yml` (universal macOS `.dmg`, draft release); Homebrew steps are in `packaging/homebrew/README.md` (the cask lives in the separate `homebrew-baddy` tap repository). The app version comes from `package.json`.

@@ -91,13 +91,11 @@ Run anyway**.
 ### Homebrew (macOS)
 
 ```bash
-brew tap batuhanbaybas/baddy https://github.com/batuhanbaybas/baddy
-brew trust batuhanbaybas/baddy
-brew install --cask baddy
+brew install --cask batuhanbaybas/baddy/baddy
 ```
 
-`brew trust` is only needed (and only exists) in newer Homebrew versions, which refuse casks from third-party taps
-until you trust them. Update with `brew upgrade --cask baddy`.
+Newer Homebrew versions refuse casks from third-party taps until you trust them: if it says so, run
+`brew trust batuhanbaybas/baddy` and install again. Update with `brew upgrade --cask baddy`.
 
 ## Build from source
 
