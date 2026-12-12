@@ -14,4 +14,4 @@ brew install --cask batuhanbaybas/baddy/baddy
    attaches it to a draft release.
 3. Check and publish the draft, then update `version` and `sha256` in the tap's cask.
 
-Builds are ad-hoc signed only (no Apple Developer ID), so the cask removes the quarantine flag after install.
+Builds are not signed or notarized (macOS is only ad-hoc signed), so the cask removes the quarantine flag after install. The same workflow also builds Linux (`.deb`, `.rpm`, AppImage) and Windows (`.msi`, `.exe`) installers; they are not signed either.

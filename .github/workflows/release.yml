@@ -1,25 +1,43 @@
 name: Release
 
-# Pushing a tag like v0.5.0 builds a universal (Intel + Apple Silicon) macOS .dmg
-# and attaches it to a DRAFT GitHub release. Publishing the draft is a manual step.
+# Pushing a tag like v0.5.0 builds the app for macOS (universal), Linux and Windows
+# and attaches the installers to a DRAFT GitHub release. Publishing the draft is a manual step.
 on:
   push:
     tags: ["v*"]
 
 jobs:
-  macos:
-    runs-on: macos-latest
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            args: --target universal-apple-darwin
+            rust-targets: aarch64-apple-darwin,x86_64-apple-darwin
+          - os: ubuntu-22.04
+            args: ""
+            rust-targets: ""
+          - os: windows-latest
+            args: ""
+            rust-targets: ""
+    runs-on: ${{ matrix.os }}
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
+      - name: Install Linux dependencies
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
       - uses: actions/setup-node@v4
         with:
           node-version: lts/*
           cache: yarn
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-apple-darwin,x86_64-apple-darwin
+          targets: ${{ matrix.rust-targets }}
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
@@ -31,4 +49,4 @@ jobs:
           tagName: ${{ github.ref_name }}
           releaseName: baddy ${{ github.ref_name }}
           releaseDraft: true
-          args: --target universal-apple-darwin
+          args: ${{ matrix.args }}
