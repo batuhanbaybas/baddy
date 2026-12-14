@@ -18,11 +18,36 @@ pub fn extra_search_dirs(home: Option<&Path>) -> Vec<PathBuf> {
             ".cargo/bin",
             ".npm-global/bin",
             ".bun/bin",
+            ".volta/bin",
+            ".asdf/shims",
         ] {
             dirs.push(home.join(relative));
         }
+        dirs.extend(nvm_bin_dirs(&home.join(".nvm/versions/node")));
     }
     dirs
+}
+
+/// The `bin` folder of every Node version nvm installed in `versions`, newest version first.
+fn nvm_bin_dirs(versions: &Path) -> Vec<PathBuf> {
+    let Ok(entries) = std::fs::read_dir(versions) else {
+        return Vec::new();
+    };
+    let mut found: Vec<(Vec<u64>, PathBuf)> = entries
+        .filter_map(Result::ok)
+        .map(|entry| {
+            let key = entry
+                .file_name()
+                .to_string_lossy()
+                .trim_start_matches('v')
+                .split('.')
+                .map(|part| part.parse().unwrap_or(0))
+                .collect();
+            (key, entry.path().join("bin"))
+        })
+        .collect();
+    found.sort_by(|a, b| b.0.cmp(&a.0));
+    found.into_iter().map(|(_, bin)| bin).collect()
 }
 
 /// The folders to search for programs: the process's `PATH` first, then the usual install folders.
@@ -90,5 +115,19 @@ mod tests {
         let dirs = extra_search_dirs(Some(Path::new("/home/me")));
         assert!(dirs.contains(&PathBuf::from("/opt/homebrew/bin")));
         assert!(dirs.contains(&PathBuf::from("/home/me/.local/bin")));
+    }
+
+    #[test]
+    fn nvm_versions_are_listed_newest_first() {
+        let dir = tempfile::tempdir().unwrap();
+        for version in ["v18.20.1", "v24.21.0", "v22.3.0"] {
+            std::fs::create_dir(dir.path().join(version)).unwrap();
+        }
+        let bins = nvm_bin_dirs(dir.path());
+        assert_eq!(
+            bins,
+            ["v24.21.0", "v22.3.0", "v18.20.1"].map(|v| dir.path().join(v).join("bin"))
+        );
+        assert!(nvm_bin_dirs(&dir.path().join("missing")).is_empty());
     }
 }

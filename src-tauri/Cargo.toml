@@ -1,6 +1,6 @@
 [package]
 name = "baddy"
-version = "0.5.0"
+version = "0.5.1"
 description = "A code editor for reviewing AI-agent-written code line by line"
 authors = ["baddy contributors"]
 license = "MIT"
