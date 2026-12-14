@@ -32,6 +32,7 @@ import {
 } from "@/features/workspace";
 import { TerminalPanel, TerminalToggle, useToggleTerminal } from "@/features/terminal";
 import { onCloseProjectMenu } from "@/lib/tauri";
+import { APP_VERSION } from "@/app/appVersion";
 import { shortcuts } from "@/app/shortcuts";
 import { useHotkey } from "@/shared/hooks";
 import {
@@ -231,6 +232,7 @@ function WorkbenchRoute() {
               />
             </NavMenu>
           }
+          footer={<p className="px-3 py-2 text-xs text-muted-foreground">v{APP_VERSION}</p>}
         >
           <WorkspacesPanel />
         </SidebarLayout>
