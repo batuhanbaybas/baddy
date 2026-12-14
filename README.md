@@ -115,7 +115,11 @@ Run the installer. If Microsoft Defender SmartScreen shows "Windows protected yo
 ### Homebrew (macOS)
 
 ```bash
-brew install batuhanbaybas/baddy/baddy
+brew tap batuhanbaybas/baddy
+```
+
+```bash
+brew install baddy
 ```
 
 Newer Homebrew versions refuse casks from third-party taps until you trust them: if it says so, run

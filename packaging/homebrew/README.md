@@ -3,7 +3,11 @@
 baddy is installed through its own tap, the repository `batuhanbaybas/homebrew-baddy` (file `Casks/baddy.rb`):
 
 ```bash
-brew install batuhanbaybas/baddy/baddy
+brew tap batuhanbaybas/baddy
+```
+
+```bash
+brew install baddy
 ```
 
 ## Releasing
