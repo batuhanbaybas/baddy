@@ -178,6 +178,23 @@ impl AgentSessions {
         Ok(())
     }
 
+    /// Stops every conversation that runs in this project folder.
+    pub fn reset_project(&self, project_path: &std::path::Path) {
+        let Ok(mut sessions) = self.sessions.lock() else {
+            return;
+        };
+        sessions.retain(|_, handle| {
+            if handle.project_path != project_path {
+                return true;
+            }
+            handle.shared.cancel_pending();
+            if handle.shared.turn_active.load(Ordering::SeqCst) {
+                handle.shared.cancel.notify_one();
+            }
+            false
+        });
+    }
+
     /// Ends the workspace's conversation: the agent stops and the next message starts from scratch.
     pub fn reset(&self, chat_id: &str) -> AppResult<()> {
         if let Some(handle) = self.lock()?.remove(chat_id) {

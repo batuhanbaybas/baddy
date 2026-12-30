@@ -13,7 +13,27 @@ pub mod persistence;
 pub mod projects;
 pub mod staging;
 pub mod terminal;
+pub mod windows;
 pub mod worktrees;
+
+use tauri::Manager;
+
+/// A closed window frees its project. Its agent turns are stopped: nobody is left to answer their questions.
+fn on_window_event(window: &tauri::Window, event: &tauri::WindowEvent) {
+    if !matches!(event, tauri::WindowEvent::Destroyed) {
+        return;
+    }
+    let released = window
+        .state::<windows::ProjectWindows>()
+        .release(window.label());
+    if let Ok(Some(project)) = released
+        && let Some(path) = project.folder_path
+    {
+        window
+            .state::<agent_session::AgentSessions>()
+            .reset_project(std::path::Path::new(&path));
+    }
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -26,6 +46,9 @@ pub fn run() {
         // Used from Rust only (commands::clipboard); the webview gets no clipboard permission.
         .plugin(tauri_plugin_clipboard_manager::init())
         .manage(projects::ProjectRegistry::default())
+        .manage(commands::app_state::StateLock::default())
+        .manage(windows::ProjectWindows::default())
+        .on_window_event(on_window_event)
         .manage(commands::claude::SignInControl::default())
         .manage(terminal::TerminalSessions::default())
         .manage(agent_session::AgentSessions::new(
@@ -43,8 +66,11 @@ pub fn run() {
             commands::conversation::reset_agent_conversation,
             commands::conversation::send_agent_message,
             commands::clipboard::copy_to_clipboard,
-            commands::persistence::load_app_state,
-            commands::persistence::save_app_state,
+            commands::app_state::load_app_state,
+            commands::app_state::save_app_state,
+            commands::windows::open_project_window,
+            commands::windows::window_project,
+            commands::windows::release_project_window,
             commands::persistence::load_review,
             commands::persistence::save_review,
             commands::persistence::load_chats,

@@ -2,7 +2,7 @@
 //! Choosing it tells the webview, which goes back to the welcome screen; nothing on disk changes.
 
 use tauri::menu::{Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu};
-use tauri::{AppHandle, Emitter, Runtime};
+use tauri::{AppHandle, Emitter, EventTarget, Manager, Runtime};
 
 const CLOSE_PROJECT_ID: &str = "close-project";
 /// The event the webview listens for (see `src/lib/tauri/events.ts`).
@@ -44,7 +44,11 @@ fn prepend_with_separator<R: Runtime>(
 
 pub fn on_event<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {
     if event.id() == CLOSE_PROJECT_ID {
-        // A failed emit only means the webview is gone.
-        let _ = app.emit(CLOSE_PROJECT_EVENT, ());
+        // Only the window the user is in. A failed emit only means the webview is gone.
+        for (label, window) in app.webview_windows() {
+            if window.is_focused().unwrap_or(false) {
+                let _ = app.emit_to(EventTarget::webview_window(label), CLOSE_PROJECT_EVENT, ());
+            }
+        }
     }
 }
