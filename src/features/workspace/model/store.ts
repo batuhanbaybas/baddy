@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { forgetProject } from "@/features/workspace/api/projects";
+import { releaseProjectWindow } from "@/features/workspace/api/windows";
 import { isDesktopApp } from "@/lib/tauri";
 import type { LocalProject } from "@/shared/types";
 import {
@@ -26,6 +27,8 @@ type WorkspacesState = {
   projects: Project[];
   workspaces: Workspace[];
   activeWorkspaceId: string | null;
+  /** The one project this window shows (`null`: none chosen yet). Not saved. */
+  windowProjectId: string | null;
   dialog: WorkspaceDialog;
   /** Adds a project and returns its id. */
   addProject: (name: string, source: ProjectSource, folder: LocalProject | null) => string;
@@ -60,6 +63,7 @@ export const useWorkspacesStore = create<WorkspacesState>()((set, get) => ({
   projects: [],
   workspaces: [],
   activeWorkspaceId: null,
+  windowProjectId: null,
   dialog: null,
   addProject: (name, source, folder) => {
     const project: Project = {
@@ -124,8 +128,10 @@ export const useWorkspacesStore = create<WorkspacesState>()((set, get) => ({
     const folder = get().projects.find((project) => project.id === projectId)?.folder;
     // Revoke Rust's read access to the folder; failing to do so only leaves it readable until restart.
     if (folder && isDesktopApp()) forgetProject(folder.path).catch(() => undefined);
+    if (get().windowProjectId === projectId && isDesktopApp()) releaseProjectWindow().catch(() => undefined);
     set((state) => ({
       projects: state.projects.filter((project) => project.id !== projectId),
+      windowProjectId: state.windowProjectId === projectId ? null : state.windowProjectId,
       ...removeWorkspaces(state.workspaces, state.activeWorkspaceId, (workspace) => workspace.projectId === projectId),
     }));
   },
@@ -211,4 +217,15 @@ export function useWorkspaceFolders(): { id: string; path: string }[] {
 export function useProjectFolders(): { name: string; path: string }[] {
   const projects = useWorkspacesStore((state) => state.projects);
   return projects.flatMap((project) => (project.folder ? [{ name: project.name, path: project.folder.path }] : []));
+}
+
+export function useWindowProjectId(): string | null {
+  return useWorkspacesStore((state) => state.windowProjectId);
+}
+
+/** The projects the sidebar shows: this window's own (all of them in a plain browser, which has no windows). */
+export function useVisibleProjects(): Project[] {
+  const projects = useProjects();
+  const own = useWindowProjectId();
+  return own === null ? projects : projects.filter((project) => project.id === own);
 }

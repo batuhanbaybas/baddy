@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import {
   useActiveWorkspaceId,
-  useProjects,
+  useVisibleProjects,
   useWorkspaceActions,
   useWorkspaces,
 } from "@/features/workspace/model/store";
@@ -41,7 +41,7 @@ const sourceIcons: Record<ProjectSource, ReactNode> = {
 /** Left pane: projects, each with its workspaces (one per task), plus the add-project / new-workspace dialogs. */
 export function WorkspacesPanel() {
   const compact = useCompactNav();
-  const projects = useProjects();
+  const projects = useVisibleProjects();
   const workspaces = useWorkspaces();
   const activeWorkspaceId = useActiveWorkspaceId();
   const activities = useAgentActivities();

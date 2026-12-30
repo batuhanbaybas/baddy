@@ -18,12 +18,14 @@ import {
   ActiveBranch,
   closeFile,
   OpenFileTabs,
-  restoreAppState,
+  startWindow,
   takeLaunchWelcome,
   useActiveWorkspaceId,
   useCloseFile,
   useOpenFiles,
   useOpenNewWorkspace,
+  releaseProject,
+  useWindowProjectId,
   usePersistenceError,
   useWorkspaceFolders,
   useWorkspaceProject,
@@ -31,7 +33,7 @@ import {
   WorkspacesPanel,
 } from "@/features/workspace";
 import { TerminalPanel, TerminalToggle, useToggleTerminal } from "@/features/terminal";
-import { onCloseProjectMenu } from "@/lib/tauri";
+import { isDesktopApp, onCloseProjectMenu } from "@/lib/tauri";
 import { APP_VERSION } from "@/app/appVersion";
 import { shortcuts } from "@/app/shortcuts";
 import { useHotkey } from "@/shared/hooks";
@@ -59,7 +61,7 @@ export const Route = createFileRoute("/_workbench")({
   // The agent list is read into the query cache first, so the agent input has it on first render; it
   // rarely changes, so it is not re-read on every navigation.
   loader: async ({ context }) => {
-    await restoreAppState();
+    await startWindow();
     // The app opens on the welcome screen once per launch; every later visit goes straight to the workbench.
     if (takeLaunchWelcome()) throw redirect({ to: "/welcome" });
     // A failed read is kept in the cache as the query's error and shown by the agent input, so it is not rethrown here.
@@ -132,10 +134,19 @@ function WorkbenchRoute() {
   useEffect(
     () =>
       onCloseProjectMenu(() => {
-        void navigate({ to: "/welcome" });
+        // Unsaved edits may hold the navigation back; the project only closes once the screen was really left.
+        void navigate({ to: "/welcome" }).then(() => {
+          if (router.state.location.pathname === "/welcome") releaseProject();
+        });
       }),
-    [navigate],
+    [navigate, router],
   );
+
+  // This window's project was removed (here or in another window): there is nothing left to work on.
+  const windowProjectId = useWindowProjectId();
+  useEffect(() => {
+    if (isDesktopApp() && windowProjectId === null) void navigate({ to: "/welcome" });
+  }, [windowProjectId, navigate]);
 
   // An open file belongs to one workspace: switching or deleting that workspace closes it.
   useEffect(() => {

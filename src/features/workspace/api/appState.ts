@@ -9,6 +9,7 @@ export function loadAppState(): Promise<unknown> {
   return call<unknown>("load_app_state");
 }
 
-export function saveAppState(state: AppStateFile): Promise<null> {
-  return call<null>("save_app_state", { state });
+/** Writes what changed from `base` to `state`, and returns the saved state with other windows' changes in it. */
+export function saveAppState(base: AppStateFile, state: AppStateFile): Promise<unknown> {
+  return call<unknown>("save_app_state", { base, state });
 }

@@ -4,7 +4,7 @@ import { AgentActivityDot } from "@/features/workspace/ui/AgentActivityDot";
 import { initialOf } from "@/features/workspace/lib/initial";
 import {
   useActiveWorkspaceId,
-  useProjects,
+  useVisibleProjects,
   useWorkspaceActions,
   useWorkspaces,
 } from "@/features/workspace/model/store";
@@ -16,7 +16,7 @@ import { Button, IconTooltip } from "@/shared/ui";
  * "add project". Names show as tooltips when the pointer rests on them and are the buttons' accessible names.
  */
 export function CompactWorkspaces() {
-  const projects = useProjects();
+  const projects = useVisibleProjects();
   const workspaces = useWorkspaces();
   const activeWorkspaceId = useActiveWorkspaceId();
   const activities = useAgentActivities();

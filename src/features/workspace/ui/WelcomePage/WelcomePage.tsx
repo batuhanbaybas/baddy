@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CloudDownload, FolderOpen, SearchX } from "lucide-react";
 import { markWelcomeIntroPlayed, wasWelcomeIntroPlayed } from "@/features/workspace/model/launch";
+import { openProject, releaseProject } from "@/features/workspace/model/projectWindow";
 import { filterRecent, recentProjects } from "@/features/workspace/lib/welcome";
 import {
   useActiveWorkspaceId,
   useProjects,
+  useWindowProjectId,
+  useWorkspaceDialog,
   useWorkspaceActions,
   useWorkspaces,
 } from "@/features/workspace/model/store";
@@ -28,7 +31,8 @@ export function WelcomePage({ onEnter, menu }: WelcomePageProps) {
   const projects = useProjects();
   const workspaces = useWorkspaces();
   const activeWorkspaceId = useActiveWorkspaceId();
-  const { selectWorkspace, openAddProject, openNewWorkspace, confirmRemoveProject } = useWorkspaceActions();
+  const { openAddProject, confirmRemoveProject } = useWorkspaceActions();
+  const windowProjectId = useWindowProjectId();
   const [query, setQuery] = useState("");
   // The wordmark plays its intro on the first visit of a session only, not when the user comes back to this screen.
   const [playIntro] = useState(() => !wasWelcomeIntroPlayed());
@@ -38,12 +42,20 @@ export function WelcomePage({ onEnter, menu }: WelcomePageProps) {
   const all = recentProjects(projects, workspaces, activeWorkspaceId);
   const entries = filterRecent(all, query);
 
-  // A workspace created from here (new project, or "New workspace") is the user's next step: go work in it.
-  const workspaceCount = useRef(workspaces.length);
+  // A workspace created from here (new project, or "New workspace") is the user's next step: go work in it. Only
+  // this window's project counts: other windows add workspaces too.
+  const ownCount = workspaces.filter((workspace) => workspace.projectId === windowProjectId).length;
+  const seen = useRef({ projectId: windowProjectId, count: ownCount });
   useEffect(() => {
-    if (workspaces.length > workspaceCount.current) onEnter();
-    workspaceCount.current = workspaces.length;
-  }, [workspaces.length, onEnter]);
+    if (seen.current.projectId === windowProjectId && ownCount > seen.current.count) onEnter();
+    seen.current = { projectId: windowProjectId, count: ownCount };
+  }, [windowProjectId, ownCount, onEnter]);
+
+  // Backing out of the first "New workspace" leaves nothing to work on: free the window for the next choice.
+  const dialog = useWorkspaceDialog();
+  useEffect(() => {
+    if (dialog === null && windowProjectId !== null && ownCount === 0) releaseProject();
+  }, [dialog, windowProjectId, ownCount]);
 
   const addButtons = (
     <>
@@ -129,15 +141,12 @@ export function WelcomePage({ onEnter, menu }: WelcomePageProps) {
                         <ProjectCard
                           entry={entry}
                           onOpen={() => {
-                            if (entry.resumeWorkspaceId === null) {
-                              openNewWorkspace(entry.project.id);
-                              return;
-                            }
-                            selectWorkspace(entry.resumeWorkspaceId);
-                            onEnter();
+                            void openProject(entry.project.id).then((canEnter) => {
+                              if (canEnter) onEnter();
+                            });
                           }}
                           onNewWorkspace={() => {
-                            openNewWorkspace(entry.project.id);
+                            void openProject(entry.project.id, true);
                           }}
                           onRemove={() => {
                             confirmRemoveProject(entry.project.id);

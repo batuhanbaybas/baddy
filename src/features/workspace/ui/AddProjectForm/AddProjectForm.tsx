@@ -5,6 +5,7 @@ import { validateRepoUrl } from "@/features/workspace/lib/clone";
 import { useCloneProject } from "@/features/workspace/model/useCloneProject";
 import { folderSummary, sourceOptions } from "@/features/workspace/ui/AddProjectForm/sourceOptions";
 import { CloneFields } from "@/features/workspace/ui/AddProjectForm/CloneFields";
+import { openProject } from "@/features/workspace/model/projectWindow";
 import { useProjects, useWorkspaceActions } from "@/features/workspace/model/store";
 import {
   NAME_MAX_LENGTH,
@@ -24,7 +25,7 @@ type AddProjectFormProps = {
 
 export function AddProjectForm({ fixedSource }: AddProjectFormProps) {
   const projects = useProjects();
-  const { addProject, openNewWorkspace } = useWorkspaceActions();
+  const { addProject } = useWorkspaceActions();
   const [source, setSource] = useState<ProjectSource>(fixedSource ?? "local");
   const [folder, setFolder] = useState<LocalProject | null>(null);
   const [pickError, setPickError] = useState<string | null>(null);
@@ -76,7 +77,7 @@ export function AddProjectForm({ fixedSource }: AddProjectFormProps) {
       { url, destination },
       {
         onSuccess: (project) => {
-          openNewWorkspace(addProject(name, "github", project));
+          void openProject(addProject(name, "github", project));
         },
       },
     );
@@ -106,7 +107,7 @@ export function AddProjectForm({ fixedSource }: AddProjectFormProps) {
           return;
         }
         // Like Conductor, adding a project goes straight on to its first workspace (same dialog, next step).
-        openNewWorkspace(addProject(name, source, folder));
+        void openProject(addProject(name, source, folder));
       }}
     >
       {fixedSource === null && (

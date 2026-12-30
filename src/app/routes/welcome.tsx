@@ -1,13 +1,13 @@
 import { Bot, Keyboard, ScrollText, Settings } from "lucide-react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { restoreAppState, WelcomePage } from "@/features/workspace";
+import { startWindow, WelcomePage } from "@/features/workspace";
 import { NavMenu, NavMenuItem } from "@/shared/ui";
 
 /** The screen the app opens on: a full-window page, outside the workbench layout. */
 export const Route = createFileRoute("/welcome")({
   // The saved projects are needed here too: the app opens on this route before the workbench has loaded.
   loader: async () => {
-    await restoreAppState();
+    await startWindow();
   },
   component: WelcomeRoute,
 });
