@@ -63,6 +63,13 @@
   }
 }
 
+/* A file git ignores: its changes are reviewable but must not look like something that will be pushed. */
+[data-diff-tone="local"] {
+  --diff-added: var(--muted);
+  --diff-added-emphasis: var(--border);
+  --diff-added-foreground: var(--muted-foreground);
+}
+
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: "Geist Variable", sans-serif;

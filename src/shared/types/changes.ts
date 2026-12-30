@@ -26,5 +26,7 @@ export type BaseFile =
   | { kind: "none" }
   /** Empty for a file that is new since the last commit. */
   | { kind: "text"; text: string }
+  /** Not committed and ignored by git: it will not be committed or pushed. */
+  | { kind: "ignored" }
   | { kind: "binary" }
   | { kind: "tooLarge" };

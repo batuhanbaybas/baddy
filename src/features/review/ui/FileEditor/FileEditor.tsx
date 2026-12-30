@@ -26,6 +26,8 @@ export type FileEditorProps = {
   /** The last committed text to show the changes against (`null`: no diff), and why it is missing. */
   original: string | null;
   diffNotice: string | null;
+  /** The file never goes to git: its changes are marked in gray instead of the diff colors. */
+  isLocalOnly: boolean;
   nextChangeKey: string;
   previousChangeKey: string;
   /** Extra controls next to Save in the header. */
@@ -50,6 +52,7 @@ export function FileEditor({
   commentKey,
   original,
   diffNotice,
+  isLocalOnly,
   nextChangeKey,
   previousChangeKey,
   headerActions,
@@ -205,7 +208,7 @@ export function FileEditor({
         </>
       }
     >
-      <div className="flex h-full min-h-0 flex-col">
+      <div className="flex h-full min-h-0 flex-col" data-diff-tone={isLocalOnly ? "local" : undefined}>
         {saveState.status === "conflict" && (
           <InlineNotice
             tone="warning"

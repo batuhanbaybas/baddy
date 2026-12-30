@@ -60,7 +60,7 @@ function FileBody({
 
   if (state.status === "loaded" && state.content.kind === "text") {
     const { content } = state;
-    const { original, notice } = diffBaseFor(state.base);
+    const { original, notice, isLocalOnly } = diffBaseFor(state.base);
     return (
       <FileEditor
         workspaceId={workspaceId}
@@ -73,6 +73,7 @@ function FileBody({
         commentKey={commentKey}
         original={original}
         diffNotice={notice}
+        isLocalOnly={isLocalOnly}
         nextChangeKey={nextChangeKey}
         previousChangeKey={previousChangeKey}
         headerActions={headerActions}

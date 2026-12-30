@@ -4,6 +4,8 @@ export type DirectoryEntry = {
   /** Path relative to the project root, `/`-separated (e.g. `src/app/main.tsx`). */
   path: string;
   kind: "file" | "directory";
+  /** Git leaves this entry out (ignored, or `.git` itself). */
+  ignored: boolean;
 };
 
 /** A file's contents for the viewer. Same shape as `FileContent` in src-tauri/src/files.rs. */

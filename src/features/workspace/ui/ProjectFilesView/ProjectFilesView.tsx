@@ -11,7 +11,7 @@ export type ProjectFilesViewProps = {
   onCurrentFileRemoved: () => void;
 };
 
-/** The active workspace's project folder as a tree (`.gitignore`d entries are hidden). */
+/** The active workspace's project folder as a tree (hidden and `.gitignore`d entries included). */
 export function ProjectFilesView({ currentFilePath, onOpenFile, onCurrentFileRemoved }: ProjectFilesViewProps) {
   const project = useActiveProject();
 

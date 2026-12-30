@@ -1,11 +1,12 @@
 //! Folder listings for the file tree.
 
 use std::cmp::Ordering;
+use std::fs;
 use std::path::Path;
 
-use ignore::WalkBuilder;
 use serde::Serialize;
 
+use super::ignored::GitIgnore;
 use super::paths::{resolve_inside, to_slash_path};
 use crate::error::{AppError, AppResult};
 
@@ -24,43 +25,39 @@ pub struct DirectoryEntry {
     /// Path relative to the project root, `/`-separated (e.g. `src/app/main.tsx`).
     pub path: String,
     pub kind: EntryKind,
+    /// Git leaves this entry out (ignored, or `.git` itself).
+    pub ignored: bool,
 }
 
 /// The direct children of `relative_dir` inside the project at `root` (canonical): folders first, then
-/// files, each sorted by name. Entries ignored by git (`.gitignore`, `.git/info/exclude`, the global
-/// excludes file) and the `.git` folder are left out, so build output and dependencies do not flood the tree.
+/// files, each sorted by name. Nothing is left out: dotfiles, entries ignored by git (`.env`, build output,
+/// dependencies) and the `.git` folder are listed too. Folders are read one level at a time, so large ones cost
+/// nothing until they are opened.
 pub fn list_directory(root: &Path, relative_dir: &str) -> AppResult<Vec<DirectoryEntry>> {
     let dir = resolve_inside(root, relative_dir)?;
     if !dir.is_dir() {
         return Err(AppError::InvalidPath(relative_dir.to_owned()));
     }
 
-    let walker = WalkBuilder::new(&dir)
-        .max_depth(Some(1))
-        // Dotfiles such as `.env.example` or `.github` are part of the project; only git decides.
-        .hidden(false)
-        .require_git(false)
-        .filter_entry(|entry| entry.file_name() != ".git")
-        .build();
-
+    let ignore = GitIgnore::open(root);
     let mut entries = Vec::new();
-    for result in walker {
-        let entry = result.map_err(|error| AppError::Internal(error.to_string()))?;
-        if entry.depth() == 0 {
-            continue;
-        }
+    for entry in fs::read_dir(&dir)? {
+        let entry = entry?;
         // Symlinks are not followed: a linked folder shows as a file and is never opened as a folder.
-        let kind = match entry.file_type() {
-            Some(file_type) if file_type.is_dir() => EntryKind::Directory,
-            _ => EntryKind::File,
+        let kind = if entry.file_type()?.is_dir() {
+            EntryKind::Directory
+        } else {
+            EntryKind::File
         };
-        let path = entry
-            .path()
+        let path = entry.path();
+        let path = path
             .strip_prefix(root)
             .map_err(|error| AppError::Internal(error.to_string()))?;
+        let path = to_slash_path(path);
         entries.push(DirectoryEntry {
             name: entry.file_name().to_string_lossy().into_owned(),
-            path: to_slash_path(path),
+            ignored: ignore.is_ignored(&path, kind == EntryKind::Directory),
+            path,
             kind,
         });
     }
@@ -89,15 +86,26 @@ mod tests {
     }
 
     #[test]
-    fn lists_folders_first_and_skips_git_and_ignored_entries() {
+    fn lists_folders_first_including_hidden_and_ignored_entries() {
         let (_dir, root) = project();
+        fs::write(root.join(".env"), "").unwrap();
+        fs::write(root.join(".gitignore"), "node_modules/\n.env\n").unwrap();
         let entries = list_directory(&root, "").unwrap();
         assert_eq!(
             names(&entries),
-            ["src", ".env.example", ".gitignore", "b.txt", "README.md"]
+            [
+                ".git",
+                "node_modules",
+                "src",
+                ".env",
+                ".env.example",
+                ".gitignore",
+                "b.txt",
+                "README.md"
+            ]
         );
         assert_eq!(entries[0].kind, EntryKind::Directory);
-        assert_eq!(entries[1].kind, EntryKind::File);
+        assert_eq!(entries[3].kind, EntryKind::File);
     }
 
     #[test]
@@ -110,6 +118,7 @@ mod tests {
                 name: "main.tsx".into(),
                 path: "src/app/main.tsx".into(),
                 kind: EntryKind::File,
+                ignored: false,
             }]
         );
     }

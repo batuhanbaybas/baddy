@@ -7,7 +7,7 @@ use git2::ErrorCode;
 use super::repository::{head_tree, open_repository};
 use super::types::BaseFile;
 use crate::error::{AppError, AppResult};
-use crate::files::{MAX_VIEWABLE_FILE_BYTES, ensure_plain_relative, is_probably_binary};
+use crate::files::{GitIgnore, MAX_VIEWABLE_FILE_BYTES, ensure_plain_relative, is_probably_binary};
 
 /// The `HEAD` version of `relative_path` (pass a renamed file's old path), for the diff view.
 pub fn base_file(root: &Path, relative_path: &str) -> AppResult<BaseFile> {
@@ -15,17 +15,23 @@ pub fn base_file(root: &Path, relative_path: &str) -> AppResult<BaseFile> {
     let Some(repository) = open_repository(root)? else {
         return Ok(BaseFile::None);
     };
+    // A file with no committed version: new, unless git will never take it.
+    let uncommitted = || {
+        if GitIgnore::open(root).is_ignored(relative_path, false) {
+            BaseFile::Ignored
+        } else {
+            BaseFile::Text {
+                text: String::new(),
+            }
+        }
+    };
     let Some(tree) = head_tree(&repository)? else {
-        return Ok(BaseFile::Text {
-            text: String::new(),
-        });
+        return Ok(uncommitted());
     };
     let entry = match tree.get_path(Path::new(relative_path)) {
         Ok(entry) => entry,
         Err(error) if error.code() == ErrorCode::NotFound => {
-            return Ok(BaseFile::Text {
-                text: String::new(),
-            });
+            return Ok(uncommitted());
         }
         Err(error) => return Err(error.into()),
     };
@@ -71,6 +77,8 @@ mod tests {
                 text: String::new()
             }
         );
+        fs::write(root.join("ignored.log"), "noise\n").unwrap();
+        assert_eq!(base_file(&root, "ignored.log").unwrap(), BaseFile::Ignored);
         assert_eq!(
             base_file(&root, "../outside").unwrap_err().kind(),
             "outsideWorkspace"

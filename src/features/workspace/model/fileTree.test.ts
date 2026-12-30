@@ -3,7 +3,7 @@ import { directoryState } from "./fileTree";
 
 describe("directoryState", () => {
   it("shows the entries once they were read", () => {
-    const entries = [{ name: "a.ts", path: "a.ts", kind: "file" as const }];
+    const entries = [{ name: "a.ts", path: "a.ts", kind: "file" as const, ignored: false }];
     expect(directoryState({ data: entries, error: null })).toEqual({ status: "loaded", entries });
   });
 

@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
-import { ChevronRight, File, Folder, FolderOpen, LoaderCircle, TriangleAlert } from "lucide-react";
-import { Button, Tree, TreeItem, TreeItemContent } from "react-aria-components";
+import { LoaderCircle, TriangleAlert } from "lucide-react";
+import { Tree, TreeItem } from "react-aria-components";
 import type { DirectoryEntry } from "@/shared/types";
 import { cn } from "@/shared/lib";
 import { ContextMenu, type ActionMenuAction } from "@/shared/ui/molecules";
+import { EntryContent } from "./EntryContent";
 import { PlaceholderItem, rowClassName } from "./PlaceholderItem";
 import { useFileTreeContextMenu, type FileTreeTarget } from "./useFileTreeContextMenu";
 import { useFileTreeDragAndDrop } from "./useFileTreeDragAndDrop";
@@ -60,7 +61,7 @@ export function FileTree({
     },
   });
 
-  function renderChildren(directoryPath: string): ReactNode {
+  function renderChildren(directoryPath: string, isInsideIgnored = false): ReactNode {
     const directory = directories.get(directoryPath) ?? { status: "loading" };
     if (directory.status === "loading") {
       return (
@@ -103,29 +104,14 @@ export function FileTree({
                 },
               })}
           {...(isCurrent ? { "aria-current": "page" as const } : {})}
-          className={cn(rowClassName, isCurrent && "bg-sidebar-accent font-medium text-sidebar-accent-foreground")}
+          className={cn(
+            rowClassName,
+            entry.ignored && "text-muted-foreground/70",
+            isCurrent && "bg-sidebar-accent font-medium text-sidebar-accent-foreground",
+          )}
         >
-          <TreeItemContent>
-            {({ isExpanded }) => (
-              <>
-                {isDirectory ? (
-                  <Button slot="chevron" className="flex size-4 items-center justify-center rounded-sm outline-none">
-                    <ChevronRight aria-hidden className={cn("transition-transform", isExpanded && "rotate-90")} />
-                  </Button>
-                ) : (
-                  <span aria-hidden className="size-4 shrink-0" />
-                )}
-                {isDirectory ? isExpanded ? <FolderOpen aria-hidden /> : <Folder aria-hidden /> : <File aria-hidden />}
-                <span className="min-w-0 flex-1 truncate">{entry.name}</span>
-                {isDirectory && renderFolderActions && (
-                  <span className="flex shrink-0 items-center opacity-0 group-data-hovered/row:opacity-100 group-data-focus-visible-within/row:opacity-100 has-aria-expanded:opacity-100">
-                    {renderFolderActions(entry.path)}
-                  </span>
-                )}
-              </>
-            )}
-          </TreeItemContent>
-          {isDirectory && renderChildren(entry.path)}
+          <EntryContent entry={entry} isInsideIgnored={isInsideIgnored} renderFolderActions={renderFolderActions} />
+          {isDirectory && renderChildren(entry.path, entry.ignored)}
         </TreeItem>
       );
     });

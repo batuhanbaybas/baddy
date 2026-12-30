@@ -46,6 +46,8 @@ pub enum BaseFile {
     Text {
         text: String,
     },
+    /// Not committed and ignored by git: it will not be committed or pushed.
+    Ignored,
     Binary,
     TooLarge,
 }
