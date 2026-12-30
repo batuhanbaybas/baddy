@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { Bot, FolderOpen, Keyboard, ScrollText, Settings, TriangleAlert } from "lucide-react";
 import { createFileRoute, Outlet, redirect, useNavigate, useParams, useRouter } from "@tanstack/react-router";
 import {
@@ -130,17 +130,16 @@ function WorkbenchRoute() {
     if (router.state.location.pathname !== stayedPut) closeTab(activeWorkspaceId, path);
   }
 
-  // File → Close Project (native menu) goes back to the welcome screen; unsaved edits still get their prompt.
-  useEffect(
-    () =>
-      onCloseProjectMenu(() => {
-        // Unsaved edits may hold the navigation back; the project only closes once the screen was really left.
-        void navigate({ to: "/welcome" }).then(() => {
-          if (router.state.location.pathname === "/welcome") releaseProject();
-        });
-      }),
-    [navigate, router],
-  );
+  // Closing a project goes back to the welcome screen. Unsaved edits may hold the navigation back, so the
+  // project only closes once the screen was really left.
+  function closeProject() {
+    void navigate({ to: "/welcome" }).then(() => {
+      if (router.state.location.pathname === "/welcome") releaseProject();
+    });
+  }
+  const onMenuCloseProject = useEffectEvent(closeProject);
+  // File → Close Project (native menu).
+  useEffect(() => onCloseProjectMenu(onMenuCloseProject), []);
 
   // This window's project was removed (here or in another window): there is nothing left to work on.
   const windowProjectId = useWindowProjectId();
@@ -250,9 +249,9 @@ function WorkbenchRoute() {
               />
             </NavMenu>
           }
-          footer={<p className="px-3 py-2 text-xs text-muted-foreground">v{APP_VERSION}</p>}
+          footer={<p className="px-3 py-2 text-right text-xs text-muted-foreground">v{APP_VERSION}</p>}
         >
-          <WorkspacesPanel />
+          <WorkspacesPanel newWorkspaceKey={shortcuts.newWorkspace.key} onCloseProject={closeProject} />
         </SidebarLayout>
       }
       main={

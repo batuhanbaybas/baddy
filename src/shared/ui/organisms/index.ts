@@ -5,7 +5,6 @@ export * from "./NavMenu";
 export * from "./Panel";
 export * from "./SelectableList";
 export * from "./ShortcutList";
-export * from "./SidebarGroup";
 export * from "./TabStrip";
 export * from "./TabbedPanel";
 export * from "./TitleBar";

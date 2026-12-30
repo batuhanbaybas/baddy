@@ -12,8 +12,8 @@ import { Button, IconTooltip } from "@/shared/ui";
 
 /**
  * The workspaces list while the left pane is collapsed to a rail: each project as a small badge with its
- * workspaces under it (a badge with the first letter; the active one is filled), then "new workspace" and
- * "add project". Names show as tooltips when the pointer rests on them and are the buttons' accessible names.
+ * workspaces under it (a badge with the first letter; the active one is filled), then "new workspace", or
+ * "add project" while none is open. Names show as tooltips when the pointer rests on them and are the buttons' accessible names.
  */
 export function CompactWorkspaces() {
   const projects = useVisibleProjects();
@@ -64,19 +64,22 @@ export function CompactWorkspaces() {
           </IconTooltip>
         </section>
       ))}
-      <IconTooltip label="Add project" placement="right">
-        <Button
-          variant="ghost"
-          size="icon-lg"
-          aria-label="Add project"
-          className="text-muted-foreground"
-          onPress={() => {
-            openAddProject();
-          }}
-        >
-          <Plus aria-hidden className="size-5" />
-        </Button>
-      </IconTooltip>
+      {/* With a project open, the only "+" is its new workspace; others are opened from "All projects". */}
+      {projects.length === 0 && (
+        <IconTooltip label="Add project" placement="right">
+          <Button
+            variant="ghost"
+            size="icon-lg"
+            aria-label="Add project"
+            className="text-muted-foreground"
+            onPress={() => {
+              openAddProject();
+            }}
+          >
+            <Plus aria-hidden className="size-5" />
+          </Button>
+        </IconTooltip>
+      )}
     </div>
   );
 }

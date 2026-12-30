@@ -1,15 +1,5 @@
 import type { ReactNode } from "react";
-import {
-  CloudDownload,
-  Copy,
-  FolderGit2,
-  FolderOpen,
-  FolderMinus,
-  GitBranch,
-  Pencil,
-  Plus,
-  Trash2,
-} from "lucide-react";
+import { CloudDownload, Copy, FolderGit2, FolderOpen, GitBranch, Pencil, Plus, Trash2 } from "lucide-react";
 import {
   useActiveWorkspaceId,
   useVisibleProjects,
@@ -20,6 +10,7 @@ import type { ProjectSource } from "@/features/workspace/model/workspaces";
 import { ChatList, useAgentActivities } from "@/features/agent";
 import { AgentActivityDot } from "@/features/workspace/ui/AgentActivityDot";
 import { CompactWorkspaces } from "@/features/workspace/ui/CompactWorkspaces";
+import { ProjectActions } from "@/features/workspace/ui/WorkspacesPanel/ProjectActions";
 import { WorkspaceDialog } from "@/features/workspace/ui/WorkspaceDialog";
 import {
   ActionMenu,
@@ -29,7 +20,6 @@ import {
   NavMenuItem,
   Panel,
   SelectableList,
-  SidebarGroup,
   useCompactNav,
 } from "@/shared/ui";
 
@@ -38,8 +28,14 @@ const sourceIcons: Record<ProjectSource, ReactNode> = {
   github: <CloudDownload aria-hidden />,
 };
 
-/** Left pane: projects, each with its workspaces (one per task), plus the add-project / new-workspace dialogs. */
-export function WorkspacesPanel() {
+/** Left pane: this window's project and its workspaces (one per task), plus their dialogs. */
+export type WorkspacesPanelProps = {
+  /** Keys (CodeMirror notation) for a new workspace. */
+  newWorkspaceKey: string;
+  onCloseProject: () => void;
+};
+
+export function WorkspacesPanel({ newWorkspaceKey, onCloseProject }: WorkspacesPanelProps) {
   const compact = useCompactNav();
   const projects = useVisibleProjects();
   const workspaces = useWorkspaces();
@@ -52,7 +48,6 @@ export function WorkspacesPanel() {
     openRenameWorkspace,
     duplicateWorkspace,
     confirmDeleteWorkspace,
-    confirmRemoveProject,
   } = useWorkspaceActions();
 
   const workspaceActions = (id: string): ActionMenuAction[] => [
@@ -93,28 +88,15 @@ export function WorkspacesPanel() {
     );
   }
 
-  return (
-    <Panel
-      title="Workspaces"
-      surface="sidebar"
-      actions={
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          aria-label="Add project"
-          onPress={() => {
-            openAddProject();
-          }}
-        >
-          <Plus aria-hidden />
-        </Button>
-      }
-    >
-      {projects.length === 0 ? (
+  // Each window shows one project, so the pane is that project: its name on top, its workspaces below.
+  const project = projects[0];
+  if (!project) {
+    return (
+      <Panel title="Workspaces" surface="sidebar">
         <EmptyState
           icon={<FolderOpen aria-hidden />}
-          title="No projects yet"
-          description="Add a project, then create a workspace for each task you give the agent."
+          title="No project open"
+          description="Open a project, then create a workspace for each task you give the agent."
           action={
             <Button
               variant="outline"
@@ -128,67 +110,49 @@ export function WorkspacesPanel() {
             </Button>
           }
         />
-      ) : (
-        <div className="flex flex-col gap-3 p-2">
-          {projects.map((project) => {
-            const projectWorkspaces = workspaces.filter((workspace) => workspace.projectId === project.id);
-            return (
-              <SidebarGroup
-                key={project.id}
-                title={project.name}
-                icon={sourceIcons[project.source]}
-                actions={
-                  <ActionMenu
-                    label={`Project actions for ${project.name}`}
-                    actions={[
-                      {
-                        id: "remove",
-                        label: "Remove project",
-                        icon: <FolderMinus aria-hidden />,
-                        variant: "destructive",
-                        onAction: () => {
-                          confirmRemoveProject(project.id);
-                        },
-                      },
-                    ]}
-                  />
-                }
-              >
-                {projectWorkspaces.length > 0 && (
-                  <SelectableList
-                    label={`Workspaces in ${project.name}`}
-                    icon={<GitBranch aria-hidden />}
-                    items={projectWorkspaces.map((workspace) => ({
-                      id: workspace.id,
-                      label: workspace.name,
-                    }))}
-                    selectedId={activeWorkspaceId}
-                    onSelect={selectWorkspace}
-                    renderEnd={(item) => <AgentActivityDot activity={activities[item.id]} />}
-                    renderActions={(item) => (
-                      <ActionMenu label={`Workspace actions for ${item.label}`} actions={workspaceActions(item.id)} />
-                    )}
-                    contextActions={(item) => workspaceActions(item.id)}
-                    className="p-0"
-                  />
-                )}
-                {activeWorkspaceId !== null && projectWorkspaces.some((w) => w.id === activeWorkspaceId) && (
-                  <ChatList workspaceId={activeWorkspaceId} />
-                )}
-                <NavMenuItem
-                  icon={<Plus aria-hidden />}
-                  label="New workspace"
-                  aria-keyshortcuts="Meta+Shift+N Control+Shift+N"
-                  onPress={() => {
-                    openNewWorkspace(project.id);
-                  }}
-                  className="text-muted-foreground"
-                />
-              </SidebarGroup>
-            );
-          })}
-        </div>
-      )}
+        <WorkspaceDialog />
+      </Panel>
+    );
+  }
+
+  const own = workspaces.filter((workspace) => workspace.projectId === project.id);
+  return (
+    <Panel
+      title={project.name}
+      titleStyle="name"
+      icon={sourceIcons[project.source]}
+      surface="sidebar"
+      actions={<ProjectActions project={project} newWorkspaceKey={newWorkspaceKey} onCloseProject={onCloseProject} />}
+    >
+      <div className="flex flex-col gap-1 p-2">
+        {own.length === 0 ? (
+          <NavMenuItem
+            icon={<Plus aria-hidden />}
+            label="Create a workspace"
+            onPress={() => {
+              openNewWorkspace(project.id);
+            }}
+            className="text-muted-foreground"
+          />
+        ) : (
+          <SelectableList
+            label={`Workspaces in ${project.name}`}
+            icon={<GitBranch aria-hidden />}
+            items={own.map((workspace) => ({ id: workspace.id, label: workspace.name }))}
+            selectedId={activeWorkspaceId}
+            onSelect={selectWorkspace}
+            renderEnd={(item) => <AgentActivityDot activity={activities[item.id]} />}
+            renderActions={(item) => (
+              <ActionMenu label={`Workspace actions for ${item.label}`} actions={workspaceActions(item.id)} />
+            )}
+            contextActions={(item) => workspaceActions(item.id)}
+            className="p-0"
+          />
+        )}
+        {activeWorkspaceId !== null && own.some((workspace) => workspace.id === activeWorkspaceId) && (
+          <ChatList workspaceId={activeWorkspaceId} />
+        )}
+      </div>
       <WorkspaceDialog />
     </Panel>
   );
