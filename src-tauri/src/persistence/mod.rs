@@ -6,6 +6,7 @@
 mod app_state;
 mod chats;
 mod review;
+mod rules;
 mod store;
 
 pub use app_state::{
@@ -13,4 +14,5 @@ pub use app_state::{
 };
 pub use chats::{ChatsFile, read_chats, write_chats};
 pub use review::{ReviewFile, ReviewSession, ensure_session_id, read_review, write_review};
+pub use rules::{Rule, RulesFile, instructions_for, read_rules, write_rules};
 pub use store::FORMAT_VERSION;

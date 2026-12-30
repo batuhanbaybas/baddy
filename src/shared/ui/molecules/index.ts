@@ -12,3 +12,4 @@ export * from "./SelectField";
 export * from "./SettingsSection";
 export * from "./TextInputField";
 export * from "./ToolbarSelect";
+export * from "./TextAreaField";

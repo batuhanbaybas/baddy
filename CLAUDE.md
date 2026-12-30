@@ -63,6 +63,7 @@ src/
     agent/             # agent input (composer + agent/model pickers); the Agents page (`/agents`, opened from the left menu) signs the user into their own Claude account (commands/claude.rs, claude_account.rs); the agent runs over ACP (acp.rs)
     terminal/          # the terminal panel docked at the bottom of the window: the user's own shell per workspace (xterm.js + a pty in Rust)
     export/            # feedback output for the agent
+    rules/             # standing instructions for the agent (all projects or one): the `/rules` page
     preferences/       # user preferences, persisted locally; the Settings page (`/settings`, theme color today)
     # every feature: ui/ model/ api/ lib/ index.ts (public API)
   lib/

@@ -10,6 +10,7 @@ use super::*;
 
 fn turn(text: &str, mode: &str, model: &str) -> Turn {
     Turn {
+        instructions: None,
         text: text.into(),
         mode_id: mode.into(),
         model_id: model.into(),
@@ -177,4 +178,13 @@ async fn an_agent_that_does_not_start_is_an_error_and_the_next_message_tries_aga
         .expect("a failed start must not hang");
         assert!(result.is_err());
     }
+}
+
+#[test]
+fn rules_are_appended_to_the_system_prompt_of_a_new_session() {
+    let cwd = std::path::PathBuf::from("/project");
+    assert!(super::run::new_session(cwd.clone(), None).meta.is_none());
+    let request = super::run::new_session(cwd, Some("Be brief."));
+    let meta = serde_json::to_value(request.meta).unwrap();
+    assert_eq!(meta["systemPrompt"]["append"], "Be brief.");
 }

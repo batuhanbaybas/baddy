@@ -78,6 +78,7 @@ impl AgentSessions {
         &self,
         chat_id: &str,
         project_path: &PathBuf,
+        instructions: Option<&str>,
     ) -> AppResult<(mpsc::Sender<Command>, Arc<Shared>)> {
         let mut sessions = self.lock()?;
         if let Some(handle) = sessions.get(chat_id)
@@ -93,6 +94,7 @@ impl AgentSessions {
         tokio::spawn(run_session(
             self.launch.clone(),
             project_path.clone(),
+            instructions.map(str::to_owned),
             shared.clone(),
             receiver,
         ));
@@ -115,7 +117,8 @@ impl AgentSessions {
         turn: Turn,
         sink: EventSink,
     ) -> AppResult<TurnResult> {
-        let (commands, shared) = self.handle_for(chat_id, &project_path)?;
+        let (commands, shared) =
+            self.handle_for(chat_id, &project_path, turn.instructions.as_deref())?;
         let (reply, answer) = oneshot::channel();
         commands
             .send(Command { turn, sink, reply })

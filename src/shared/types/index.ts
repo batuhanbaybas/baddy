@@ -20,3 +20,4 @@ export type { CommitSummary, GitStatus, SyncState } from "./git";
 export type { LocalProject } from "./project";
 export type { ChatsFileV1 } from "./chat";
 export type { Anchor, Comment, CommentKind, CommentStatus, DiffSide, ReviewFileV1, ReviewSession } from "./review";
+export type { Rule, RulesFile } from "./rules";

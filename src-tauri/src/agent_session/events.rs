@@ -91,6 +91,8 @@ pub type EventSink = Arc<dyn Fn(AgentEvent) + Send + Sync>;
 /// What one turn needs.
 #[derive(Debug, Clone)]
 pub struct Turn {
+    /// Added to the agent's instructions when this turn starts a session; a running session keeps its own.
+    pub instructions: Option<String>,
     pub text: String,
     pub mode_id: String,
     pub model_id: String,

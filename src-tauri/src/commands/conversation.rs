@@ -4,8 +4,8 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use tauri::State;
 use tauri::ipc::Channel;
+use tauri::{AppHandle, State};
 
 use crate::agent_session::{AgentEvent, AgentSessions, EventSink, Turn, TurnResult};
 use crate::agents::{AgentMessage, agent_catalog, validate_message};
@@ -17,6 +17,7 @@ use crate::projects::ProjectRegistry;
 /// does meanwhile (text, tool calls, permission requests) arrives on `on_event`.
 #[tauri::command]
 pub async fn send_agent_message(
+    app: AppHandle,
     registry: State<'_, ProjectRegistry>,
     sessions: State<'_, AgentSessions>,
     request: AgentMessage,
@@ -38,6 +39,7 @@ pub async fn send_agent_message(
         let _ = on_event.send(event);
     });
     let turn = Turn {
+        instructions: super::rules::instructions(&app, &request.project_path)?,
         text: request.message.trim().to_owned(),
         mode_id: request.mode_id,
         model_id: request.model_id,

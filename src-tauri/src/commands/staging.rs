@@ -110,6 +110,7 @@ pub async fn suggest_commit_message(
         })
     };
     let turn = Turn {
+        instructions: None,
         text: commit_prompt(&staged),
         mode_id: "plan".to_owned(),
         model_id,

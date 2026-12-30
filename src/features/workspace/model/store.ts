@@ -206,3 +206,9 @@ export function useWorkspaceFolders(): { id: string; path: string }[] {
     return path === undefined ? [] : [{ id: workspace.id, path }];
   });
 }
+
+/** The projects that have a folder on this computer, by name. */
+export function useProjectFolders(): { name: string; path: string }[] {
+  const projects = useWorkspacesStore((state) => state.projects);
+  return projects.flatMap((project) => (project.folder ? [{ name: project.name, path: project.folder.path }] : []));
+}

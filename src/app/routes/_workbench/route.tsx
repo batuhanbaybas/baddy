@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Bot, FolderOpen, Keyboard, Settings, TriangleAlert } from "lucide-react";
+import { Bot, FolderOpen, Keyboard, ScrollText, Settings, TriangleAlert } from "lucide-react";
 import { createFileRoute, Outlet, redirect, useNavigate, useParams, useRouter } from "@tanstack/react-router";
 import {
   AgentActivity,
@@ -221,6 +221,13 @@ function WorkbenchRoute() {
                 label="Agents"
                 onPress={() => {
                   void navigate({ to: "/agents" });
+                }}
+              />
+              <NavMenuItem
+                icon={<ScrollText aria-hidden />}
+                label="Rules"
+                onPress={() => {
+                  void navigate({ to: "/rules" });
                 }}
               />
               <NavMenuItem

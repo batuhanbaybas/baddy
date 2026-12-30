@@ -27,10 +27,23 @@ fn failure(error: &agent_client_protocol::Error) -> AppError {
     AppError::Internal(format!("the agent reported an error: {error}"))
 }
 
+/// The request that opens a session. The Claude adapter appends `_meta.systemPrompt.append` to Claude Code's own
+/// system prompt, so the user's rules add to it and replace nothing.
+pub(super) fn new_session(cwd: PathBuf, instructions: Option<&str>) -> NewSessionRequest {
+    let request = NewSessionRequest::new(cwd);
+    let Some(text) = instructions else {
+        return request;
+    };
+    let mut meta = serde_json::Map::new();
+    meta.insert("systemPrompt".into(), serde_json::json!({ "append": text }));
+    request.meta(meta)
+}
+
 /// The task behind one session: starts the agent, opens the session, then serves turns until the handle is dropped.
 pub(super) async fn run_session(
     launch: LaunchSpec,
     cwd: PathBuf,
+    instructions: Option<String>,
     shared: Arc<Shared>,
     commands: mpsc::Receiver<Command>,
 ) {
@@ -109,7 +122,7 @@ pub(super) async fn run_session(
                     .await
                     .map_err(|error| failure(&error))?;
                 connection
-                    .send_request(NewSessionRequest::new(cwd.clone()))
+                    .send_request(new_session(cwd.clone(), instructions.as_deref()))
                     .block_task()
                     .await
                     .map_err(|error| failure(&error))

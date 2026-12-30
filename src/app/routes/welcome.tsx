@@ -1,4 +1,4 @@
-import { Bot, Keyboard, Settings } from "lucide-react";
+import { Bot, Keyboard, ScrollText, Settings } from "lucide-react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { restoreAppState, WelcomePage } from "@/features/workspace";
 import { NavMenu, NavMenuItem } from "@/shared/ui";
@@ -33,6 +33,13 @@ function WelcomeRoute() {
             label="Settings"
             onPress={() => {
               void navigate({ to: "/settings" });
+            }}
+          />
+          <NavMenuItem
+            icon={<ScrollText aria-hidden />}
+            label="Rules"
+            onPress={() => {
+              void navigate({ to: "/rules" });
             }}
           />
           <NavMenuItem

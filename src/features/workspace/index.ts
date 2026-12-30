@@ -3,7 +3,7 @@ export { useOpenNewWorkspace } from "./model/commands";
 export { closeFile } from "./lib/openFiles";
 export { restoreAppState, usePersistenceError } from "./model/persistence";
 export { useCloseFile, useOpenFiles } from "./model/openFilesStore";
-export { useActiveWorkspaceId, useWorkspaceFolders, useWorkspaceProject } from "./model/store";
+export { useActiveWorkspaceId, useProjectFolders, useWorkspaceFolders, useWorkspaceProject } from "./model/store";
 export type { Project, Workspace } from "./model/workspaces";
 export { takeLaunchWelcome } from "./model/launch";
 export { WelcomePage } from "./ui/WelcomePage";
